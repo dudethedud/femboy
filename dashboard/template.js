@@ -78,6 +78,8 @@ const CHOICES = {
   player:      ['full','compact','hidden'],
   viewsPos:    ['card','corner','page'],
   enterStyle:  ['black','blur'],
+  glass:       ['classic','liquid'],
+  scrollStyle: ['pages','flow'],
 };
 const DEFAULTS = {
   preset:'Death (teal)', slug:'', displayName:'', username:'', pronouns:'', location:'', footer:'',
@@ -90,7 +92,7 @@ const DEFAULTS = {
   links:[], linkStyle:'buttons',
   tracks:[], useVideoSound:false, player:'full', volume:0.4,
   discordId:'', presence:false,
-  showViews:true, viewsPos:'card',
+  showViews:true, viewsPos:'card', glass:'classic', scrollStyle:'pages',
   enterOn:true, enterText:'click to enter', enterSub:'', enterStyle:'black',
   aboutOn:false, aboutTitle:'about me', aboutText:'', facts:[], gallery:[],
   embedDesc:'',
@@ -138,6 +140,7 @@ function buildPage(cfgIn, mediaIn = {}, opts = {}) {
   const overlay = pick(cfg.overlay, 'overlay'), cursor = pick(cfg.cursor, 'cursor'), trail = pick(cfg.trail, 'trail');
   const badgeShape = pick(cfg.badgeShape, 'badgeShape'), linkStyle = pick(cfg.linkStyle, 'linkStyle');
   const player = pick(cfg.player, 'player'), viewsPos = pick(cfg.viewsPos, 'viewsPos'), enterStyle = pick(cfg.enterStyle, 'enterStyle');
+  const glass = pick(cfg.glass, 'glass'), scrollStyle = pick(cfg.scrollStyle, 'scrollStyle'), LG = glass === 'liquid' ? ' lg' : '';
 
   const nameSize = num(cfg.nameSize, 18, 80, 40) * F.k;
   const cardWidth = num(cfg.cardWidth, 300, 640, 420), radius = num(cfg.cardRadius, 0, 40, 22);
@@ -340,6 +343,33 @@ footer.ft{margin-top:16px;font-size:10px;letter-spacing:.3em;color:var(--muted);
 #cd{width:6px;height:6px;background:var(--a);box-shadow:0 0 10px var(--a)}#cr{width:30px;height:30px;border:1px solid rgba(var(--rgb),.6);transition:width .2s,height .2s}
 body.cur-dot-ring #cd,body.cur-dot-ring #cr{display:block}#cr.hover{width:46px;height:46px}
 #ts{position:fixed;bottom:0;left:0;width:0;height:0;overflow:hidden}
+/* ---- full-screen pages + dots ---- */
+${scrollStyle === 'pages' && hasMore ? `html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+.hero{scroll-snap-align:start;scroll-snap-stop:always}
+.page{position:relative;z-index:10;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:clamp(20px,6vw,80px) clamp(16px,8vw,96px);scroll-snap-align:start;scroll-snap-stop:always}
+.page .sec{width:100%;max-width:760px}` : 'html{scroll-behavior:smooth}'}
+.dots{position:fixed;right:clamp(10px,2vw,24px);top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 9px;border-radius:999px;background:rgba(var(--crgb),.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);opacity:0;pointer-events:none;transition:opacity .8s}
+body:not(.locked) .dots{opacity:1;pointer-events:auto}
+.dots button{width:8px;height:8px;padding:0;border:none;border-radius:999px;background:rgba(255,255,255,.35);cursor:pointer;transition:height .35s cubic-bezier(.3,1.4,.5,1),background .3s,box-shadow .3s}
+.dots button:hover{background:rgba(255,255,255,.7)}
+.dots button.on{height:26px;background:var(--a);box-shadow:0 0 12px rgba(var(--rgb),.8)}
+/* ---- liquid glass ---- */
+.lg{background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 38%,rgba(255,255,255,.015) 62%,rgba(255,255,255,.07))!important;
+ backdrop-filter:blur(24px) saturate(190%) brightness(1.06)!important;-webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.06)!important;
+ border:1px solid rgba(255,255,255,.2)!important;
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.08),inset 1px 0 1px rgba(255,255,255,.12),inset -1px 0 1px rgba(255,255,255,.06),inset 0 0 30px rgba(255,255,255,.05),0 20px 60px rgba(0,0,0,.45),0 0 50px rgba(var(--rgb),calc(.22*var(--glow)))!important}
+.lg::before,.lg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0}
+.lg::before{background:radial-gradient(130% 55% at 15% -5%,rgba(255,255,255,.2),transparent 55%),radial-gradient(80% 40% at 100% 110%,rgba(var(--rgb),.12),transparent 60%)}
+.lg::after{background:radial-gradient(260px circle at var(--mx,50%) var(--my,-20%),rgba(255,255,255,.14),transparent 65%);opacity:0;transition:opacity .4s}
+.lg:hover::after{opacity:1}
+.lg>*{position:relative;z-index:1}.lg>.v-corner{position:absolute}
+.dots.lg{padding:14px 9px}
+.lg .link,.lg .player,.lg .ilink,.lg .fact,.lg .badge{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.lg .link:hover,.lg .ilink:hover{background:rgba(255,255,255,.09)}
+.lg .gal figure{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 24px rgba(0,0,0,.35)}
+.lg .bar{background:rgba(255,255,255,.14)}
+@media (max-width:520px){.page{padding:24px 46px 24px 14px}${scrollStyle === 'pages' && hasMore ? '.hero{padding-right:46px;padding-left:14px}' : ''}}
+
 @media (max-width:520px){.card{padding:30px 20px 22px}.hdr{${layout === 'horizontal' ? 'gap:12px' : ''}}.sec{padding:20px}.v-corner{top:10px;right:12px}}
 </style>
 </head>
@@ -355,7 +385,7 @@ ${overlay === 'scanlines' ? '<div class="ov scan"></div>' : overlay === 'old-tv'
 ${cfg.enterOn !== false ? `<div id="enter"><div id="et">${esc(txt(cfg.enterText || 'click to enter', 40))}</div>${cfg.enterSub ? `<div id="es">${esc(txt(cfg.enterSub, 40))}</div>` : ''}</div>` : ''}
 ${viewsPos === 'page' ? viewsHtml : ''}
 <section class="hero">
-  <div class="card" id="card">
+  <div class="card${LG}" id="card">
     ${viewsPos === 'corner' ? viewsHtml : ''}
     <div class="hdr">${headerBlock}</div>
     ${badges ? `<div class="badges">${badges}</div>` : ''}
@@ -373,11 +403,16 @@ ${viewsPos === 'page' ? viewsHtml : ''}
   </div>
   ${hasMore ? '<div class="hint">scroll<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>' : ''}
 </section>
-${hasMore ? `<div class="more">
-  ${paras ? `<section class="sec"><h2>${esc(txt(cfg.aboutTitle || 'about me', 40))}</h2>${paras}</section>` : ''}
-  ${facts ? `<section class="sec"><h2>${esc(txt(cfg.factsTitle || 'info', 40))}</h2><div class="facts">${facts}</div></section>` : ''}
-  ${gallery ? `<section class="sec"><h2>${esc(txt(cfg.galleryTitle || 'gallery', 40))}</h2><div class="gal">${gallery}</div></section>` : ''}
-</div><div id="lb"><img alt=""></div>` : ''}
+${hasMore ? (() => {
+  const secs = [
+    paras ? `<section class="sec${LG}"><h2>${esc(txt(cfg.aboutTitle || 'about me', 40))}</h2>${paras}</section>` : '',
+    facts ? `<section class="sec${LG}"><h2>${esc(txt(cfg.factsTitle || 'info', 40))}</h2><div class="facts">${facts}</div></section>` : '',
+    gallery ? `<section class="sec${LG}"><h2>${esc(txt(cfg.galleryTitle || 'gallery', 40))}</h2><div class="gal">${gallery}</div></section>` : '',
+  ].filter(Boolean);
+  const body = scrollStyle === 'pages' ? secs.map(x => `<div class="page">${x}</div>`).join('\n') : `<div class="more">${secs.join('\n')}</div>`;
+  const dots = scrollStyle === 'pages' ? `<nav class="dots${LG}" id="dots" aria-label="pages">${['top'].concat(secs.map((_, i) => 'page ' + (i + 2))).map((l, i) => `<button type="button" data-i="${i}" aria-label="${l}"></button>`).join('')}</nav>` : '';
+  return body + dots + '<div id="lb"><img alt=""></div>';
+})() : ''}
 ${tracks.length ? '<audio id="au" preload="auto"></audio>' : ''}
 <canvas id="tr"></canvas><div id="cd"></div><div id="cr"></div><div id="ts"></div>
 <script>var C=${jsData(runtime)};
@@ -397,6 +432,14 @@ if(au){au.volume=C.volume;setTrack(0,false);au.addEventListener('ended',function
 function playMusic(){if(!music)return;music.volume=C.volume;if(music===vid){vid.currentTime=0;vid.muted=false}
  var p=music.play();if(p&&p.then)p.then(function(){icon(true)}).catch(function(){if(music===vid){vid.muted=true;vid.play()}icon(false)})}
 function reveal(){document.body.classList.remove('locked');card.classList.add('show');observe();if(C.nameEffect==='sparkle')sparkles();typeBio();cycleTitles()}
+var dots=$('dots');if(dots){var pages=[document.querySelector('.hero')].concat([].slice.call(document.querySelectorAll('.page'))),db=dots.querySelectorAll('button');
+ function act(i){db.forEach(function(b,j){b.classList.toggle('on',j===i)})}act(0);
+ db.forEach(function(b,i){b.addEventListener('click',function(){pages[i].scrollIntoView({behavior:'smooth'})})});
+ if('IntersectionObserver' in window){var po=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)act(pages.indexOf(e.target))})},{threshold:.55});pages.forEach(function(p){po.observe(p)})}
+ addEventListener('keydown',function(e){if(document.body.classList.contains('locked'))return;var cur=[].indexOf.call(db,dots.querySelector('.on'));
+  if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();pages[Math.min(pages.length-1,cur+1)].scrollIntoView({behavior:'smooth'})}
+  if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();pages[Math.max(0,cur-1)].scrollIntoView({behavior:'smooth'})}})}
+document.querySelectorAll('.lg').forEach(function(el){el.addEventListener('mousemove',function(e){var r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px')})});
 function start(){if(started)return;started=true;if(enter)enter.classList.add('hidden');setTimeout(reveal,enter?350:0);if(enter)playMusic();countView()}
 if(enter)enter.addEventListener('click',start);
 if(!enter){start();icon(false)}
