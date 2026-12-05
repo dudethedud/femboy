@@ -64,8 +64,8 @@
   "videoTrackName": "now playing",
   "player": "full",
   "volume": 0.4,
-  "presence": false,
-  "discordId": "",
+  "presence": true,
+  "discordId": "341125634682257409",
   "showViews": true,
   "viewsPos": "corner",
   "enterOn": true,
@@ -145,5 +145,6 @@
       "gallery/pic-6.jpg"
     ],
     "ogImage": "poster.jpg"
-  }
+  },
+  "discordAvatar": true
 }

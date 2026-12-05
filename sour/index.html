@@ -76,7 +76,16 @@ body.cur-dot-ring,body.cur-dot-ring *{cursor:none!important}
 @keyframes spk{0%{transform:scale(0) rotate(0)}50%{transform:scale(1) rotate(90deg)}100%{transform:scale(0) rotate(180deg)}}
 .tag{margin-top:6px;font-size:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .tag .m{color:var(--muted)}
-.activity{margin-top:6px;font-size:12px;color:var(--muted);min-height:0}
+.cst{margin-top:8px;font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;justify-content:center}.cst[hidden],.act[hidden]{display:none}.cst img{width:18px;height:18px}
+.act{display:flex;gap:12px;align-items:center;text-align:left;margin:0 0 12px;padding:10px 12px;border-radius:calc(var(--r)*.55);background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.06);animation:actin .5s ease}
+@keyframes actin{from{opacity:0;transform:translateY(6px)}}
+.act .ai{position:relative;width:58px;height:58px;flex-shrink:0;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--a)}
+.act .ai img{width:100%;height:100%;object-fit:cover}
+.act .ab{flex:1;min-width:0}.act .al{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--a);margin-bottom:2px}
+.act .at{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act .as{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act .pb{margin-top:7px;height:3px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}.act .pf{height:100%;width:0;background:var(--a)}
+.act .pt{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
 .badges{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:16px 0 4px}
 .badge{position:relative;min-width:32px;height:32px;padding:0 6px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Inter', sans-serif;font-size:17px;color:var(--a);background:rgba(0,0,0,.45);border:1px solid rgba(var(--rgb),.35);transition:transform .2s,box-shadow .2s,color .2s}
 .badge.img{padding:4px}.badge img{width:22px;height:22px;object-fit:contain}
@@ -153,7 +162,7 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 .lg:hover::after{opacity:1}
 .lg>*{position:relative;z-index:1}.lg>.v-corner{position:absolute}
 .dots.lg{padding:14px 9px}
-.lg .link,.lg .player,.lg .ilink,.lg .fact,.lg .badge{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.lg .link,.lg .player,.lg .ilink,.lg .fact,.lg .badge,.lg .act{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 .lg .link:hover,.lg .ilink:hover{background:rgba(255,255,255,.09)}
 .lg .gal figure{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 24px rgba(0,0,0,.35)}
 .lg .bar{background:rgba(255,255,255,.14)}
@@ -175,12 +184,13 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 <section class="hero">
   <div class="card lg" id="card">
     <div class="views v-corner" id="vw" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.4 9.4 1.2 12c1.2 2.6 5.3 7 10.8 7s9.6-4.4 10.8-7C21.6 9.4 17.5 5 12 5Zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z"/></svg><span id="vc">—</span></div>
-    <div class="hdr"><div class="avatar-wrap ring-static"><div class="avatar-inner"><img src="avatar.jpg" alt=""></div></div>
+    <div class="hdr"><div class="avatar-wrap ring-static"><div class="avatar-inner"><img src="avatar.jpg" alt=""></div><span class="status" id="st"></span></div>
         <div class="who"><div class="name fx-none">♡ Life</div>
         <div class="tag"><span>sour_salty</span><span class="m dot">•</span><span class="m">he/him</span></div>
-        </div></div>
+        <div class="cst" id="cst" hidden></div></div></div>
     
     <div class="bio"><span class="static">owner of soft hearts ♡</span></div>
+    <div class="act" id="act" hidden></div>
     <div class="links"><a class="link" href="https://discord.gg/femboii" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 0 13.6.3 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7ZM8.5 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg><span class="label">join the server</span><span class="arrow">→</span></a></div>
     <div class="player full">
       
@@ -199,7 +209,7 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 <div class="page"><section class="sec sec-gal lg"><h2>gallery</h2><div class="gal"><figure><img src="gallery/pic-1.jpg" alt="" loading="lazy"></figure><figure><img src="gallery/pic-2.jpg" alt="" loading="lazy"></figure><figure><img src="gallery/pic-3.jpg" alt="" loading="lazy"></figure><figure><img src="gallery/pic-4.jpg" alt="" loading="lazy"></figure><figure><img src="gallery/pic-5.jpg" alt="" loading="lazy"></figure><figure><img src="gallery/pic-6.jpg" alt="" loading="lazy"></figure></div></section></div><nav class="dots lg" id="dots" aria-label="pages"><button type="button" data-i="0" aria-label="top"></button><button type="button" data-i="1" aria-label="page 2"></button><button type="button" data-i="2" aria-label="page 3"></button><button type="button" data-i="3" aria-label="page 4"></button></nav><div id="lb"><img alt=""></div>
 <audio id="au" preload="auto"></audio>
 <canvas id="tr"></canvas><div id="cd"></div><div id="cr"></div><div id="ts"></div>
-<script>var C={"bio":["owner of soft hearts ♡"],"titles":[],"particles":"embers","pAmount":0.5,"fog":false,"cursor":"system","trail":"none","tilt":false,"typewriter":false,"rgb":"255, 45, 111","rgb2":"255, 179, 207","nameEffect":"none","tracks":[{"n":"EVIL J0RDAN — Playboi Carti","s":"music/evil-j0rdan.mp3"}],"videoSound":false,"volume":0.4,"enterOn":true,"presence":false,"discordId":"","slug":"sour","preview":false,"skipEnter":false,"counterApi":"","siteKey":"","showViews":true};
+<script>var C={"bio":["owner of soft hearts ♡"],"titles":[],"particles":"embers","pAmount":0.5,"fog":false,"cursor":"system","trail":"none","tilt":false,"typewriter":false,"rgb":"255, 45, 111","rgb2":"255, 179, 207","nameEffect":"none","tracks":[{"n":"EVIL J0RDAN — Playboi Carti","s":"music/evil-j0rdan.mp3"}],"videoSound":false,"volume":0.4,"enterOn":true,"presence":true,"discordId":"341125634682257409","discordAvatar":true,"slug":"sour","preview":false,"skipEnter":false,"counterApi":"","siteKey":"","showViews":true};
 (function(){
 var $=function(i){return document.getElementById(i)},card=$('card'),enter=$('enter'),vid=$('bgv'),au=$('au'),started=false,ti=0;
 var music=au||(C.videoSound?vid:null);
@@ -268,15 +278,45 @@ function dr(){ctx.clearRect(0,0,W,H);for(var i=0;i<ps.length;i++){var p=ps[i],k=
   else{ctx.fillStyle=col+(k==='embers'||p.c?p.a:p.a*.7)+')';ctx.beginPath();ctx.arc(p.x,p.y,k==='snow'?p.r*1.4:p.r,0,6.283);ctx.fill()}}
  requestAnimationFrame(dr)}
 addEventListener('resize',rs);rs();dr();
-/* discord presence (Lanyard) */
-if(C.presence){var cols={online:'#3BA55C',idle:'#FAA61A',dnd:'#ED4245',offline:'#747F8D'};
- function pr(){fetch('https://api.lanyard.rest/v1/users/'+C.discordId).then(function(r){return r.json()}).then(function(j){if(!j||!j.success)return;var d=j.data,st=$('st'),ac=$('act');
-  if(st)st.style.background=cols[d.discord_status]||cols.offline;var line='';
-  if(d.listening_to_spotify&&d.spotify)line='🎧 '+d.spotify.song+' — '+d.spotify.artist;
-  else{var a=(d.activities||[]).filter(function(x){return x.type!==4})[0];if(a)line=(a.type===0?'🎮 playing ':a.type===1?'📺 streaming ':a.type===3?'👀 watching ':'')+a.name}
-  var cs=(d.activities||[]).filter(function(x){return x.type===4})[0];if(!line&&cs&&cs.state)line=cs.state;
-  if(ac)ac.textContent=line.slice(0,80)}).catch(function(){})}
- pr();setInterval(pr,30000)}
+/* discord presence (Lanyard): status dot, live avatar, custom status, activity card */
+if(C.presence){var cols={online:'#3BA55C',idle:'#FAA61A',dnd:'#ED4245',offline:'#747F8D'},tick=null,av0=null;
+ function dmk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=String(x);return e}
+ function okPath(x){return typeof x==='string'&&/^[A-Za-z0-9_\-.\/%~=&?:+]+$/.test(x)&&x.indexOf('..')<0}
+ function art(a){var i=a&&a.assets&&a.assets.large_image;if(!okPath(i))return'';
+  if(i.indexOf('mp:external/')===0)return'https://media.discordapp.net/external/'+i.slice(12);
+  if(i.indexOf('spotify:')===0)return'https://i.scdn.co/image/'+i.slice(8);
+  if(/^\d+$/.test(i)&&/^\d+$/.test(String(a.application_id||'')))return'https://cdn.discordapp.com/app-assets/'+a.application_id+'/'+i+'.png';return''}
+ function tm(ms){var t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return(h?h+':'+(m<10?'0':''):'')+m+':'+(x<10?'0':'')+x}
+ function setAvatar(u){if(!C.discordAvatar||!u||!/^\d+$/.test(String(u.id||''))||!/^(a_)?[0-9a-f]{32}$/.test(String(u.avatar||'')))return;
+  var src='https://cdn.discordapp.com/avatars/'+u.id+'/'+u.avatar+'.'+(u.avatar.indexOf('a_')===0?'gif':'png')+'?size=256',box=document.querySelector('.avatar-inner');if(!box)return;
+  var img=box.querySelector('img');if(img&&img.src===src)return;if(!img){img=dmk('img');img.alt='';box.textContent='';box.appendChild(img)}
+  if(av0===null)av0=img.getAttribute('src')||'';img.onerror=function(){if(av0)img.src=av0};img.src=src;
+  var fav=document.querySelector('link[rel=icon]')||dmk('link');fav.rel='icon';fav.href=src;if(!fav.parentNode)document.head.appendChild(fav)}
+ function actCard(label,title,sub,sub2,image,fallback,ts,isSong){var c=dmk('div'),tk=null;var ai=dmk('div','ai');
+  if(image){var im=dmk('img');im.alt='';im.onerror=function(){ai.textContent=fallback};im.src=image;ai.appendChild(im)}else ai.textContent=fallback;
+  var ab=dmk('div','ab');ab.appendChild(dmk('div','al',label));ab.appendChild(dmk('div','at',title));if(sub)ab.appendChild(dmk('div','as',sub));if(sub2)ab.appendChild(dmk('div','as',sub2));
+  var st=ts&&+ts.start,en=ts&&+ts.end;
+  if(isSong&&st&&en>st){var pb=dmk('div','pb'),pf=dmk('div','pf'),pt=dmk('div','pt'),a1=dmk('span'),a2=dmk('span',null,tm(en-st));pb.appendChild(pf);pt.appendChild(a1);pt.appendChild(a2);ab.appendChild(pb);ab.appendChild(pt);
+   tk=function(){var n=Math.min(Date.now()-st,en-st);pf.style.width=(100*n/(en-st))+'%';a1.textContent=tm(n)}}
+  else if(st){var e2=dmk('div','as');ab.appendChild(e2);tk=function(){e2.textContent=tm(Date.now()-st)+' elapsed'}}
+  c.appendChild(ai);c.appendChild(ab);c._tk=tk;return c}
+ var lastKey='';
+ function pr(){fetch('https://api.lanyard.rest/v1/users/'+C.discordId).then(function(r){return r.json()}).then(function(j){if(!j||!j.success||!j.data)return;var d=j.data,st=$('st'),ac=$('act'),cs=$('cst'),acts=d.activities||[];
+  if(st){st.style.background=cols[d.discord_status]||cols.offline;st.title=d.discord_status||'offline'}
+  setAvatar(d.discord_user);
+  if(cs){var c4=acts.filter(function(x){return x&&x.type===4})[0];cs.textContent='';
+   if(c4&&(c4.state||c4.emoji)){var e=c4.emoji;if(e&&/^\d+$/.test(String(e.id||''))){var ei=dmk('img');ei.alt='';ei.src='https://cdn.discordapp.com/emojis/'+e.id+'.'+(e.animated?'gif':'png')+'?size=32';cs.appendChild(ei)}else if(e&&e.name)cs.appendChild(dmk('span',null,String(e.name).slice(0,8)));
+    if(c4.state)cs.appendChild(dmk('span',null,String(c4.state).slice(0,128)));cs.hidden=false}else cs.hidden=true}
+  if(!ac)return;var node=null,key='';
+  if(d.listening_to_spotify&&d.spotify){var s=d.spotify,img=/^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(String(s.album_art_url||''))?s.album_art_url:'';
+   key='sp'+s.track_id+(s.timestamps&&s.timestamps.start);if(key!==lastKey)node=actCard('listening on spotify',String(s.song||'').slice(0,100),'by '+String(s.artist||'').replace(/;/g,',').slice(0,100),s.album?String(s.album).slice(0,100):'',img,'♫',s.timestamps,true)}
+  else{var a=acts.filter(function(x){return x&&x.type!==4&&x.name!=='Spotify'})[0];
+   if(a){key='a'+a.name+a.details+a.state+(a.timestamps&&a.timestamps.start)+(a.assets&&a.assets.large_image);
+    if(key!==lastKey){var lb={0:'playing',1:'streaming',2:'listening to',3:'watching',5:'competing in'}[a.type]||'doing';
+     node=actCard(lb,String(a.name||'').slice(0,100),a.details?String(a.details).slice(0,100):'',a.state?String(a.state).slice(0,100):'',art(a),String(a.name||'?').charAt(0).toUpperCase(),a.timestamps,false)}}}
+  if(key===lastKey)return;lastKey=key;tick=node?node._tk:null;ac.textContent='';
+  if(node){while(node.firstChild)ac.appendChild(node.firstChild);ac.hidden=false;if(tick)tick()}else ac.hidden=true}).catch(function(){})}
+ setInterval(function(){if(tick)tick()},1000);pr();setInterval(pr,15000)}
 /* views */
 var vc=$('vc'),wantCount=false;function fmt(n){return Number(n||0).toLocaleString()}
 function countView(){wantCount=true;if(!C.counterApi||!vc)return;var tries=0;(function go(){if(!window._tsToken&&tries++<25)return setTimeout(go,300);if(!window._tsToken)return;
