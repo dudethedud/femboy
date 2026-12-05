@@ -113,7 +113,7 @@ function safeSlug(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9_-]
 function txt(s, n) { return String(s ?? '').slice(0, n); }
 function num(v, lo, hi, d) { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; }
 function pick(v, key) { return CHOICES[key].includes(v) ? v : DEFAULTS[key]; }
-function safeMediaPath(p) { p = String(p || ''); return /^(blob:|data:image\/|[a-z0-9_\-/.]+$)/i.test(p) && !p.includes('..') ? p : ''; }
+function safeMediaPath(p) { p = String(p || ''); return /^(blob:|data:image\/|[a-z0-9_\-/.]+$)/i.test(p) && !p.includes('..') && !p.startsWith('//') ? p : ''; }
 
 /* ---------------- the page ---------------- */
 function buildPage(cfgIn, mediaIn = {}, opts = {}) {

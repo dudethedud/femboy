@@ -322,7 +322,7 @@ $('vPhone').onclick=function(){$('frameWrap').classList.add('phone');this.classL
 
 /* ---------- export ---------- */
 function dl(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
-function loadZip(){return new Promise(function(res,rej){if(window.JSZip)return res(window.JSZip);var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=function(){window.JSZip?res(window.JSZip):rej()};s.onerror=rej;document.head.appendChild(s)})}
+function loadZip(){return new Promise(function(res,rej){if(window.JSZip)return res(window.JSZip);var s=document.createElement('script');s.src='jszip.min.js';s.onload=function(){window.JSZip?res(window.JSZip):rej()};s.onerror=rej;document.head.appendChild(s)})}
 $('exportBtn').onclick=function(){
   var c=readCfg();
   if(!c.slug){toast('Pick your page link first (Basics)');$('i_slug').focus();return}
