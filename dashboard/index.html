@@ -131,6 +131,7 @@ var S=[
   {id:'cardOpacity',type:'range',label:'Card darkness',min:0,max:1,step:.02,pct:true},
   {id:'cardBlur',type:'range',label:'Card blur',min:0,max:30,step:1,unit:'px'},
   {id:'glow',type:'range',label:'Glow strength',min:0,max:1,step:.05,pct:true},
+  {id:'glass',type:'select',label:'Glass style',options:function(){return opts(CHOICES.glass,{classic:'classic (dark frosted)',liquid:'liquid glass (Apple-style)'})}},
   {grid:2,f:[{id:'cardBorder',type:'check',label:'Card border'},{id:'tilt',type:'check',label:'3D tilt on hover'}]},
   {id:'entrance',type:'select',label:'Entrance animation',options:function(){return opts(CHOICES.entrance)}}]},
  {t:'Profile picture',f:[
@@ -181,6 +182,7 @@ var S=[
   {id:'enterStyle',type:'select',label:'Style',options:function(){return opts(CHOICES.enterStyle,{black:'black',blur:'blurred background'})},show:function(c){return c.enterOn}}]},
  {t:'Scroll-down section',f:[
   {id:'aboutOn',type:'check',label:'Add a section people can scroll down to'},
+  {id:'scrollStyle',type:'select',label:'Scrolling',options:function(){return opts(CHOICES.scrollStyle,{pages:'full-screen pages + dots on the side',flow:'one long page'})},show:function(c){return c.aboutOn}},
   {id:'aboutTitle',type:'text',label:'About title',max:40,ph:'about me',show:function(c){return c.aboutOn}},
   {id:'aboutText',type:'textarea',label:'About text (leave a blank line between paragraphs)',max:3000,ph:'hi! ...',show:function(c){return c.aboutOn}},
   {id:'factsTitle',type:'text',label:'Info title',max:40,ph:'info',show:function(c){return c.aboutOn}},
@@ -325,7 +327,7 @@ $('exportBtn').onclick=function(){
       files[name]=m.file;return name}
     var m=mediaFor(c,namer);
     var og=media.embed?(m.poster||namer('embed')):(m.bgType==='image'&&m.background?m.background:(m.avatar||''));
-    return {files:files,html:buildPage(c,m,{ogImage:og}),save:JSON.stringify(Object.assign({},c,{_v:2,_files:K(files)}),null,2)}}
+    return {files:files,html:buildPage(c,m,{ogImage:og}),save:JSON.stringify(Object.assign({},c,{_v:2,_files:K(files),_media:Object.assign({},m,{ogImage:og})}),null,2)}}
   loadZip().then(function(JSZip){var B=bundle('/'),z=new JSZip(),d=z.folder(c.slug);d.file('index.html',B.html);d.file('profile.json',B.save);K(B.files).forEach(function(f){d.file(f,B.files[f])});return z.generateAsync({type:'blob'})})
   .then(function(b){dl(b,c.slug+'.zip');toast('Downloaded '+c.slug+'.zip. Send it to the server owner.')})
   .catch(function(){var B=bundle('-');dl(new Blob([B.html],{type:'text/html'}),'index.html');dl(new Blob([B.save],{type:'application/json'}),'profile.json');

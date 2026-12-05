@@ -7,28 +7,178 @@
   "pronouns": "he/him",
   "location": "",
   "footer": "life / death",
-  "accent": "#3FE3E6", "accent2": "#7A86A8", "bg": "#0A0D16", "text": "#E8E6E3", "muted": "#7A86A8", "card": "#0C0C0F",
-  "nameFont": "Great Vibes", "nameEffect": "glow", "nameSize": 32, "bodyFont": "Inter", "textAlign": "center",
-  "layout": "classic", "cardPos": "center", "cardWidth": 420, "cardRadius": 22, "cardOpacity": 0.38, "cardBlur": 14, "glow": 0.6,
-  "cardBorder": true, "tilt": true, "entrance": "rise",
-  "avatarSize": 104, "avatarShape": "circle", "avatarRing": "spin", "avatarFloat": false,
-  "bgBrightness": 0.9, "bgBlur": 0, "overlay": "none", "particles": "embers", "particleAmount": 1, "fog": true,
-  "cursor": "dot-ring", "trail": "none",
+  "accent": "#3FE3E6",
+  "accent2": "#CFF6FF",
+  "bg": "#0A0D16",
+  "text": "#E8E6E3",
+  "muted": "#7A86A8",
+  "card": "#0C0C0F",
+  "nameFont": "Great Vibes",
+  "nameEffect": "shimmer",
+  "nameSize": 34,
+  "bodyFont": "Inter",
+  "textAlign": "center",
+  "layout": "classic",
+  "cardPos": "center",
+  "cardWidth": 440,
+  "cardRadius": 28,
+  "cardOpacity": 0.38,
+  "cardBlur": 18,
+  "glow": 0.85,
+  "cardBorder": true,
+  "tilt": true,
+  "entrance": "zoom",
+  "avatarSize": 112,
+  "avatarShape": "circle",
+  "avatarRing": "spin",
+  "avatarFloat": true,
+  "bgBrightness": 0.85,
+  "bgBlur": 0,
+  "overlay": "grain",
+  "particles": "embers",
+  "particleAmount": 1.4,
+  "fog": true,
+  "cursor": "dot-ring",
+  "trail": "sparkles",
   "badges": [
-    {"text": "D", "tip": "dread"}, {"text": "E", "tip": "every life ends"}, {"text": "A", "tip": "always watching"},
-    {"text": "T", "tip": "too late to run"}, {"text": "H", "tip": "hunted"}
+    {
+      "text": "D",
+      "tip": "dread"
+    },
+    {
+      "text": "E",
+      "tip": "every life ends"
+    },
+    {
+      "text": "A",
+      "tip": "always watching"
+    },
+    {
+      "text": "T",
+      "tip": "too late to run"
+    },
+    {
+      "text": "H",
+      "tip": "hunted"
+    }
   ],
   "badgeShape": "rounded",
-  "bio": ["be kind to those below you.", "i don't chase. i wait.", "nine lives was never enough.", "*whistles*", "fear looks good on you."],
+  "bio": [
+    "be kind to those below you.",
+    "i don't chase. i wait.",
+    "nine lives was never enough.",
+    "*whistles*",
+    "fear looks good on you."
+  ],
   "typewriter": true,
-  "titles": ["listen closely...", "*whistle*", "♡ Life", "no one escapes."],
-  "links": [{"type": "discord", "url": "https://discord.gg/femboii", "label": "join the server"}],
+  "titles": [
+    "listen closely...",
+    "*whistle*",
+    "♡ Life",
+    "no one escapes.",
+    "he's already here."
+  ],
+  "links": [
+    {
+      "type": "discord",
+      "url": "https://discord.gg/femboii",
+      "label": "join the server"
+    }
+  ],
   "linkStyle": "buttons",
-  "tracks": [], "useVideoSound": true, "videoTrackName": "🐺 listen closely", "player": "full", "volume": 0.4,
-  "presence": false, "discordId": "",
-  "showViews": true, "viewsPos": "card",
-  "enterOn": true, "enterText": "listen closely...", "enterSub": "click anywhere", "enterStyle": "black",
-  "aboutOn": false, "aboutTitle": "about me", "aboutText": "", "factsTitle": "info", "facts": [], "galleryTitle": "gallery", "gallery": [],
+  "tracks": [],
+  "useVideoSound": true,
+  "videoTrackName": "🐺 listen closely",
+  "player": "full",
+  "volume": 0.4,
+  "presence": false,
+  "discordId": "",
+  "showViews": true,
+  "viewsPos": "corner",
+  "enterOn": true,
+  "enterText": "listen closely...",
+  "enterSub": "click anywhere",
+  "enterStyle": "blur",
+  "aboutOn": true,
+  "aboutTitle": "about me",
+  "aboutText": "hey, i'm sour ♡\n\nnight owl, part-time menace, full-time owner of soft hearts — a cozy little corner of discord where everyone's welcome.\n\nif you made it down here, you heard the whistle. might as well come say hi.",
+  "factsTitle": "info",
+  "facts": [
+    {
+      "k": "name",
+      "v": "sour / ♡ Life"
+    },
+    {
+      "k": "pronouns",
+      "v": "he/him"
+    },
+    {
+      "k": "server",
+      "v": "soft hearts ♡"
+    },
+    {
+      "k": "vibe",
+      "v": "life / death"
+    },
+    {
+      "k": "favourite movie",
+      "v": "puss in boots: the last wish"
+    },
+    {
+      "k": "status",
+      "v": "listening closely..."
+    }
+  ],
+  "galleryTitle": "sightings",
+  "gallery": [
+    {
+      "caption": "the sickle"
+    },
+    {
+      "caption": "the doorway"
+    },
+    {
+      "caption": "the grin"
+    },
+    {
+      "caption": "the eyes"
+    },
+    {
+      "caption": "the runes"
+    },
+    {
+      "caption": "the end"
+    }
+  ],
   "embedDesc": "no one escapes.",
-  "_files": ["background.mp4", "poster.jpg"]
+  "_files": [
+    "background.mp4",
+    "poster.jpg",
+    "gallery/pic-1.jpg",
+    "gallery/pic-2.jpg",
+    "gallery/pic-3.jpg",
+    "gallery/pic-4.jpg",
+    "gallery/pic-5.jpg",
+    "gallery/pic-6.jpg"
+  ],
+  "glass": "liquid",
+  "scrollStyle": "pages",
+  "_media": {
+    "avatar": "",
+    "background": "background.mp4",
+    "bgType": "video",
+    "poster": "poster.jpg",
+    "cursor": "",
+    "badges": [],
+    "tracks": [],
+    "gallery": [
+      "gallery/pic-1.jpg",
+      "gallery/pic-2.jpg",
+      "gallery/pic-3.jpg",
+      "gallery/pic-4.jpg",
+      "gallery/pic-5.jpg",
+      "gallery/pic-6.jpg"
+    ],
+    "ogImage": "poster.jpg"
+  }
 }
