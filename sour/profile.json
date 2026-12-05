@@ -55,8 +55,12 @@
     }
   ],
   "linkStyle": "buttons",
-  "tracks": [],
-  "useVideoSound": true,
+  "tracks": [
+    {
+      "name": "EVIL J0RDAN — Playboi Carti"
+    }
+  ],
+  "useVideoSound": false,
   "videoTrackName": "now playing",
   "player": "full",
   "volume": 0.4,
@@ -117,7 +121,8 @@
     "gallery/pic-3.jpg",
     "gallery/pic-4.jpg",
     "gallery/pic-5.jpg",
-    "gallery/pic-6.jpg"
+    "gallery/pic-6.jpg",
+    "music/evil-j0rdan.mp3"
   ],
   "glass": "liquid",
   "scrollStyle": "pages",
@@ -128,7 +133,9 @@
     "poster": "poster.jpg",
     "cursor": "",
     "badges": [],
-    "tracks": [],
+    "tracks": [
+      "music/evil-j0rdan.mp3"
+    ],
     "gallery": [
       "gallery/pic-1.jpg",
       "gallery/pic-2.jpg",
