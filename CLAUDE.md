@@ -8,6 +8,7 @@ Hosted free on **GitHub Pages** from the `main` branch, repo root. Every push to
 index.html          redirect: femboii.com -> /sour/   (hand-written, not generated)
 CNAME               "femboii.com" for GitHub Pages — never delete or edit
 site-config.json    view-counter settings shared by every page (counterApi, turnstileSiteKey)
+favicon.ico/.svg, apple-touch-icon.png, icon-192/512.png, site.webmanifest   site icon (pink heart); pages with an avatar use it as their tab icon instead
 dashboard/          the profile builder at femboii.com/dashboard
   template.js         THE page generator: buildPage(cfg, media, opts) + all options (PRESETS, FONTS, CHOICES, DEFAULTS)
   index.html          the builder UI (form is generated from the schema `S` inside it)

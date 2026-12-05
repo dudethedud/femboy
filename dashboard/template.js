@@ -234,7 +234,9 @@ function buildPage(cfgIn, mediaIn = {}, opts = {}) {
 <meta name="theme-color" content="${accent}">
 ${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">\n<meta name="twitter:card" content="summary_large_image">` : ''}
 ${slug ? `<meta property="og:url" content="${esc(SITE_SETTINGS.siteUrl.replace(/\/$/, '') + '/' + slug + '/')}">` : ''}
-${m.avatar ? `<link rel="icon" href="${esc(m.avatar)}">` : ''}
+${m.avatar ? `<link rel="icon" href="${esc(m.avatar)}">` : '<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">'}
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?${fontsQ}&display=swap" rel="stylesheet">
 <style>
