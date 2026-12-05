@@ -340,7 +340,7 @@ footer.ft{margin-top:16px;font-size:10px;letter-spacing:.3em;color:var(--muted);
 .sec.in{opacity:1;transform:none}
 .sec h2{font-family:${F.css};font-weight:normal;font-size:${Math.round(28 * F.k)}px;margin-bottom:14px;color:var(--text);text-shadow:0 0 16px rgba(var(--rgb),.5)}
 .sec h2::after{content:"";display:block;width:42px;height:2px;margin-top:8px;border-radius:2px;background:linear-gradient(90deg,var(--a),transparent);box-shadow:0 0 10px rgba(var(--rgb),.6)}
-.sec-about{max-width:640px!important}.sec-about p{font-size:16px}
+.sec-about{max-width:640px!important}.sec-about p{font-size:16px}.sec-about h2+p{font-size:21px;font-weight:600;opacity:1;line-height:1.35;margin-bottom:14px}
 .sec p{line-height:1.7;font-size:15px;opacity:.9;margin-bottom:12px}.sec p:last-child{margin-bottom:0}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .fact{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:3px}
