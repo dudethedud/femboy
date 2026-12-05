@@ -94,7 +94,7 @@ const DEFAULTS = {
   discordId:'', presence:false, discordAvatar:false, fadeIn:0, crossfade:0,
   showViews:true, viewsPos:'card', glass:'classic', scrollStyle:'pages',
   enterOn:true, enterText:'click to enter', enterSub:'', enterStyle:'black',
-  aboutOn:false, aboutTitle:'about me', aboutText:'', facts:[], gallery:[], gamesTitle:'favourite games', games:[],
+  aboutOn:false, aboutTitle:'about me', aboutText:'', facts:[], gallery:[], gamesTitle:'favourite games', games:[], showStaff:false, staffTitle:'staff',
   embedDesc:'',
 };
 
@@ -185,7 +185,12 @@ function buildPage(cfgIn, mediaIn = {}, opts = {}) {
     const name = txt(g && g.name, 40); if (!name && !m.games[i]) return '';
     return `<div class="game">${m.games[i] ? `<img src="${esc(m.games[i])}" alt="" loading="lazy">` : `<span class="gl">${esc((name.trim()[0] || '?').toUpperCase())}</span>`}<span class="gn">${esc(name)}</span></div>`;
   }).filter(Boolean).join('');
-  const hasMore = cfg.aboutOn && (paras || facts || games || gallery);
+  const staff = cfg.showStaff ? (opts.staff || []).slice(0, 30).map(p => {
+    const sl = safeSlug(p && p.slug); if (!sl) return '';
+    const av = safeMediaPath(p.avatar), nm = txt(p.name || sl, 40), un = txt(p.username, 32);
+    return `<a class="mate" href="/${sl}/">${av ? `<img src="${esc(av)}" alt="" loading="lazy">` : `<span class="ml">${esc((nm.trim()[0] || '?').toUpperCase())}</span>`}<span class="mn">${esc(nm)}</span>${un ? `<span class="mu">${esc(un)}</span>` : ''}</a>`;
+  }).filter(Boolean).join('') : '';
+  const hasMore = cfg.aboutOn && (paras || facts || games || gallery || staff);
 
   const views = !!cfg.showViews;
   const viewsHtml = views ? `<div class="views v-${viewsPos}" id="vw"${opts.preview ? '' : ' style="display:none"'}><svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.4 9.4 1.2 12c1.2 2.6 5.3 7 10.8 7s9.6-4.4 10.8-7C21.6 9.4 17.5 5 12 5Zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z"/></svg><span id="vc">${opts.preview ? '1,234' : '—'}</span></div>` : '';
@@ -357,6 +362,12 @@ footer.ft{margin-top:16px;font-size:10px;letter-spacing:.3em;color:var(--muted);
 .game .gl{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);font-size:30px;font-weight:700;color:var(--a)}
 .game:hover img,.game:hover .gl{transform:translateY(-4px) scale(1.04);box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 18px rgba(var(--rgb),.45)}
 .gn{font-size:12px;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mates{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.mate{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);color:var(--text);text-decoration:none;text-align:center;min-width:0;transition:transform .25s,border-color .25s,box-shadow .25s}
+.mate:hover{transform:translateY(-3px);border-color:rgba(var(--rgb),.6);box-shadow:0 0 16px rgba(var(--rgb),.3)}
+.mate img,.mate .ml{width:64px;height:64px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(var(--rgb),.6)}
+.mate .ml{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);font-size:24px;font-weight:700;color:var(--a)}
+.mn{font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mu{font-size:11px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 .gal figure{border-radius:12px;overflow:hidden;background:#000;cursor:zoom-in;position:relative}
 .gal img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block;transition:transform .4s}.gal figure:hover img{transform:scale(1.05)}
@@ -387,7 +398,7 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 .lg:hover::after{opacity:1}
 .lg>*{position:relative;z-index:1}.lg>.v-corner{position:absolute}
 .dots.lg{padding:14px 9px}
-.lg .link,.lg .player,.lg .ilink,.lg .fact,.lg .badge,.lg .act{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.lg .link,.lg .player,.lg .ilink,.lg .fact,.lg .badge,.lg .act,.lg .mate{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 .lg .link:hover,.lg .ilink:hover{background:rgba(255,255,255,.09)}
 .lg .gal figure{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 24px rgba(0,0,0,.35)}
 .lg .bar{background:rgba(255,255,255,.14)}
@@ -432,6 +443,7 @@ ${hasMore ? (() => {
   const secs = [
     paras ? `<section class="sec sec-about${LG}"><h2>${esc(txt(cfg.aboutTitle || 'about me', 40))}</h2>${paras}</section>` : '',
     (facts || games) ? `<section class="sec sec-facts${LG}"><h2>${esc(txt(cfg.factsTitle || 'info', 40))}</h2>${facts ? `<div class="facts">${facts}</div>` : ''}${games ? `<h3 class="sub">${esc(txt(cfg.gamesTitle || 'favourite games', 40))}</h3><div class="games">${games}</div>` : ''}</section>` : '',
+    staff ? `<section class="sec sec-staff${LG}"><h2>${esc(txt(cfg.staffTitle || 'staff', 40))}</h2><div class="mates">${staff}</div></section>` : '',
     gallery ? `<section class="sec sec-gal${LG}"><h2>${esc(txt(cfg.galleryTitle || 'gallery', 40))}</h2><div class="gal">${gallery}</div></section>` : '',
   ].filter(Boolean);
   const body = scrollStyle === 'pages' ? secs.map(x => `<div class="page">${x}</div>`).join('\n') : `<div class="more">${secs.join('\n')}</div>`;

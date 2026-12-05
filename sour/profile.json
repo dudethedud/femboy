@@ -138,7 +138,8 @@
     "games/brawl-stars.jpg",
     "games/cyberpunk.jpg",
     "games/high-on-life.jpg",
-    "games/hitman.jpg"
+    "games/hitman.jpg",
+    "og.jpg"
   ],
   "glass": "liquid",
   "scrollStyle": "pages",
@@ -160,7 +161,7 @@
       "gallery/pic-5.jpg",
       "gallery/pic-6.jpg"
     ],
-    "ogImage": "poster.jpg",
+    "ogImage": "og.jpg",
     "games": [
       "games/brawl-stars.jpg",
       "games/cyberpunk.jpg",
@@ -185,5 +186,7 @@
     {
       "name": "Hitman"
     }
-  ]
+  ],
+  "showStaff": true,
+  "staffTitle": "the staff"
 }

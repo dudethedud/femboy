@@ -18,7 +18,7 @@ counter/            Cloudflare Worker + D1 view counter (worker.js, schema.sql, 
   index.html          GENERATED — do not hand-edit
   media files         background.mp4/.jpg, poster.jpg, avatar.*, gallery/, music/, badges/
 ```
-`sour/` is the owner's page (Death from *Puss in Boots: The Last Wish*, hot pink-red `#FF2D6F`, clean Inter type, liquid glass, full-screen pages with dot nav). Background = 30 s of the Puss vs Death fight (2:16–2:46 of the Movieclips upload), letterbox-cropped, video is muted; page music is `music/evil-j0rdan.mp3` (EVIL J0RDAN — Playboi Carti). Kept deliberately plain: no badges, trails, tilt or rotating text. Live Discord presence via Lanyard (`presence`, `discordId`, `discordAvatar`): status dot, Discord pfp, custom status, activity/Spotify card — data is fetched by visitors' browsers from api.lanyard.rest, nothing is stored in the repo. sour chose to show his age (18) and country on his own page; that is his call and does not relax the rule for staff pages.
+`sour/` is the owner's page (Death from *Puss in Boots: The Last Wish*, hot pink-red `#FF2D6F`, clean Inter type, liquid glass, full-screen pages with dot nav). Background = 30 s of the Puss vs Death fight (2:16–2:46 of the Movieclips upload), letterbox-cropped, video is muted; page music is `music/evil-j0rdan.mp3` (EVIL J0RDAN — Playboi Carti). Kept deliberately plain: no badges, trails, tilt or rotating text. Live Discord presence via Lanyard (`presence`, `discordId`, `discordAvatar`): status dot, Discord pfp, custom status, activity/Spotify card — data is fetched by visitors' browsers from api.lanyard.rest, nothing is stored in the repo. Link preview image is `sour/og.jpg` (1200×630 banner). sour chose to show his age (18) and country on his own page; that is his call and does not relax the rule for staff pages.
 
 ## How pages are made
 - A page = `<slug>/profile.json` run through `dashboard/template.js`.
@@ -35,7 +35,7 @@ counter/            Cloudflare Worker + D1 view counter (worker.js, schema.sql, 
 ## Adding a staff page
 1. Folder name = their slug: lowercase `a-z 0-9 _ -`, max 32 chars, not `dashboard`, `counter`, `tools`, or an existing folder.
 2. Put `profile.json` + media in it (from their dashboard zip, or write profile.json from their form answers; start from `sour/profile.json` as an example and change `preset`/colours/fonts to fit their vibe).
-3. `node tools/build.js <slug>`, then preview locally (below).
+3. `node tools/build.js --all` (not just the new slug: sour's page lists every staff page via `showStaff`, filled in by build.js from each folder's profile.json — name, username, avatar), then preview locally (below).
 4. **Review before publishing** (see Safety). Commit on a branch, open a PR to `main`.
 
 ## Changing the template / dashboard

@@ -17,6 +17,12 @@ let slugs = args.filter(a => !a.startsWith('--'));
 if (args.includes('--all')) slugs = fs.readdirSync(ROOT).filter(d => !SKIP.has(d) && fs.existsSync(path.join(ROOT, d, 'profile.json')));
 if (!slugs.length) { console.error('usage: node tools/build.js <slug> [more slugs] | --all  [--check]'); process.exit(1); }
 
+// every page, for pages that list the staff (showStaff): name, username and avatar of each other page
+const ALL = fs.readdirSync(ROOT).filter(d => !SKIP.has(d) && fs.existsSync(path.join(ROOT, d, 'profile.json'))).map(d => {
+  try { const c = JSON.parse(fs.readFileSync(path.join(ROOT, d, 'profile.json'), 'utf8')), av = (c._media || {}).avatar;
+    return { slug: d, name: c.displayName || d, username: c.username || '', avatar: av ? `/${d}/${av}` : '' }; } catch { return null; }
+}).filter(Boolean);
+
 let failed = false;
 for (const slug of slugs) {
   const dir = path.join(ROOT, slug), pf = path.join(dir, 'profile.json');
@@ -29,7 +35,7 @@ for (const slug of slugs) {
   const missing = [...new Set(listed)].filter(f => !fs.existsSync(path.join(dir, f)));
   if (missing.length) { console.error(`✗ ${slug}: missing files: ${missing.join(', ')}`); failed = true; continue; }
   if (check) { console.log(`✓ ${slug}: ${listed.length} media files OK`); continue; }
-  const html = T.buildPage(cfg, media, { ogImage: media.ogImage || '' });
+  const html = T.buildPage(cfg, media, { ogImage: media.ogImage || '', staff: ALL.filter(p => p.slug !== slug) });
   fs.writeFileSync(path.join(dir, 'index.html'), html);
   console.log(`✓ built ${slug}/index.html (${(html.length / 1024).toFixed(1)} KB)`);
 }

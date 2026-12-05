@@ -192,6 +192,8 @@ var S=[
   {id:'facts',type:'list',max:12,add:'+ add info',cols:'1fr 1.4fr 36px',show:function(c){return c.aboutOn},sub:[{id:'k',type:'text',max:30,ph:'favourite game'},{id:'v',type:'text',max:60,ph:'Hollow Knight'}]},
   {id:'gamesTitle',type:'text',label:'Games title',max:40,ph:'favourite games',show:function(c){return c.aboutOn}},
   {id:'games',type:'list',max:8,add:'+ add game',cols:'1fr 36px',show:function(c){return c.aboutOn},sub:[{id:'name',type:'text',max:40,ph:'game name'},{id:'file',type:'file',kind:'image',label:'game icon (square)'}]},
+  {id:'showStaff',type:'check',label:'List the other staff pages (owner page; filled in when the site is built)',show:function(c){return c.aboutOn}},
+  {id:'staffTitle',type:'text',label:'Staff title',max:40,ph:'staff',show:function(c){return c.aboutOn&&c.showStaff}},
   {id:'galleryTitle',type:'text',label:'Gallery title',max:40,ph:'gallery',show:function(c){return c.aboutOn}},
   {id:'gallery',type:'list',max:9,add:'+ add picture',cols:'1fr 36px',show:function(c){return c.aboutOn},sub:[{id:'caption',type:'text',max:60,ph:'caption (optional)'},{id:'file',type:'file',kind:'image',label:'picture'}]}]},
  {t:'Link preview (Discord embed)',f:[
