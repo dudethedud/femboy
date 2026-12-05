@@ -78,16 +78,28 @@
   "factsTitle": "info",
   "facts": [
     {
+      "k": "username",
+      "v": "sour_salty"
+    },
+    {
       "k": "pronouns",
       "v": "he/him"
     },
     {
-      "k": "server",
-      "v": "soft hearts ♡"
+      "k": "age",
+      "v": "18"
     },
     {
-      "k": "favourite movie",
-      "v": "puss in boots: the last wish"
+      "k": "from",
+      "v": "canada 🇨🇦🍁"
+    },
+    {
+      "k": "sport",
+      "v": "soccer ⚽"
+    },
+    {
+      "k": "favourite movies",
+      "v": "deadpool 1 / the odyssey"
     }
   ],
   "galleryTitle": "gallery",
@@ -122,7 +134,11 @@
     "gallery/pic-4.jpg",
     "gallery/pic-5.jpg",
     "gallery/pic-6.jpg",
-    "music/evil-j0rdan.mp3"
+    "music/evil-j0rdan.mp3",
+    "games/brawl-stars.jpg",
+    "games/cyberpunk.jpg",
+    "games/high-on-life.jpg",
+    "games/hitman.jpg"
   ],
   "glass": "liquid",
   "scrollStyle": "pages",
@@ -144,9 +160,30 @@
       "gallery/pic-5.jpg",
       "gallery/pic-6.jpg"
     ],
-    "ogImage": "poster.jpg"
+    "ogImage": "poster.jpg",
+    "games": [
+      "games/brawl-stars.jpg",
+      "games/cyberpunk.jpg",
+      "games/high-on-life.jpg",
+      "games/hitman.jpg"
+    ]
   },
   "discordAvatar": true,
   "fadeIn": 2,
-  "crossfade": 5
+  "crossfade": 5,
+  "gamesTitle": "favourite games",
+  "games": [
+    {
+      "name": "Brawl Stars"
+    },
+    {
+      "name": "Cyberpunk 2077"
+    },
+    {
+      "name": "High on Life"
+    },
+    {
+      "name": "Hitman"
+    }
+  ]
 }

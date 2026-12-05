@@ -190,6 +190,8 @@ var S=[
   {id:'aboutText',type:'textarea',label:'About text (leave a blank line between paragraphs)',max:3000,ph:'hi! ...',show:function(c){return c.aboutOn}},
   {id:'factsTitle',type:'text',label:'Info title',max:40,ph:'info',show:function(c){return c.aboutOn}},
   {id:'facts',type:'list',max:12,add:'+ add info',cols:'1fr 1.4fr 36px',show:function(c){return c.aboutOn},sub:[{id:'k',type:'text',max:30,ph:'favourite game'},{id:'v',type:'text',max:60,ph:'Hollow Knight'}]},
+  {id:'gamesTitle',type:'text',label:'Games title',max:40,ph:'favourite games',show:function(c){return c.aboutOn}},
+  {id:'games',type:'list',max:8,add:'+ add game',cols:'1fr 36px',show:function(c){return c.aboutOn},sub:[{id:'name',type:'text',max:40,ph:'game name'},{id:'file',type:'file',kind:'image',label:'game icon (square)'}]},
   {id:'galleryTitle',type:'text',label:'Gallery title',max:40,ph:'gallery',show:function(c){return c.aboutOn}},
   {id:'gallery',type:'list',max:9,add:'+ add picture',cols:'1fr 36px',show:function(c){return c.aboutOn},sub:[{id:'caption',type:'text',max:60,ph:'caption (optional)'},{id:'file',type:'file',kind:'image',label:'picture'}]}]},
  {t:'Link preview (Discord embed)',f:[
@@ -303,7 +305,7 @@ function mediaFor(c,namer){
   var u=function(k){return media[k]?(namer?namer(k):media[k].url):''};
   var m={avatar:u('avatar'),background:u('background'),bgType:isVideo(media.background)?'video':'image',cursor:u('cursorImg'),
     badges:(c.badges||[]).map(function(b){return u('badges:'+b._id)}),tracks:(c.tracks||[]).map(function(t){return u('tracks:'+t._id)}),
-    gallery:(c.gallery||[]).map(function(g){return u('gallery:'+g._id)})};
+    gallery:(c.gallery||[]).map(function(g){return u('gallery:'+g._id)}),games:(c.games||[]).map(function(g){return u('games:'+g._id)})};
   if(m.bgType==='video'&&media.embed)m.poster=u('embed');return m}
 function visibility(c){allFields.forEach(function(a){if(a.fd.show)a.wrap.classList.toggle('hide',!a.fd.show(c))})}
 var timer=null;
@@ -323,10 +325,10 @@ $('exportBtn').onclick=function(){
   var c=readCfg();
   if(!c.slug){toast('Pick your page link first (Basics)');$('i_slug').focus();return}
   if(!String(c.displayName||'').trim()){toast('Add a display name first');$('i_displayName').focus();return}
-  function bundle(sep){var files={},n={badges:0,tracks:0,gallery:0};
+  function bundle(sep){var files={},n={badges:0,tracks:0,gallery:0,games:0};
     function namer(k){var m=media[k],p=k.split(':')[0],name;
       if(p==='badges')name='badges'+sep+'badge-'+(++n.badges)+'.'+m.ext;else if(p==='tracks')name='music'+sep+'track-'+(++n.tracks)+'.'+m.ext;
-      else if(p==='gallery')name='gallery'+sep+'pic-'+(++n.gallery)+'.'+m.ext;else name={avatar:'avatar',background:'background',cursorImg:'cursor',embed:'preview'}[p]+'.'+m.ext;
+      else if(p==='gallery')name='gallery'+sep+'pic-'+(++n.gallery)+'.'+m.ext;else if(p==='games')name='games'+sep+'game-'+(++n.games)+'.'+m.ext;else name={avatar:'avatar',background:'background',cursorImg:'cursor',embed:'preview'}[p]+'.'+m.ext;
       files[name]=m.file;return name}
     var m=mediaFor(c,namer);
     var og=media.embed?(m.poster||namer('embed')):(m.bgType==='image'&&m.background?m.background:(m.avatar||''));

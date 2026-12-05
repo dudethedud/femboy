@@ -94,7 +94,7 @@ const DEFAULTS = {
   discordId:'', presence:false, discordAvatar:false, fadeIn:0, crossfade:0,
   showViews:true, viewsPos:'card', glass:'classic', scrollStyle:'pages',
   enterOn:true, enterText:'click to enter', enterSub:'', enterStyle:'black',
-  aboutOn:false, aboutTitle:'about me', aboutText:'', facts:[], gallery:[],
+  aboutOn:false, aboutTitle:'about me', aboutText:'', facts:[], gallery:[], gamesTitle:'favourite games', games:[],
   embedDesc:'',
 };
 
@@ -124,6 +124,7 @@ function buildPage(cfgIn, mediaIn = {}, opts = {}) {
   m.badges = (mediaIn.badges || []).map(safeMediaPath);
   m.tracks = (mediaIn.tracks || []).map(safeMediaPath);
   m.gallery = (mediaIn.gallery || []).map(safeMediaPath);
+  m.games = (mediaIn.games || []).map(safeMediaPath);
 
   const accent = safeColor(cfg.accent, P.accent), accent2 = safeColor(cfg.accent2, P.accent2);
   const bg = safeColor(cfg.bg, P.bg), text = safeColor(cfg.text, P.text), muted = safeColor(cfg.muted, P.muted), card = safeColor(cfg.card, P.card);
@@ -180,7 +181,11 @@ function buildPage(cfgIn, mediaIn = {}, opts = {}) {
   const facts = (cfg.facts || []).slice(0, 12).filter(f => f && (f.k || f.v))
     .map(f => `<div class="fact"><span class="fk">${esc(txt(f.k, 30))}</span><span class="fv">${esc(txt(f.v, 60))}</span></div>`).join('');
   const gallery = (cfg.gallery || []).slice(0, 9).map((g, i) => m.gallery[i] ? `<figure><img src="${esc(m.gallery[i])}" alt="" loading="lazy">${g && g.caption ? `<figcaption>${esc(txt(g.caption, 60))}</figcaption>` : ''}</figure>` : '').filter(Boolean).join('');
-  const hasMore = cfg.aboutOn && (paras || facts || gallery);
+  const games = (cfg.games || []).slice(0, 8).map((g, i) => {
+    const name = txt(g && g.name, 40); if (!name && !m.games[i]) return '';
+    return `<div class="game">${m.games[i] ? `<img src="${esc(m.games[i])}" alt="" loading="lazy">` : `<span class="gl">${esc((name.trim()[0] || '?').toUpperCase())}</span>`}<span class="gn">${esc(name)}</span></div>`;
+  }).filter(Boolean).join('');
+  const hasMore = cfg.aboutOn && (paras || facts || games || gallery);
 
   const views = !!cfg.showViews;
   const viewsHtml = views ? `<div class="views v-${viewsPos}" id="vw"${opts.preview ? '' : ' style="display:none"'}><svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.4 9.4 1.2 12c1.2 2.6 5.3 7 10.8 7s9.6-4.4 10.8-7C21.6 9.4 17.5 5 12 5Zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z"/></svg><span id="vc">${opts.preview ? '1,234' : '—'}</span></div>` : '';
@@ -345,6 +350,13 @@ footer.ft{margin-top:16px;font-size:10px;letter-spacing:.3em;color:var(--muted);
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .fact{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:3px}
 .fk{font-size:11px;color:var(--a);text-transform:uppercase;letter-spacing:.12em}.fv{font-size:14px}
+.sec h3.sub{font-size:11px;font-weight:600;color:var(--a);text-transform:uppercase;letter-spacing:.14em;margin:20px 0 10px}.sec h3.sub:first-of-type:nth-child(2){margin-top:0}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px}
+.game{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;min-width:0}
+.game img,.game .gl{width:100%;max-width:96px;aspect-ratio:1;border-radius:22%;object-fit:cover;display:block;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12);transition:transform .25s,box-shadow .25s}
+.game .gl{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);font-size:30px;font-weight:700;color:var(--a)}
+.game:hover img,.game:hover .gl{transform:translateY(-4px) scale(1.04);box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 18px rgba(var(--rgb),.45)}
+.gn{font-size:12px;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 .gal figure{border-radius:12px;overflow:hidden;background:#000;cursor:zoom-in;position:relative}
 .gal img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block;transition:transform .4s}.gal figure:hover img{transform:scale(1.05)}
@@ -381,7 +393,7 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 .lg .bar{background:rgba(255,255,255,.14)}
 @media (max-width:520px){.page{padding:24px 46px 24px 14px}${scrollStyle === 'pages' && hasMore ? '.hero{padding-right:46px;padding-left:14px}' : ''}}
 
-@media (max-width:520px){.gal{grid-template-columns:1fr 1fr;gap:8px}.gal figcaption{font-size:11px;padding:16px 8px 6px}.facts{grid-template-columns:1fr 1fr;gap:8px}.fact:last-child:nth-child(odd){grid-column:1/-1}.fact{padding:9px 11px}.fv{font-size:13px}.sec h2{margin-bottom:12px}}
+@media (max-width:520px){.games{grid-template-columns:repeat(4,1fr);gap:10px}.gn{font-size:10.5px;white-space:normal}.gal{grid-template-columns:1fr 1fr;gap:8px}.gal figcaption{font-size:11px;padding:16px 8px 6px}.facts{grid-template-columns:1fr 1fr;gap:8px}.fact:last-child:nth-child(odd){grid-column:1/-1}.fact{padding:9px 11px}.fv{font-size:13px}.sec h2{margin-bottom:12px}}
 @media (max-width:520px){.card{padding:30px 20px 22px}.hdr{${layout === 'horizontal' ? 'gap:12px' : ''}}.sec{padding:20px}.v-corner{top:10px;right:12px}}
 </style>
 </head>
@@ -419,7 +431,7 @@ ${viewsPos === 'page' ? viewsHtml : ''}
 ${hasMore ? (() => {
   const secs = [
     paras ? `<section class="sec sec-about${LG}"><h2>${esc(txt(cfg.aboutTitle || 'about me', 40))}</h2>${paras}</section>` : '',
-    facts ? `<section class="sec sec-facts${LG}"><h2>${esc(txt(cfg.factsTitle || 'info', 40))}</h2><div class="facts">${facts}</div></section>` : '',
+    (facts || games) ? `<section class="sec sec-facts${LG}"><h2>${esc(txt(cfg.factsTitle || 'info', 40))}</h2>${facts ? `<div class="facts">${facts}</div>` : ''}${games ? `<h3 class="sub">${esc(txt(cfg.gamesTitle || 'favourite games', 40))}</h3><div class="games">${games}</div>` : ''}</section>` : '',
     gallery ? `<section class="sec sec-gal${LG}"><h2>${esc(txt(cfg.galleryTitle || 'gallery', 40))}</h2><div class="gal">${gallery}</div></section>` : '',
   ].filter(Boolean);
   const body = scrollStyle === 'pages' ? secs.map(x => `<div class="page">${x}</div>`).join('\n') : `<div class="more">${secs.join('\n')}</div>`;
