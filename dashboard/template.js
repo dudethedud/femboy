@@ -372,7 +372,7 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 .lg .bar{background:rgba(255,255,255,.14)}
 @media (max-width:520px){.page{padding:24px 46px 24px 14px}${scrollStyle === 'pages' && hasMore ? '.hero{padding-right:46px;padding-left:14px}' : ''}}
 
-@media (max-width:520px){.gal{grid-template-columns:1fr 1fr;gap:8px}.gal figcaption{font-size:11px;padding:16px 8px 6px}.facts{grid-template-columns:1fr 1fr;gap:8px}.fact{padding:9px 11px}.fv{font-size:13px}.sec h2{margin-bottom:12px}}
+@media (max-width:520px){.gal{grid-template-columns:1fr 1fr;gap:8px}.gal figcaption{font-size:11px;padding:16px 8px 6px}.facts{grid-template-columns:1fr 1fr;gap:8px}.fact:last-child:nth-child(odd){grid-column:1/-1}.fact{padding:9px 11px}.fv{font-size:13px}.sec h2{margin-bottom:12px}}
 @media (max-width:520px){.card{padding:30px 20px 22px}.hdr{${layout === 'horizontal' ? 'gap:12px' : ''}}.sec{padding:20px}.v-corner{top:10px;right:12px}}
 </style>
 </head>

@@ -6,16 +6,16 @@
   "username": "sour_salty",
   "pronouns": "he/him",
   "location": "",
-  "footer": "life / death",
+  "footer": "",
   "accent": "#3FE3E6",
   "accent2": "#CFF6FF",
   "bg": "#0A0D16",
   "text": "#E8E6E3",
   "muted": "#7A86A8",
   "card": "#0C0C0F",
-  "nameFont": "Great Vibes",
-  "nameEffect": "shimmer",
-  "nameSize": 34,
+  "nameFont": "Inter",
+  "nameEffect": "none",
+  "nameSize": 36,
   "bodyFont": "Inter",
   "textAlign": "center",
   "layout": "classic",
@@ -24,60 +24,29 @@
   "cardRadius": 28,
   "cardOpacity": 0.38,
   "cardBlur": 18,
-  "glow": 0.85,
+  "glow": 0.5,
   "cardBorder": true,
-  "tilt": true,
-  "entrance": "zoom",
+  "tilt": false,
+  "entrance": "fade",
   "avatarSize": 112,
   "avatarShape": "circle",
-  "avatarRing": "spin",
-  "avatarFloat": true,
+  "avatarRing": "static",
+  "avatarFloat": false,
   "bgBrightness": 0.85,
   "bgBlur": 0,
   "overlay": "grain",
   "particles": "embers",
-  "particleAmount": 1.4,
+  "particleAmount": 0.6,
   "fog": true,
-  "cursor": "dot-ring",
-  "trail": "sparkles",
-  "badges": [
-    {
-      "text": "D",
-      "tip": "dread"
-    },
-    {
-      "text": "E",
-      "tip": "every life ends"
-    },
-    {
-      "text": "A",
-      "tip": "always watching"
-    },
-    {
-      "text": "T",
-      "tip": "too late to run"
-    },
-    {
-      "text": "H",
-      "tip": "hunted"
-    }
-  ],
+  "cursor": "system",
+  "trail": "none",
+  "badges": [],
   "badgeShape": "rounded",
   "bio": [
-    "be kind to those below you.",
-    "i don't chase. i wait.",
-    "nine lives was never enough.",
-    "*whistles*",
-    "fear looks good on you."
+    "owner of soft hearts ♡"
   ],
-  "typewriter": true,
-  "titles": [
-    "listen closely...",
-    "*whistle*",
-    "♡ Life",
-    "no one escapes.",
-    "he's already here."
-  ],
+  "typewriter": false,
+  "titles": [],
   "links": [
     {
       "type": "discord",
@@ -88,7 +57,7 @@
   "linkStyle": "buttons",
   "tracks": [],
   "useVideoSound": true,
-  "videoTrackName": "🐺 listen closely",
+  "videoTrackName": "now playing",
   "player": "full",
   "volume": 0.4,
   "presence": false,
@@ -96,18 +65,14 @@
   "showViews": true,
   "viewsPos": "corner",
   "enterOn": true,
-  "enterText": "listen closely...",
-  "enterSub": "click anywhere",
+  "enterText": "sour",
+  "enterSub": "click to enter",
   "enterStyle": "blur",
   "aboutOn": true,
   "aboutTitle": "about me",
-  "aboutText": "hey, i'm sour ♡\n\nnight owl, part-time menace, full-time owner of soft hearts — a cozy little corner of discord where everyone's welcome.\n\nif you made it down here, you heard the whistle. might as well come say hi.",
+  "aboutText": "hey, i'm sour.\n\ni run soft hearts, a cozy little discord server where everyone's welcome. come say hi ♡",
   "factsTitle": "info",
   "facts": [
-    {
-      "k": "name",
-      "v": "sour / ♡ Life"
-    },
     {
       "k": "pronouns",
       "v": "he/him"
@@ -117,40 +82,32 @@
       "v": "soft hearts ♡"
     },
     {
-      "k": "vibe",
-      "v": "life / death"
-    },
-    {
       "k": "favourite movie",
       "v": "puss in boots: the last wish"
-    },
-    {
-      "k": "status",
-      "v": "listening closely..."
     }
   ],
-  "galleryTitle": "sightings",
+  "galleryTitle": "gallery",
   "gallery": [
     {
-      "caption": "the sickle"
+      "caption": ""
     },
     {
-      "caption": "the doorway"
+      "caption": ""
     },
     {
-      "caption": "the grin"
+      "caption": ""
     },
     {
-      "caption": "the eyes"
+      "caption": ""
     },
     {
-      "caption": "the runes"
+      "caption": ""
     },
     {
-      "caption": "the end"
+      "caption": ""
     }
   ],
-  "embedDesc": "no one escapes.",
+  "embedDesc": "owner of soft hearts ♡",
   "_files": [
     "avatar.jpg",
     "background.mp4",
