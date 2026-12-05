@@ -52,6 +52,21 @@
       "type": "discord",
       "url": "https://discord.gg/femboii",
       "label": "join the server"
+    },
+    {
+      "type": "tiktok",
+      "url": "https://www.tiktok.com/@sour_saltyy",
+      "label": "tiktok · @sour_saltyy"
+    },
+    {
+      "type": "roblox",
+      "url": "https://www.roblox.com/user.aspx?username=SunboyBoss",
+      "label": "roblox · SunboyBoss"
+    },
+    {
+      "type": "kofi",
+      "url": "https://ko-fi.com/sour_salty",
+      "label": "support me on ko-fi"
     }
   ],
   "linkStyle": "buttons",
