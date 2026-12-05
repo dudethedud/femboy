@@ -171,6 +171,7 @@ var S=[
  {t:'Discord status',f:[
   {id:'presence',type:'check',label:'Show my live Discord status & activity'},
   {id:'discordId',type:'text',label:'Your Discord user ID (numbers)',max:21,ph:'123456789012345678',show:function(c){return c.presence}},
+  {id:'discordAvatar',type:'check',label:'Use my Discord profile picture (updates when I change it)',show:function(c){return c.presence}},
   {type:'hint',html:'This uses Lanyard. Join <a href="https://discord.gg/lanyard" target="_blank" rel="noopener">discord.gg/lanyard</a> with your account, or it can\'t see your status. To get your ID: Discord settings → Advanced → Developer Mode on, then right-click your name → Copy User ID.',show:function(c){return c.presence}}]},
  {t:'View counter',f:[
   {id:'showViews',type:'check',label:'Show view count'},

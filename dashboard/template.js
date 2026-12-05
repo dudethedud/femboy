@@ -91,7 +91,7 @@ const DEFAULTS = {
   badgeShape:'rounded', badges:[], bio:[], typewriter:true, titles:[],
   links:[], linkStyle:'buttons',
   tracks:[], useVideoSound:false, player:'full', volume:0.4,
-  discordId:'', presence:false,
+  discordId:'', presence:false, discordAvatar:false,
   showViews:true, viewsPos:'card', glass:'classic', scrollStyle:'pages',
   enterOn:true, enterText:'click to enter', enterSub:'', enterStyle:'black',
   aboutOn:false, aboutTitle:'about me', aboutText:'', facts:[], gallery:[],
@@ -200,7 +200,7 @@ function buildPage(cfgIn, mediaIn = {}, opts = {}) {
   const runtime = {
     bio, titles, particles, pAmount, fog, cursor, trail, tilt: !!cfg.tilt, typewriter: cfg.typewriter !== false, rgb, rgb2, nameEffect,
     tracks: tracks.map(t => ({ n: t.name, s: t.src })), videoSound, volume, enterOn: cfg.enterOn !== false,
-    presence, discordId: presence ? String(cfg.discordId) : '', slug, preview: !!opts.preview, skipEnter: !!(opts.preview && opts.autostart),
+    presence, discordId: presence ? String(cfg.discordId) : '', discordAvatar: presence && !!cfg.discordAvatar, slug, preview: !!opts.preview, skipEnter: !!(opts.preview && opts.autostart),
     counterApi: SITE_SETTINGS.counterApi, siteKey: SITE_SETTINGS.turnstileSiteKey, showViews: !!cfg.showViews,
   };
 
@@ -209,7 +209,7 @@ function buildPage(cfgIn, mediaIn = {}, opts = {}) {
   const headerBlock = `<div class="avatar-wrap ring-${avRing}${cfg.avatarFloat ? ' float' : ''}"><div class="avatar-inner">${m.avatar ? `<img src="${esc(m.avatar)}" alt="">` : `<span class="avatar-letter">${esc((displayName.trim()[0] || '?').toUpperCase())}</span>`}</div>${presence ? '<span class="status" id="st"></span>' : ''}</div>
         <div class="who"><div class="name fx-${nameEffect}"${nameAttr}>${esc(displayName)}</div>
         ${(username || pronouns || location) ? `<div class="tag">${[username ? `<span>${esc(username)}</span>` : '', pronouns ? `<span class="m">${esc(pronouns)}</span>` : '', location ? `<span class="m">📍 ${esc(location)}</span>` : ''].filter(Boolean).join('<span class="m dot">•</span>')}</div>` : ''}
-        ${presence ? '<div class="activity" id="act"></div>' : ''}</div>`;
+        ${presence ? '<div class="cst" id="cst" hidden></div>' : ''}</div>`;
 
   const SCRIPT_END = '</' + 'script>';
   return `<!DOCTYPE html>
@@ -289,7 +289,16 @@ ${cursor === 'image' && m.cursor ? `body,body *{cursor:url("${esc(m.cursor)}") 4
 @keyframes spk{0%{transform:scale(0) rotate(0)}50%{transform:scale(1) rotate(90deg)}100%{transform:scale(0) rotate(180deg)}}
 .tag{margin-top:6px;font-size:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:${align === 'center' && layout !== 'horizontal' ? 'center' : 'flex-start'}}
 .tag .m{color:var(--muted)}
-.activity{margin-top:6px;font-size:12px;color:var(--muted);min-height:0}
+.cst{margin-top:8px;font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;justify-content:${align === 'center' && layout !== 'horizontal' ? 'center' : 'flex-start'}}.cst[hidden],.act[hidden]{display:none}.cst img{width:18px;height:18px}
+.act{display:flex;gap:12px;align-items:center;text-align:left;margin:0 0 12px;padding:10px 12px;border-radius:calc(var(--r)*.55);background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.06);animation:actin .5s ease}
+@keyframes actin{from{opacity:0;transform:translateY(6px)}}
+.act .ai{position:relative;width:58px;height:58px;flex-shrink:0;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--a)}
+.act .ai img{width:100%;height:100%;object-fit:cover}
+.act .ab{flex:1;min-width:0}.act .al{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--a);margin-bottom:2px}
+.act .at{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act .as{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act .pb{margin-top:7px;height:3px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}.act .pf{height:100%;width:0;background:var(--a)}
+.act .pt{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
 .badges{display:flex;flex-wrap:wrap;justify-content:${align === 'center' ? 'center' : 'flex-start'};gap:7px;margin:16px 0 4px}
 .badge{position:relative;min-width:32px;height:32px;padding:0 6px;border-radius:${bRadius};display:flex;align-items:center;justify-content:center;${F.k >= 1.2 ? `font-family:${BF.css};font-size:13px;font-weight:600;letter-spacing:.06em` : `font-family:${F.css};font-size:17px`};color:var(--a);background:rgba(0,0,0,.45);border:1px solid rgba(var(--rgb),.35);transition:transform .2s,box-shadow .2s,color .2s}
 .badge.img{padding:4px}.badge img{width:22px;height:22px;object-fit:contain}
@@ -366,7 +375,7 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 .lg:hover::after{opacity:1}
 .lg>*{position:relative;z-index:1}.lg>.v-corner{position:absolute}
 .dots.lg{padding:14px 9px}
-.lg .link,.lg .player,.lg .ilink,.lg .fact,.lg .badge{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.lg .link,.lg .player,.lg .ilink,.lg .fact,.lg .badge,.lg .act{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 .lg .link:hover,.lg .ilink:hover{background:rgba(255,255,255,.09)}
 .lg .gal figure{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 24px rgba(0,0,0,.35)}
 .lg .bar{background:rgba(255,255,255,.14)}
@@ -393,6 +402,7 @@ ${viewsPos === 'page' ? viewsHtml : ''}
     <div class="hdr">${headerBlock}</div>
     ${badges ? `<div class="badges">${badges}</div>` : ''}
     ${bio.length ? `<div class="bio">${cfg.typewriter !== false ? '<span id="typed"></span><span class="caret"></span>' : bio.map(b => `<span class="static">${esc(b)}</span>`).join('')}</div>` : ''}
+    ${presence ? '<div class="act" id="act" hidden></div>' : ''}
     ${links ? (linkStyle === 'icons' ? `<div class="ilinks">${links}</div>` : `<div class="links">${links}</div>`) : ''}
     ${hasMusic && player !== 'hidden' ? `<div class="player ${player}">
       ${player === 'full' && tracks.length > 1 ? '<button id="pv" aria-label="previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>' : ''}
@@ -494,15 +504,45 @@ function dr(){ctx.clearRect(0,0,W,H);for(var i=0;i<ps.length;i++){var p=ps[i],k=
   else{ctx.fillStyle=col+(k==='embers'||p.c?p.a:p.a*.7)+')';ctx.beginPath();ctx.arc(p.x,p.y,k==='snow'?p.r*1.4:p.r,0,6.283);ctx.fill()}}
  requestAnimationFrame(dr)}
 addEventListener('resize',rs);rs();dr();
-/* discord presence (Lanyard) */
-if(C.presence){var cols={online:'#3BA55C',idle:'#FAA61A',dnd:'#ED4245',offline:'#747F8D'};
- function pr(){fetch('https://api.lanyard.rest/v1/users/'+C.discordId).then(function(r){return r.json()}).then(function(j){if(!j||!j.success)return;var d=j.data,st=$('st'),ac=$('act');
-  if(st)st.style.background=cols[d.discord_status]||cols.offline;var line='';
-  if(d.listening_to_spotify&&d.spotify)line='🎧 '+d.spotify.song+' — '+d.spotify.artist;
-  else{var a=(d.activities||[]).filter(function(x){return x.type!==4})[0];if(a)line=(a.type===0?'🎮 playing ':a.type===1?'📺 streaming ':a.type===3?'👀 watching ':'')+a.name}
-  var cs=(d.activities||[]).filter(function(x){return x.type===4})[0];if(!line&&cs&&cs.state)line=cs.state;
-  if(ac)ac.textContent=line.slice(0,80)}).catch(function(){})}
- pr();setInterval(pr,30000)}
+/* discord presence (Lanyard): status dot, live avatar, custom status, activity card */
+if(C.presence){var cols={online:'#3BA55C',idle:'#FAA61A',dnd:'#ED4245',offline:'#747F8D'},tick=null,av0=null;
+ function dmk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=String(x);return e}
+ function okPath(x){return typeof x==='string'&&/^[A-Za-z0-9_\-.\/%~=&?:+]+$/.test(x)&&x.indexOf('..')<0}
+ function art(a){var i=a&&a.assets&&a.assets.large_image;if(!okPath(i))return'';
+  if(i.indexOf('mp:external/')===0)return'https://media.discordapp.net/external/'+i.slice(12);
+  if(i.indexOf('spotify:')===0)return'https://i.scdn.co/image/'+i.slice(8);
+  if(/^\d+$/.test(i)&&/^\d+$/.test(String(a.application_id||'')))return'https://cdn.discordapp.com/app-assets/'+a.application_id+'/'+i+'.png';return''}
+ function tm(ms){var t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return(h?h+':'+(m<10?'0':''):'')+m+':'+(x<10?'0':'')+x}
+ function setAvatar(u){if(!C.discordAvatar||!u||!/^\d+$/.test(String(u.id||''))||!/^(a_)?[0-9a-f]{32}$/.test(String(u.avatar||'')))return;
+  var src='https://cdn.discordapp.com/avatars/'+u.id+'/'+u.avatar+'.'+(u.avatar.indexOf('a_')===0?'gif':'png')+'?size=256',box=document.querySelector('.avatar-inner');if(!box)return;
+  var img=box.querySelector('img');if(img&&img.src===src)return;if(!img){img=dmk('img');img.alt='';box.textContent='';box.appendChild(img)}
+  if(av0===null)av0=img.getAttribute('src')||'';img.onerror=function(){if(av0)img.src=av0};img.src=src;
+  var fav=document.querySelector('link[rel=icon]')||dmk('link');fav.rel='icon';fav.href=src;if(!fav.parentNode)document.head.appendChild(fav)}
+ function actCard(label,title,sub,sub2,image,fallback,ts,isSong){var c=dmk('div'),tk=null;var ai=dmk('div','ai');
+  if(image){var im=dmk('img');im.alt='';im.onerror=function(){ai.textContent=fallback};im.src=image;ai.appendChild(im)}else ai.textContent=fallback;
+  var ab=dmk('div','ab');ab.appendChild(dmk('div','al',label));ab.appendChild(dmk('div','at',title));if(sub)ab.appendChild(dmk('div','as',sub));if(sub2)ab.appendChild(dmk('div','as',sub2));
+  var st=ts&&+ts.start,en=ts&&+ts.end;
+  if(isSong&&st&&en>st){var pb=dmk('div','pb'),pf=dmk('div','pf'),pt=dmk('div','pt'),a1=dmk('span'),a2=dmk('span',null,tm(en-st));pb.appendChild(pf);pt.appendChild(a1);pt.appendChild(a2);ab.appendChild(pb);ab.appendChild(pt);
+   tk=function(){var n=Math.min(Date.now()-st,en-st);pf.style.width=(100*n/(en-st))+'%';a1.textContent=tm(n)}}
+  else if(st){var e2=dmk('div','as');ab.appendChild(e2);tk=function(){e2.textContent=tm(Date.now()-st)+' elapsed'}}
+  c.appendChild(ai);c.appendChild(ab);c._tk=tk;return c}
+ var lastKey='';
+ function pr(){fetch('https://api.lanyard.rest/v1/users/'+C.discordId).then(function(r){return r.json()}).then(function(j){if(!j||!j.success||!j.data)return;var d=j.data,st=$('st'),ac=$('act'),cs=$('cst'),acts=d.activities||[];
+  if(st){st.style.background=cols[d.discord_status]||cols.offline;st.title=d.discord_status||'offline'}
+  setAvatar(d.discord_user);
+  if(cs){var c4=acts.filter(function(x){return x&&x.type===4})[0];cs.textContent='';
+   if(c4&&(c4.state||c4.emoji)){var e=c4.emoji;if(e&&/^\d+$/.test(String(e.id||''))){var ei=dmk('img');ei.alt='';ei.src='https://cdn.discordapp.com/emojis/'+e.id+'.'+(e.animated?'gif':'png')+'?size=32';cs.appendChild(ei)}else if(e&&e.name)cs.appendChild(dmk('span',null,String(e.name).slice(0,8)));
+    if(c4.state)cs.appendChild(dmk('span',null,String(c4.state).slice(0,128)));cs.hidden=false}else cs.hidden=true}
+  if(!ac)return;var node=null,key='';
+  if(d.listening_to_spotify&&d.spotify){var s=d.spotify,img=/^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(String(s.album_art_url||''))?s.album_art_url:'';
+   key='sp'+s.track_id+(s.timestamps&&s.timestamps.start);if(key!==lastKey)node=actCard('listening on spotify',String(s.song||'').slice(0,100),'by '+String(s.artist||'').replace(/;/g,',').slice(0,100),s.album?String(s.album).slice(0,100):'',img,'♫',s.timestamps,true)}
+  else{var a=acts.filter(function(x){return x&&x.type!==4&&x.name!=='Spotify'})[0];
+   if(a){key='a'+a.name+a.details+a.state+(a.timestamps&&a.timestamps.start)+(a.assets&&a.assets.large_image);
+    if(key!==lastKey){var lb={0:'playing',1:'streaming',2:'listening to',3:'watching',5:'competing in'}[a.type]||'doing';
+     node=actCard(lb,String(a.name||'').slice(0,100),a.details?String(a.details).slice(0,100):'',a.state?String(a.state).slice(0,100):'',art(a),String(a.name||'?').charAt(0).toUpperCase(),a.timestamps,false)}}}
+  if(key===lastKey)return;lastKey=key;tick=node?node._tk:null;ac.textContent='';
+  if(node){while(node.firstChild)ac.appendChild(node.firstChild);ac.hidden=false;if(tick)tick()}else ac.hidden=true}).catch(function(){})}
+ setInterval(function(){if(tick)tick()},1000);pr();setInterval(pr,15000)}
 /* views */
 var vc=$('vc'),wantCount=false;function fmt(n){return Number(n||0).toLocaleString()}
 function countView(){wantCount=true;if(!C.counterApi||!vc)return;var tries=0;(function go(){if(!window._tsToken&&tries++<25)return setTimeout(go,300);if(!window._tsToken)return;
