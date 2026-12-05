@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://femboii.com/sour/poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://femboii.com/sour/">
-
+<link rel="icon" href="avatar.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ body.cur-dot-ring,body.cur-dot-ring *{cursor:none!important}
 .ov{position:fixed;inset:0;z-index:4;pointer-events:none}
 .ov.scan,.ov.tv{background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px)}
 .ov.tv{animation:flick 3s infinite steps(1)}
-.ov.noise{opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .5s steps(4) infinite}
+.ov.noise{inset:-8%;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .5s steps(4) infinite}
 @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
 @keyframes flick{0%,100%{opacity:1}48%{opacity:.85}50%{opacity:.6}52%{opacity:.9}}
 #enter{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;transition:opacity 1.2s,visibility 1.2s;user-select:none;cursor:pointer;background:rgba(0,0,0,.35);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
@@ -78,7 +78,7 @@ body.cur-dot-ring,body.cur-dot-ring *{cursor:none!important}
 .tag .m{color:var(--muted)}
 .activity{margin-top:6px;font-size:12px;color:var(--muted);min-height:0}
 .badges{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:16px 0 4px}
-.badge{position:relative;min-width:32px;height:32px;padding:0 6px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Great Vibes', cursive;font-size:17px;color:var(--a);background:rgba(0,0,0,.45);border:1px solid rgba(var(--rgb),.35);transition:transform .2s,box-shadow .2s,color .2s}
+.badge{position:relative;min-width:32px;height:32px;padding:0 6px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Inter', sans-serif;font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--a);background:rgba(0,0,0,.45);border:1px solid rgba(var(--rgb),.35);transition:transform .2s,box-shadow .2s,color .2s}
 .badge.img{padding:4px}.badge img{width:22px;height:22px;object-fit:contain}
 .badge:hover{transform:translateY(-3px);color:var(--text);box-shadow:0 0 14px rgba(var(--rgb),.6)}
 .tip{position:absolute;bottom:125%;left:50%;transform:translateX(-50%);font:11px 'Inter', sans-serif;white-space:nowrap;background:rgba(0,0,0,.88);color:var(--text);padding:4px 8px;border-radius:6px;border:1px solid rgba(var(--rgb),.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
@@ -117,21 +117,23 @@ footer.ft{margin-top:16px;font-size:10px;letter-spacing:.3em;color:var(--muted);
 .sec{border-radius:var(--r);padding:26px 26px;background:rgba(var(--crgb),0.38);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(var(--rgb),.18);opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s}
 .sec.in{opacity:1;transform:none}
 .sec h2{font-family:'Great Vibes', cursive;font-weight:normal;font-size:41px;margin-bottom:14px;color:var(--text);text-shadow:0 0 16px rgba(var(--rgb),.5)}
+.sec h2::after{content:"";display:block;width:42px;height:2px;margin-top:8px;border-radius:2px;background:linear-gradient(90deg,var(--a),transparent);box-shadow:0 0 10px rgba(var(--rgb),.6)}
+.sec-about{max-width:640px!important}.sec-about p{font-size:16px}
 .sec p{line-height:1.7;font-size:15px;opacity:.9;margin-bottom:12px}.sec p:last-child{margin-bottom:0}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .fact{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:3px}
 .fk{font-size:11px;color:var(--a);text-transform:uppercase;letter-spacing:.12em}.fv{font-size:14px}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 .gal figure{border-radius:12px;overflow:hidden;background:#000;cursor:zoom-in;position:relative}
-.gal img{width:100%;height:180px;object-fit:cover;display:block;transition:transform .4s}.gal figure:hover img{transform:scale(1.05)}
-.gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;font-size:12px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.gal img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block;transition:transform .4s}.gal figure:hover img{transform:scale(1.05)}
+.gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 9px;font-size:12px;letter-spacing:.04em;background:linear-gradient(transparent,rgba(0,0,0,.8))}
 #lb{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;cursor:zoom-out}#lb img{max-width:92vw;max-height:88vh;border-radius:10px}
 #cd,#cr{position:fixed;top:0;left:0;z-index:100;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);display:none}
 #cd{width:6px;height:6px;background:var(--a);box-shadow:0 0 10px var(--a)}#cr{width:30px;height:30px;border:1px solid rgba(var(--rgb),.6);transition:width .2s,height .2s}
 body.cur-dot-ring #cd,body.cur-dot-ring #cr{display:block}#cr.hover{width:46px;height:46px}
 #ts{position:fixed;bottom:0;left:0;width:0;height:0;overflow:hidden}
 /* ---- full-screen pages + dots ---- */
-html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth;scrollbar-width:none}html::-webkit-scrollbar{display:none}
 .hero{scroll-snap-align:start;scroll-snap-stop:always}
 .page{position:relative;z-index:10;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:clamp(20px,6vw,80px) clamp(16px,8vw,96px);scroll-snap-align:start;scroll-snap-stop:always}
 .page .sec{width:100%;max-width:760px}
@@ -157,6 +159,7 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 .lg .bar{background:rgba(255,255,255,.14)}
 @media (max-width:520px){.page{padding:24px 46px 24px 14px}.hero{padding-right:46px;padding-left:14px}}
 
+@media (max-width:520px){.gal{grid-template-columns:1fr 1fr;gap:8px}.gal figcaption{font-size:11px;padding:16px 8px 6px}.facts{grid-template-columns:1fr 1fr;gap:8px}.fact{padding:9px 11px}.fv{font-size:13px}.sec h2{margin-bottom:12px}}
 @media (max-width:520px){.card{padding:30px 20px 22px}.hdr{}.sec{padding:20px}.v-corner{top:10px;right:12px}}
 </style>
 </head>
@@ -172,7 +175,7 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 <section class="hero">
   <div class="card lg" id="card">
     <div class="views v-corner" id="vw" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.4 9.4 1.2 12c1.2 2.6 5.3 7 10.8 7s9.6-4.4 10.8-7C21.6 9.4 17.5 5 12 5Zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z"/></svg><span id="vc">—</span></div>
-    <div class="hdr"><div class="avatar-wrap ring-spin float"><div class="avatar-inner"><span class="avatar-letter">♡</span></div></div>
+    <div class="hdr"><div class="avatar-wrap ring-spin float"><div class="avatar-inner"><img src="avatar.jpg" alt=""></div></div>
         <div class="who"><div class="name fx-shimmer">♡ Life</div>
         <div class="tag"><span>sour_salty</span><span class="m dot">•</span><span class="m">he/him</span></div>
         </div></div>
@@ -191,9 +194,9 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
   </div>
   <div class="hint">scroll<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
 </section>
-<div class="page"><section class="sec lg"><h2>about me</h2><p>hey, i&#39;m sour ♡</p><p>night owl, part-time menace, full-time owner of soft hearts — a cozy little corner of discord where everyone&#39;s welcome.</p><p>if you made it down here, you heard the whistle. might as well come say hi.</p></section></div>
-<div class="page"><section class="sec lg"><h2>info</h2><div class="facts"><div class="fact"><span class="fk">name</span><span class="fv">sour / ♡ Life</span></div><div class="fact"><span class="fk">pronouns</span><span class="fv">he/him</span></div><div class="fact"><span class="fk">server</span><span class="fv">soft hearts ♡</span></div><div class="fact"><span class="fk">vibe</span><span class="fv">life / death</span></div><div class="fact"><span class="fk">favourite movie</span><span class="fv">puss in boots: the last wish</span></div><div class="fact"><span class="fk">status</span><span class="fv">listening closely...</span></div></div></section></div>
-<div class="page"><section class="sec lg"><h2>sightings</h2><div class="gal"><figure><img src="gallery/pic-1.jpg" alt="" loading="lazy"><figcaption>the sickle</figcaption></figure><figure><img src="gallery/pic-2.jpg" alt="" loading="lazy"><figcaption>the doorway</figcaption></figure><figure><img src="gallery/pic-3.jpg" alt="" loading="lazy"><figcaption>the grin</figcaption></figure><figure><img src="gallery/pic-4.jpg" alt="" loading="lazy"><figcaption>the eyes</figcaption></figure><figure><img src="gallery/pic-5.jpg" alt="" loading="lazy"><figcaption>the runes</figcaption></figure><figure><img src="gallery/pic-6.jpg" alt="" loading="lazy"><figcaption>the end</figcaption></figure></div></section></div><nav class="dots lg" id="dots" aria-label="pages"><button type="button" data-i="0" aria-label="top"></button><button type="button" data-i="1" aria-label="page 2"></button><button type="button" data-i="2" aria-label="page 3"></button><button type="button" data-i="3" aria-label="page 4"></button></nav><div id="lb"><img alt=""></div>
+<div class="page"><section class="sec sec-about lg"><h2>about me</h2><p>hey, i&#39;m sour ♡</p><p>night owl, part-time menace, full-time owner of soft hearts — a cozy little corner of discord where everyone&#39;s welcome.</p><p>if you made it down here, you heard the whistle. might as well come say hi.</p></section></div>
+<div class="page"><section class="sec sec-facts lg"><h2>info</h2><div class="facts"><div class="fact"><span class="fk">name</span><span class="fv">sour / ♡ Life</span></div><div class="fact"><span class="fk">pronouns</span><span class="fv">he/him</span></div><div class="fact"><span class="fk">server</span><span class="fv">soft hearts ♡</span></div><div class="fact"><span class="fk">vibe</span><span class="fv">life / death</span></div><div class="fact"><span class="fk">favourite movie</span><span class="fv">puss in boots: the last wish</span></div><div class="fact"><span class="fk">status</span><span class="fv">listening closely...</span></div></div></section></div>
+<div class="page"><section class="sec sec-gal lg"><h2>sightings</h2><div class="gal"><figure><img src="gallery/pic-1.jpg" alt="" loading="lazy"><figcaption>the sickle</figcaption></figure><figure><img src="gallery/pic-2.jpg" alt="" loading="lazy"><figcaption>the doorway</figcaption></figure><figure><img src="gallery/pic-3.jpg" alt="" loading="lazy"><figcaption>the grin</figcaption></figure><figure><img src="gallery/pic-4.jpg" alt="" loading="lazy"><figcaption>the eyes</figcaption></figure><figure><img src="gallery/pic-5.jpg" alt="" loading="lazy"><figcaption>the runes</figcaption></figure><figure><img src="gallery/pic-6.jpg" alt="" loading="lazy"><figcaption>the end</figcaption></figure></div></section></div><nav class="dots lg" id="dots" aria-label="pages"><button type="button" data-i="0" aria-label="top"></button><button type="button" data-i="1" aria-label="page 2"></button><button type="button" data-i="2" aria-label="page 3"></button><button type="button" data-i="3" aria-label="page 4"></button></nav><div id="lb"><img alt=""></div>
 
 <canvas id="tr"></canvas><div id="cd"></div><div id="cr"></div><div id="ts"></div>
 <script>var C={"bio":["be kind to those below you.","i don't chase. i wait.","nine lives was never enough.","*whistles*","fear looks good on you."],"titles":["listen closely...","*whistle*","♡ Life","no one escapes.","he's already here."],"particles":"embers","pAmount":1.4,"fog":true,"cursor":"dot-ring","trail":"sparkles","tilt":true,"typewriter":true,"rgb":"63, 227, 230","rgb2":"207, 246, 255","nameEffect":"shimmer","tracks":[],"videoSound":true,"volume":0.4,"enterOn":true,"presence":false,"discordId":"","slug":"sour","preview":false,"skipEnter":false,"counterApi":"","siteKey":"","showViews":true};
