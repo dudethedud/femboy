@@ -59,6 +59,7 @@ const LINK_TYPES = {
   spotify:   { label:'Spotify',   icon:'<path d="M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21Zm4.8 15.2a.7.7 0 0 1-1 .2c-2.6-1.6-6-2-9.9-1.1a.7.7 0 1 1-.3-1.4c4.3-1 8-.6 11 1.3.3.2.4.7.2 1Zm1.3-3a.9.9 0 0 1-1.2.3c-3-1.8-7.5-2.4-11-1.3a.9.9 0 1 1-.5-1.7c4-1.2 9-.6 12.4 1.5.4.3.5.8.3 1.2Zm.1-3.1C14.6 8.5 8.7 8.3 5.3 9.3a1 1 0 1 1-.6-2c3.9-1.2 10.4-1 14.5 1.5a1 1 0 0 1-1 1.8Z"/>' },
   steam:     { label:'Steam',     icon:'<path d="M12 1.5A10.5 10.5 0 0 0 1.6 10.6l5.6 2.3a3 3 0 0 1 1.9-.6l2.5-3.6v-.1a4 4 0 1 1 4 4h-.1l-3.6 2.6a3 3 0 0 1-6 .4L1.9 14A10.5 10.5 0 1 0 12 1.5Zm-4.4 15.6-1.3-.5a2.2 2.2 0 1 0 1.3-2.9l1.3.6a1.6 1.6 0 1 1-1.3 2.8Zm11-7.9a2.7 2.7 0 1 0-5.3 0 2.7 2.7 0 0 0 5.3 0Zm-4.6 0a1.9 1.9 0 1 1 3.8 0 1.9 1.9 0 0 1-3.8 0Z"/>' },
   github:    { label:'GitHub',    icon:'<path d="M12 1.5a10.5 10.5 0 0 0-3.3 20.5c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.4-3.5-1.4-.5-1.2-1.2-1.5-1.2-1.5-1-.7 0-.6 0-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.2 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10.5 10.5 0 0 0 12 1.5Z"/>' },
+  kofi:      { label:'Ko-fi',     icon:'<path fill-rule="evenodd" d="M2.5 5h15v8a6 6 0 0 1-6 6h-3a6 6 0 0 1-6-6V5Zm15 1.5h1.25a3.75 3.75 0 0 1 0 7.5H17.3a7 7 0 0 0 .2-1.5v-.5h1.25a1.75 1.75 0 0 0 0-3.5H17.5v-2ZM10 9.1c-.9-1.1-2.9-.9-3.1.6-.3 1.5 1.4 2.8 3.1 4.1 1.7-1.3 3.4-2.6 3.1-4.1-.2-1.5-2.2-1.7-3.1-.6Z"/>' },
   link:      { label:'Link',      icon:'<path d="M10.6 13.4a1 1 0 0 1 0-1.4l3.5-3.5a1 1 0 1 1 1.4 1.4L12 13.4a1 1 0 0 1-1.4 0Zm-2.1 6.4a4.5 4.5 0 0 1-3.2-7.7l2.1-2.1a1 1 0 1 1 1.4 1.4l-2.1 2.1a2.5 2.5 0 0 0 3.5 3.5l2.1-2.1a1 1 0 1 1 1.4 1.4l-2.1 2.1a4.5 4.5 0 0 1-3.1 1.4Zm7.1-6.5a1 1 0 0 1-.7-1.7l2.1-2.1a2.5 2.5 0 0 0-3.5-3.5l-2.1 2.1a1 1 0 1 1-1.4-1.4l2.1-2.1a4.5 4.5 0 0 1 6.4 6.4l-2.1 2.1a1 1 0 0 1-.8.2Z"/>' },
 };
 const CHOICES = {
@@ -94,7 +95,7 @@ const DEFAULTS = {
   discordId:'', presence:false, discordAvatar:false, fadeIn:0, crossfade:0,
   showViews:true, viewsPos:'card', glass:'classic', scrollStyle:'pages',
   enterOn:true, enterText:'click to enter', enterSub:'', enterStyle:'black',
-  aboutOn:false, aboutTitle:'about me', aboutText:'', facts:[], gallery:[],
+  aboutOn:false, aboutTitle:'about me', aboutText:'', facts:[], gallery:[], gamesTitle:'favourite games', games:[], showStaff:false, staffTitle:'staff',
   embedDesc:'',
 };
 
@@ -112,7 +113,7 @@ function safeSlug(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9_-]
 function txt(s, n) { return String(s ?? '').slice(0, n); }
 function num(v, lo, hi, d) { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; }
 function pick(v, key) { return CHOICES[key].includes(v) ? v : DEFAULTS[key]; }
-function safeMediaPath(p) { p = String(p || ''); return /^(blob:|data:image\/|[a-z0-9_\-/.]+$)/i.test(p) && !p.includes('..') ? p : ''; }
+function safeMediaPath(p) { p = String(p || ''); return /^(blob:|data:image\/|[a-z0-9_\-/.]+$)/i.test(p) && !p.includes('..') && !p.startsWith('//') ? p : ''; }
 
 /* ---------------- the page ---------------- */
 function buildPage(cfgIn, mediaIn = {}, opts = {}) {
@@ -124,6 +125,7 @@ function buildPage(cfgIn, mediaIn = {}, opts = {}) {
   m.badges = (mediaIn.badges || []).map(safeMediaPath);
   m.tracks = (mediaIn.tracks || []).map(safeMediaPath);
   m.gallery = (mediaIn.gallery || []).map(safeMediaPath);
+  m.games = (mediaIn.games || []).map(safeMediaPath);
 
   const accent = safeColor(cfg.accent, P.accent), accent2 = safeColor(cfg.accent2, P.accent2);
   const bg = safeColor(cfg.bg, P.bg), text = safeColor(cfg.text, P.text), muted = safeColor(cfg.muted, P.muted), card = safeColor(cfg.card, P.card);
@@ -180,7 +182,16 @@ function buildPage(cfgIn, mediaIn = {}, opts = {}) {
   const facts = (cfg.facts || []).slice(0, 12).filter(f => f && (f.k || f.v))
     .map(f => `<div class="fact"><span class="fk">${esc(txt(f.k, 30))}</span><span class="fv">${esc(txt(f.v, 60))}</span></div>`).join('');
   const gallery = (cfg.gallery || []).slice(0, 9).map((g, i) => m.gallery[i] ? `<figure><img src="${esc(m.gallery[i])}" alt="" loading="lazy">${g && g.caption ? `<figcaption>${esc(txt(g.caption, 60))}</figcaption>` : ''}</figure>` : '').filter(Boolean).join('');
-  const hasMore = cfg.aboutOn && (paras || facts || gallery);
+  const games = (cfg.games || []).slice(0, 8).map((g, i) => {
+    const name = txt(g && g.name, 40); if (!name && !m.games[i]) return '';
+    return `<div class="game">${m.games[i] ? `<img src="${esc(m.games[i])}" alt="" loading="lazy">` : `<span class="gl">${esc((name.trim()[0] || '?').toUpperCase())}</span>`}<span class="gn">${esc(name)}</span></div>`;
+  }).filter(Boolean).join('');
+  const staff = cfg.showStaff ? (opts.staff || []).slice(0, 30).map(p => {
+    const sl = safeSlug(p && p.slug); if (!sl) return '';
+    const av = safeMediaPath(p.avatar), nm = txt(p.name || sl, 40), un = txt(p.username, 32);
+    return `<a class="mate" href="/${sl}/">${av ? `<img src="${esc(av)}" alt="" loading="lazy">` : `<span class="ml">${esc((nm.trim()[0] || '?').toUpperCase())}</span>`}<span class="mn">${esc(nm)}</span>${un ? `<span class="mu">${esc(un)}</span>` : ''}</a>`;
+  }).filter(Boolean).join('') : '';
+  const hasMore = cfg.aboutOn && (paras || facts || games || gallery || staff);
 
   const views = !!cfg.showViews;
   const viewsHtml = views ? `<div class="views v-${viewsPos}" id="vw"${opts.preview ? '' : ' style="display:none"'}><svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.4 9.4 1.2 12c1.2 2.6 5.3 7 10.8 7s9.6-4.4 10.8-7C21.6 9.4 17.5 5 12 5Zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z"/></svg><span id="vc">${opts.preview ? '1,234' : '—'}</span></div>` : '';
@@ -345,6 +356,19 @@ footer.ft{margin-top:16px;font-size:10px;letter-spacing:.3em;color:var(--muted);
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .fact{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:3px}
 .fk{font-size:11px;color:var(--a);text-transform:uppercase;letter-spacing:.12em}.fv{font-size:14px}
+.sec h3.sub{font-size:11px;font-weight:600;color:var(--a);text-transform:uppercase;letter-spacing:.14em;margin:20px 0 10px}.sec h3.sub:first-of-type:nth-child(2){margin-top:0}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px}
+.game{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;min-width:0}
+.game img,.game .gl{width:100%;max-width:96px;aspect-ratio:1;border-radius:22%;object-fit:cover;display:block;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12);transition:transform .25s,box-shadow .25s}
+.game .gl{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);font-size:30px;font-weight:700;color:var(--a)}
+.game:hover img,.game:hover .gl{transform:translateY(-4px) scale(1.04);box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 18px rgba(var(--rgb),.45)}
+.gn{font-size:12px;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mates{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.mate{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);color:var(--text);text-decoration:none;text-align:center;min-width:0;transition:transform .25s,border-color .25s,box-shadow .25s}
+.mate:hover{transform:translateY(-3px);border-color:rgba(var(--rgb),.6);box-shadow:0 0 16px rgba(var(--rgb),.3)}
+.mate img,.mate .ml{width:64px;height:64px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(var(--rgb),.6)}
+.mate .ml{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);font-size:24px;font-weight:700;color:var(--a)}
+.mn{font-size:14px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mu{font-size:11px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 .gal figure{border-radius:12px;overflow:hidden;background:#000;cursor:zoom-in;position:relative}
 .gal img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block;transition:transform .4s}.gal figure:hover img{transform:scale(1.05)}
@@ -375,13 +399,13 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 .lg:hover::after{opacity:1}
 .lg>*{position:relative;z-index:1}.lg>.v-corner{position:absolute}
 .dots.lg{padding:14px 9px}
-.lg .link,.lg .player,.lg .ilink,.lg .fact,.lg .badge,.lg .act{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.lg .link,.lg .player,.lg .ilink,.lg .fact,.lg .badge,.lg .act,.lg .mate{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 .lg .link:hover,.lg .ilink:hover{background:rgba(255,255,255,.09)}
 .lg .gal figure{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 24px rgba(0,0,0,.35)}
 .lg .bar{background:rgba(255,255,255,.14)}
 @media (max-width:520px){.page{padding:24px 46px 24px 14px}${scrollStyle === 'pages' && hasMore ? '.hero{padding-right:46px;padding-left:14px}' : ''}}
 
-@media (max-width:520px){.gal{grid-template-columns:1fr 1fr;gap:8px}.gal figcaption{font-size:11px;padding:16px 8px 6px}.facts{grid-template-columns:1fr 1fr;gap:8px}.fact:last-child:nth-child(odd){grid-column:1/-1}.fact{padding:9px 11px}.fv{font-size:13px}.sec h2{margin-bottom:12px}}
+@media (max-width:520px){.games{grid-template-columns:repeat(4,1fr);gap:10px}.gn{font-size:10.5px;white-space:normal}.gal{grid-template-columns:1fr 1fr;gap:8px}.gal figcaption{font-size:11px;padding:16px 8px 6px}.facts{grid-template-columns:1fr 1fr;gap:8px}.fact:last-child:nth-child(odd){grid-column:1/-1}.fact{padding:9px 11px}.fv{font-size:13px}.sec h2{margin-bottom:12px}}
 @media (max-width:520px){.card{padding:30px 20px 22px}.hdr{${layout === 'horizontal' ? 'gap:12px' : ''}}.sec{padding:20px}.v-corner{top:10px;right:12px}}
 </style>
 </head>
@@ -419,7 +443,8 @@ ${viewsPos === 'page' ? viewsHtml : ''}
 ${hasMore ? (() => {
   const secs = [
     paras ? `<section class="sec sec-about${LG}"><h2>${esc(txt(cfg.aboutTitle || 'about me', 40))}</h2>${paras}</section>` : '',
-    facts ? `<section class="sec sec-facts${LG}"><h2>${esc(txt(cfg.factsTitle || 'info', 40))}</h2><div class="facts">${facts}</div></section>` : '',
+    (facts || games) ? `<section class="sec sec-facts${LG}"><h2>${esc(txt(cfg.factsTitle || 'info', 40))}</h2>${facts ? `<div class="facts">${facts}</div>` : ''}${games ? `<h3 class="sub">${esc(txt(cfg.gamesTitle || 'favourite games', 40))}</h3><div class="games">${games}</div>` : ''}</section>` : '',
+    staff ? `<section class="sec sec-staff${LG}"><h2>${esc(txt(cfg.staffTitle || 'staff', 40))}</h2><div class="mates">${staff}</div></section>` : '',
     gallery ? `<section class="sec sec-gal${LG}"><h2>${esc(txt(cfg.galleryTitle || 'gallery', 40))}</h2><div class="gal">${gallery}</div></section>` : '',
   ].filter(Boolean);
   const body = scrollStyle === 'pages' ? secs.map(x => `<div class="page">${x}</div>`).join('\n') : `<div class="more">${secs.join('\n')}</div>`;
