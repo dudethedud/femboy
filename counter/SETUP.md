@@ -1,4 +1,4 @@
-# View counter setup (about 15 minutes, free)
+# View counter setup (done: live at femboii-views.femboii.workers.dev)
 
 You only do this once. After that, every page on femboii.com, including new ones, shows views automatically.
 Do it once femboii.com is live, because Cloudflare needs the real domain.
@@ -24,7 +24,7 @@ Go to dash.cloudflare.com and sign up.
    - `SITE` (Text) = `https://femboii.com`
    - `TURNSTILE_SECRET` (Secret) = the Turnstile **Secret Key**
    - `SALT` (Secret) = any long random text you make up, e.g. 40 random letters. Never share it.
-5. Copy the Worker's address. It looks like `https://femboii-views.YOURNAME.workers.dev`.
+5. Copy the Worker's address. Ours is `https://femboii-views.femboii.workers.dev`.
 
 ## 5. Switch it on for the whole site
 Edit `site-config.json` in the root of your GitHub repo:
@@ -48,3 +48,30 @@ Commit it. Within a minute or two, every page with "Show view count" on starts c
 In D1 → Console:
 - See all counts: `SELECT * FROM views ORDER BY n DESC;`
 - Reset one page: `UPDATE views SET n = 0 WHERE slug = 'sour';`
+
+---
+
+# Staff submissions (one-time setup)
+
+The same Worker also takes page submissions. Staff get an invite code from you, build their page at
+femboii.com/dashboard and press **Send for review**. Every 10 minutes a GitHub Action turns new
+submissions into pull requests. Nothing goes live until you merge one.
+
+You need two passwords that you make up yourself (long random text, e.g. from a password manager):
+- `ADMIN_KEY`: lets you into femboii.com/dashboard/admin.html
+- `ACTION_KEY`: lets the GitHub Action collect submissions
+
+1. **Cloudflare:** Workers & Pages → `femboii-views` → Settings → Variables and Secrets → Add.
+   Add `ADMIN_KEY` (type Secret) and `ACTION_KEY` (type Secret). Deploy.
+2. **GitHub:** repo → Settings → Secrets and variables → Actions → New repository secret.
+   Name `ACTION_KEY`, the same value as in Cloudflare.
+3. **GitHub:** repo → Settings → Actions → General → Workflow permissions:
+   choose **Read and write permissions** and tick **Allow GitHub Actions to create and approve pull requests**. Save.
+4. Open femboii.com/dashboard/admin.html, paste your `ADMIN_KEY`, make a code.
+
+The database tables for submissions are in `schema.sql` (safe to run again; it only adds what's missing).
+
+## Redeploying the Worker by API
+Upload `worker.js` as a module with metadata `{"main_module":"worker.js","compatibility_date":"2026-11-01",
+"bindings":[{"type":"d1","name":"DB","id":"<database id>"},{"type":"plain_text","name":"SITE","text":"https://femboii.com"}],
+"keep_bindings":["secret_text"]}` so the secrets stay.

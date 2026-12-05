@@ -1,0 +1,31 @@
+# Rebuilds every page, the front page and 404.html whenever main changes,
+# so a merged submission shows up on the front page and in every staff list.
+name: build pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'profiles/**'
+      - 'dashboard/template.js'
+      - 'tools/**'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/build.js --all
+      - name: Commit the rebuilt pages
+        run: |
+          git add -A -- '*.html'
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git -c user.name="femboii build" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Rebuild pages"
+          git push
