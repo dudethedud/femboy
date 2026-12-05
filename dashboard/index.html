@@ -164,6 +164,8 @@ var S=[
  {t:'Music',f:[
   {id:'tracks',type:'list',max:5,add:'+ add track',hint:'Up to 5 songs. They play in order after someone clicks the enter screen.',cols:'1fr 36px',
    sub:[{id:'name',type:'text',max:50,ph:'song name'},{id:'file',type:'file',kind:'audio',label:'audio file'}]},
+  {grid:2,f:[{id:'fadeIn',type:'range',label:'Fade in',min:0,max:10,step:.5,unit:'s'},
+             {id:'crossfade',type:'range',label:'Crossfade (between songs / on loop)',min:0,max:12,step:.5,unit:'s'}]},
   {id:'useVideoSound',type:'check',label:'No tracks? Use my background video\'s own sound'},
   {id:'videoTrackName',type:'text',label:'Name shown for the video\'s sound',max:50,ph:'🐺 listen closely',show:function(c){return c.useVideoSound}},
   {grid:2,f:[{id:'player',type:'select',label:'Player style',options:function(){return opts(CHOICES.player,{full:'full (skip + volume)',compact:'compact',hidden:'hidden (music only)'})}},

@@ -74,7 +74,7 @@
   "enterStyle": "blur",
   "aboutOn": true,
   "aboutTitle": "about me",
-  "aboutText": "hey, i'm sour.\n\ni run soft hearts, a cozy little discord server where everyone's welcome. come say hi ♡",
+  "aboutText": "i'm sour. i run soft hearts.\n\nit's the server i always wanted to find: no drama, no cliques, just people who actually show up for each other. whoever you are, there's a spot for you.\n\npull up ♡",
   "factsTitle": "info",
   "facts": [
     {
@@ -146,5 +146,7 @@
     ],
     "ogImage": "poster.jpg"
   },
-  "discordAvatar": true
+  "discordAvatar": true,
+  "fadeIn": 2,
+  "crossfade": 5
 }
