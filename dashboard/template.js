@@ -243,7 +243,7 @@ ${cursor === 'image' && m.cursor ? `body,body *{cursor:url("${esc(m.cursor)}") 4
 .ov{position:fixed;inset:0;z-index:4;pointer-events:none}
 .ov.scan,.ov.tv{background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px)}
 .ov.tv{animation:flick 3s infinite steps(1)}
-.ov.noise{opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .5s steps(4) infinite}
+.ov.noise{inset:-8%;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .5s steps(4) infinite}
 @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
 @keyframes flick{0%,100%{opacity:1}48%{opacity:.85}50%{opacity:.6}52%{opacity:.9}}
 #enter{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;transition:opacity 1.2s,visibility 1.2s;user-select:none;cursor:pointer;${enterStyle === 'blur' ? 'background:rgba(0,0,0,.35);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)' : 'background:#000'}}
@@ -291,7 +291,7 @@ ${cursor === 'image' && m.cursor ? `body,body *{cursor:url("${esc(m.cursor)}") 4
 .tag .m{color:var(--muted)}
 .activity{margin-top:6px;font-size:12px;color:var(--muted);min-height:0}
 .badges{display:flex;flex-wrap:wrap;justify-content:${align === 'center' ? 'center' : 'flex-start'};gap:7px;margin:16px 0 4px}
-.badge{position:relative;min-width:32px;height:32px;padding:0 6px;border-radius:${bRadius};display:flex;align-items:center;justify-content:center;font-family:${F.css};font-size:17px;color:var(--a);background:rgba(0,0,0,.45);border:1px solid rgba(var(--rgb),.35);transition:transform .2s,box-shadow .2s,color .2s}
+.badge{position:relative;min-width:32px;height:32px;padding:0 6px;border-radius:${bRadius};display:flex;align-items:center;justify-content:center;${F.k >= 1.2 ? `font-family:${BF.css};font-size:13px;font-weight:600;letter-spacing:.06em` : `font-family:${F.css};font-size:17px`};color:var(--a);background:rgba(0,0,0,.45);border:1px solid rgba(var(--rgb),.35);transition:transform .2s,box-shadow .2s,color .2s}
 .badge.img{padding:4px}.badge img{width:22px;height:22px;object-fit:contain}
 .badge:hover{transform:translateY(-3px);color:var(--text);box-shadow:0 0 14px rgba(var(--rgb),.6)}
 .tip{position:absolute;bottom:125%;left:50%;transform:translateX(-50%);font:11px ${BF.css};white-space:nowrap;background:rgba(0,0,0,.88);color:var(--text);padding:4px 8px;border-radius:6px;border:1px solid rgba(var(--rgb),.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
@@ -330,21 +330,23 @@ footer.ft{margin-top:16px;font-size:10px;letter-spacing:.3em;color:var(--muted);
 .sec{border-radius:var(--r);padding:26px 26px;background:rgba(var(--crgb),${Math.max(cardOp, 0.3)});${cardBlur ? `backdrop-filter:blur(${cardBlur}px);-webkit-backdrop-filter:blur(${cardBlur}px);` : ''}border:1px solid rgba(var(--rgb),.18);opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s}
 .sec.in{opacity:1;transform:none}
 .sec h2{font-family:${F.css};font-weight:normal;font-size:${Math.round(28 * F.k)}px;margin-bottom:14px;color:var(--text);text-shadow:0 0 16px rgba(var(--rgb),.5)}
+.sec h2::after{content:"";display:block;width:42px;height:2px;margin-top:8px;border-radius:2px;background:linear-gradient(90deg,var(--a),transparent);box-shadow:0 0 10px rgba(var(--rgb),.6)}
+.sec-about{max-width:640px!important}.sec-about p{font-size:16px}
 .sec p{line-height:1.7;font-size:15px;opacity:.9;margin-bottom:12px}.sec p:last-child{margin-bottom:0}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .fact{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:3px}
 .fk{font-size:11px;color:var(--a);text-transform:uppercase;letter-spacing:.12em}.fv{font-size:14px}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 .gal figure{border-radius:12px;overflow:hidden;background:#000;cursor:zoom-in;position:relative}
-.gal img{width:100%;height:180px;object-fit:cover;display:block;transition:transform .4s}.gal figure:hover img{transform:scale(1.05)}
-.gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;font-size:12px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.gal img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block;transition:transform .4s}.gal figure:hover img{transform:scale(1.05)}
+.gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 9px;font-size:12px;letter-spacing:.04em;background:linear-gradient(transparent,rgba(0,0,0,.8))}
 #lb{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;cursor:zoom-out}#lb img{max-width:92vw;max-height:88vh;border-radius:10px}
 #cd,#cr{position:fixed;top:0;left:0;z-index:100;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);display:none}
 #cd{width:6px;height:6px;background:var(--a);box-shadow:0 0 10px var(--a)}#cr{width:30px;height:30px;border:1px solid rgba(var(--rgb),.6);transition:width .2s,height .2s}
 body.cur-dot-ring #cd,body.cur-dot-ring #cr{display:block}#cr.hover{width:46px;height:46px}
 #ts{position:fixed;bottom:0;left:0;width:0;height:0;overflow:hidden}
 /* ---- full-screen pages + dots ---- */
-${scrollStyle === 'pages' && hasMore ? `html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+${scrollStyle === 'pages' && hasMore ? `html{scroll-snap-type:y mandatory;scroll-behavior:smooth;scrollbar-width:none}html::-webkit-scrollbar{display:none}
 .hero{scroll-snap-align:start;scroll-snap-stop:always}
 .page{position:relative;z-index:10;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:clamp(20px,6vw,80px) clamp(16px,8vw,96px);scroll-snap-align:start;scroll-snap-stop:always}
 .page .sec{width:100%;max-width:760px}` : 'html{scroll-behavior:smooth}'}
@@ -370,6 +372,7 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 .lg .bar{background:rgba(255,255,255,.14)}
 @media (max-width:520px){.page{padding:24px 46px 24px 14px}${scrollStyle === 'pages' && hasMore ? '.hero{padding-right:46px;padding-left:14px}' : ''}}
 
+@media (max-width:520px){.gal{grid-template-columns:1fr 1fr;gap:8px}.gal figcaption{font-size:11px;padding:16px 8px 6px}.facts{grid-template-columns:1fr 1fr;gap:8px}.fact{padding:9px 11px}.fv{font-size:13px}.sec h2{margin-bottom:12px}}
 @media (max-width:520px){.card{padding:30px 20px 22px}.hdr{${layout === 'horizontal' ? 'gap:12px' : ''}}.sec{padding:20px}.v-corner{top:10px;right:12px}}
 </style>
 </head>
@@ -405,9 +408,9 @@ ${viewsPos === 'page' ? viewsHtml : ''}
 </section>
 ${hasMore ? (() => {
   const secs = [
-    paras ? `<section class="sec${LG}"><h2>${esc(txt(cfg.aboutTitle || 'about me', 40))}</h2>${paras}</section>` : '',
-    facts ? `<section class="sec${LG}"><h2>${esc(txt(cfg.factsTitle || 'info', 40))}</h2><div class="facts">${facts}</div></section>` : '',
-    gallery ? `<section class="sec${LG}"><h2>${esc(txt(cfg.galleryTitle || 'gallery', 40))}</h2><div class="gal">${gallery}</div></section>` : '',
+    paras ? `<section class="sec sec-about${LG}"><h2>${esc(txt(cfg.aboutTitle || 'about me', 40))}</h2>${paras}</section>` : '',
+    facts ? `<section class="sec sec-facts${LG}"><h2>${esc(txt(cfg.factsTitle || 'info', 40))}</h2><div class="facts">${facts}</div></section>` : '',
+    gallery ? `<section class="sec sec-gal${LG}"><h2>${esc(txt(cfg.galleryTitle || 'gallery', 40))}</h2><div class="gal">${gallery}</div></section>` : '',
   ].filter(Boolean);
   const body = scrollStyle === 'pages' ? secs.map(x => `<div class="page">${x}</div>`).join('\n') : `<div class="more">${secs.join('\n')}</div>`;
   const dots = scrollStyle === 'pages' ? `<nav class="dots${LG}" id="dots" aria-label="pages">${['top'].concat(secs.map((_, i) => 'page ' + (i + 2))).map((l, i) => `<button type="button" data-i="${i}" aria-label="${l}"></button>`).join('')}</nav>` : '';

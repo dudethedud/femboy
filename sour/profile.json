@@ -152,6 +152,7 @@
   ],
   "embedDesc": "no one escapes.",
   "_files": [
+    "avatar.jpg",
     "background.mp4",
     "poster.jpg",
     "gallery/pic-1.jpg",
@@ -164,7 +165,7 @@
   "glass": "liquid",
   "scrollStyle": "pages",
   "_media": {
-    "avatar": "",
+    "avatar": "avatar.jpg",
     "background": "background.mp4",
     "bgType": "video",
     "poster": "poster.jpg",
