@@ -18,7 +18,7 @@ counter/            Cloudflare Worker + D1 view counter (worker.js, schema.sql, 
   index.html          GENERATED — do not hand-edit
   media files         background.mp4/.jpg, poster.jpg, avatar.*, gallery/, music/, badges/
 ```
-`sour/` is the owner's page (Death from *Puss in Boots: The Last Wish*, teal `#3FE3E6`, cold blue grade, liquid glass, full-screen pages with dot nav, background video carries its own score/whistle audio).
+`sour/` is the owner's page (Death from *Puss in Boots: The Last Wish*, hot pink-red `#FF2D6F`, clean Inter type, liquid glass, full-screen pages with dot nav). Background = 30 s of the Puss vs Death fight (2:16–2:46 of the Movieclips upload), letterbox-cropped, its own audio plays via `useVideoSound`. Kept deliberately plain: no badges, trails, tilt or rotating text.
 
 ## How pages are made
 - A page = `<slug>/profile.json` run through `dashboard/template.js`.
