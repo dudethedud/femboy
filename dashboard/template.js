@@ -356,8 +356,8 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 .dots button:hover{background:rgba(255,255,255,.7)}
 .dots button.on{height:26px;background:var(--a);box-shadow:0 0 12px rgba(var(--rgb),.8)}
 /* ---- liquid glass ---- */
-.lg{background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 38%,rgba(255,255,255,.015) 62%,rgba(255,255,255,.07))!important;
- backdrop-filter:blur(24px) saturate(190%) brightness(1.06)!important;-webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.06)!important;
+.lg{background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 38%,rgba(255,255,255,.015) 62%,rgba(255,255,255,.07)),rgba(var(--crgb),${cardOp})!important;
+ backdrop-filter:blur(24px) saturate(150%)!important;-webkit-backdrop-filter:blur(24px) saturate(150%)!important;
  border:1px solid rgba(255,255,255,.2)!important;
  box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.08),inset 1px 0 1px rgba(255,255,255,.12),inset -1px 0 1px rgba(255,255,255,.06),inset 0 0 30px rgba(255,255,255,.05),0 20px 60px rgba(0,0,0,.45),0 0 50px rgba(var(--rgb),calc(.22*var(--glow)))!important}
 .lg::before,.lg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0}
@@ -372,7 +372,7 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 .lg .bar{background:rgba(255,255,255,.14)}
 @media (max-width:520px){.page{padding:24px 46px 24px 14px}${scrollStyle === 'pages' && hasMore ? '.hero{padding-right:46px;padding-left:14px}' : ''}}
 
-@media (max-width:520px){.gal{grid-template-columns:1fr 1fr;gap:8px}.gal figcaption{font-size:11px;padding:16px 8px 6px}.facts{grid-template-columns:1fr 1fr;gap:8px}.fact{padding:9px 11px}.fv{font-size:13px}.sec h2{margin-bottom:12px}}
+@media (max-width:520px){.gal{grid-template-columns:1fr 1fr;gap:8px}.gal figcaption{font-size:11px;padding:16px 8px 6px}.facts{grid-template-columns:1fr 1fr;gap:8px}.fact:last-child:nth-child(odd){grid-column:1/-1}.fact{padding:9px 11px}.fv{font-size:13px}.sec h2{margin-bottom:12px}}
 @media (max-width:520px){.card{padding:30px 20px 22px}.hdr{${layout === 'horizontal' ? 'gap:12px' : ''}}.sec{padding:20px}.v-corner{top:10px;right:12px}}
 </style>
 </head>
