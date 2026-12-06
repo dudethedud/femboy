@@ -232,9 +232,13 @@ export default {
           if (starts >= STARTS_PER_DAY) return json({ error: 'You\'ve sent your page a lot today. Try again tomorrow.' }, 429);
 
           const b = await body();
-          const profile = typeof b.profile === 'string' ? b.profile : '';
+          let profile = typeof b.profile === 'string' ? b.profile : '';
           if (!profile || profile.length > MAX_PROFILE) return json({ error: 'Your page settings are missing or too big.' }, 400);
-          try { const o = JSON.parse(profile); if (!o || typeof o !== 'object' || Array.isArray(o)) throw 0; } catch { return json({ error: 'Your page settings are broken.' }, 400); }
+          try {
+            const o = JSON.parse(profile); if (!o || typeof o !== 'object' || Array.isArray(o)) throw 0;
+            o.discordId = me.id;          // live Discord status/picture can only ever be your own
+            profile = JSON.stringify(o);
+          } catch { return json({ error: 'Your page settings are broken.' }, 400); }
           const files = Array.isArray(b.files) ? b.files : [];
           if (files.length > MAX_FILES) return json({ error: 'Too many files.' }, 400);
           const seen = new Set(); let total = 0; const manifest = [];
@@ -334,12 +338,15 @@ export default {
           const clash = await DB.prepare('SELECT id FROM accounts WHERE slug = ? AND id != ?').bind(a.requested, id).first();
           if (clash) return json({ error: 'Someone else already has that page name.' }, 409);
           await DB.prepare("UPDATE accounts SET status = 'approved', slug = requested, reason = NULL, updated = ? WHERE id = ?").bind(Date.now(), id).run();
+          await discordDM(env, id, `Your page name **femboii.com/${a.requested}** was approved! ♡\nGo back to ${env.SITE || 'https://femboii.com'}/dashboard, press **Put it online**, then **Send my page**. sour checks it once more before it goes live.`);
           return json({ ok: true });
         }
         if (req.method === 'POST' && p === '/admin/decline') {
-          const b = await body();
+          const b = await body(), id = String(b.id || ''), reason = String(b.reason || '').slice(0, 200);
+          const a = await DB.prepare("SELECT requested FROM accounts WHERE id = ? AND status = 'requested'").bind(id).first();
           await DB.prepare("UPDATE accounts SET status = 'declined', reason = ?, updated = ? WHERE id = ? AND status = 'requested'")
-            .bind(String(b.reason || '').slice(0, 200), Date.now(), String(b.id || '')).run();
+            .bind(reason, Date.now(), id).run();
+          if (a) await discordDM(env, id, `Your page name femboii.com/${a.requested} wasn't approved${reason ? ': ' + reason : ''}. You can ask for a different name at ${env.SITE || 'https://femboii.com'}/dashboard.`);
           return json({ ok: true });
         }
         if (req.method === 'POST' && (p === '/admin/ban' || p === '/admin/unban')) {
@@ -437,6 +444,13 @@ async function rankOf(env, id, roles) {
 async function discordAlert(env, content) {
   if (!env.ALERT_CHANNEL_ID) return;
   await discordApi(env, `/channels/${env.ALERT_CHANNEL_ID}/messages`, { method: 'POST', body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
+}
+// direct message from the bot (fails quietly if they have DMs from server members turned off)
+async function discordDM(env, id, content) {
+  try {
+    const ch = await discordApi(env, '/users/@me/channels', { method: 'POST', body: JSON.stringify({ recipient_id: id }) });
+    if (ch && ch.id) await discordApi(env, `/channels/${ch.id}/messages`, { method: 'POST', body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
+  } catch (e) { await logFail(env, 'dm ' + e.message); }
 }
 async function sessionUser(env, req) {
   const t = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');

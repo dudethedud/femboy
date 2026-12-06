@@ -118,7 +118,7 @@
     <div class="mbtns"><button class="close">Cancel</button><button id="reqBtn" class="primary">Ask for this name</button></div>
   </div>
   <div class="st" id="stWait" hidden>
-    <p>You asked for <b>femboii.com/<span id="waitSlug"></span></b>. sour will approve it soon, then you can send your page here.</p>
+    <p>You asked for <b>femboii.com/<span id="waitSlug"></span></b>. sour will approve it soon. This box updates by itself when that happens (and the bot DMs you), then you can send your page here.</p>
     <p class="hint">You can keep building your page in the meantime. It's saved in this browser.</p>
     <div class="mbtns"><button class="close primary">OK</button></div>
   </div>
@@ -127,9 +127,10 @@
     <div class="mbtns"><button class="close">OK</button></div>
   </div>
   <div class="st" id="stSend" hidden>
+    <p class="hint" id="liveHint">Editing your page? Press <b>Load my live page</b> first: it loads your current page, and pictures and songs you don't change stay as they are.</p>
     <p>Your page: <b>femboii.com/<span id="sendSlug"></span></b> · rank <b id="sendRank"></b>. Your page link was set to match.</p>
     <p class="hint">Check the preview first. Everything on your page is public, so no real names, ages, schools, exact locations or face photos. sour looks at every version before it goes live.</p>
-    <div class="mbtns"><button class="close">Cancel</button><button id="subSend" class="primary">Send my page</button></div>
+    <div class="mbtns"><button id="loadLive">Load my live page</button><button class="close">Cancel</button><button id="subSend" class="primary">Send my page</button></div>
   </div>
   <div class="st" id="stUpload" hidden>
     <p id="subMsg">Uploading…</p>
@@ -220,7 +221,7 @@ var S=[
              {id:'volume',type:'range',label:'Start volume',min:0,max:1,step:.05,pct:true}]}]},
  {t:'Discord status',f:[
   {id:'presence',type:'check',label:'Show my live Discord status & activity'},
-  {id:'discordId',type:'text',label:'Your Discord user ID (numbers)',max:21,ph:'123456789012345678',show:function(c){return c.presence}},
+  {id:'discordId',type:'text',label:'Your Discord user ID (filled in when you log in; it\'s always your own)',max:21,ph:'123456789012345678',show:function(c){return c.presence}},
   {id:'discordAvatar',type:'check',label:'Use my Discord profile picture (updates when I change it)',show:function(c){return c.presence}},
   {type:'hint',html:'This uses Lanyard. Join <a href="https://discord.gg/lanyard" target="_blank" rel="noopener">discord.gg/lanyard</a> with your account, or it can\'t see your status. To get your ID: Discord settings → Advanced → Developer Mode on, then right-click your name → Copy User ID.',show:function(c){return c.presence}}]},
  {t:'View counter',f:[
@@ -351,6 +352,22 @@ function writeCfgKeep(c){ // like writeCfg but keeps list rows (and their files)
 
 /* ---------- preview ---------- */
 function isVideo(m){return m&&(/^video\//.test(m.type)||m.ext==='mp4'||m.ext==='webm')}
+var liveOg='';   // the live page's own link-preview picture (e.g. a custom banner), kept unless a new preview image is added
+// load the live page: settings + its files (kept on the server, not re-uploaded unless replaced)
+function loadLive(slug){return fetch('/profiles/'+slug+'/profile.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('Your page isn\'t live yet, so there\'s nothing to load.');return r.json()}).then(function(c){
+  var M=c._media||{},base='/profiles/'+slug+'/';
+  K(media).forEach(function(k){clearFile(k,null)});
+  document.querySelectorAll('.file').forEach(function(b){b.querySelector('input').value='';b.querySelector('.info').textContent='';var w=b.querySelector('.warn');if(w)w.textContent=''});
+  delete c._media;delete c._files;delete c._role;writeCfg(c);
+  function ok(p){return typeof p==='string'&&/^[a-z0-9_\-\/.]+$/i.test(p)&&p.indexOf('..')<0&&p.charAt(0)!=='/'}
+  function put(key,p){if(!ok(p))return;var e=(/\.([a-z0-9]+)$/i.exec(p)||[])[1]||'';media[key]={remote:p,url:base+p,ext:e.toLowerCase(),type:'',file:{name:p+' (already on your page)',size:0}};
+    var box=document.querySelector('.file[data-key="'+key+'"] .info');if(box)box.textContent=media[key].file.name}
+  put('avatar',M.avatar);put('background',M.background);put('cursorImg',M.cursor);
+  if(M.poster)put('embed',M.poster);
+  liveOg=ok(M.ogImage)&&[M.avatar,M.background,M.poster].indexOf(M.ogImage)<0?M.ogImage:'';
+  ['badges','tracks','gallery','games'].forEach(function(l){var rows=$('l_'+l)?$('l_'+l).children:[];(M[l]||[]).forEach(function(p,i){if(!rows[i])return;var key=l+':'+rows[i].dataset.uid;put(key,p);
+    var sp=rows[i].querySelector('.fbox span');if(sp&&media[key])sp.textContent=media[key].file.name})});
+  render();return c})}
 function mediaFor(c,namer){
   var u=function(k){return media[k]?(namer?namer(k):media[k].url):''};
   var m={avatar:u('avatar'),background:u('background'),bgType:isVideo(media.background)?'video':'image',cursor:u('cursorImg'),
@@ -371,13 +388,17 @@ $('vPhone').onclick=function(){$('frameWrap').classList.add('phone');this.classL
 /* ---------- export ---------- */
 function dl(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
 function loadZip(){return new Promise(function(res,rej){if(window.JSZip)return res(window.JSZip);var s=document.createElement('script');s.src='jszip.min.js';s.onload=function(){window.JSZip?res(window.JSZip):rej()};s.onerror=rej;document.head.appendChild(s)})}
-function bundle(c,sep){var files={},n={badges:0,tracks:0,gallery:0,games:0};
+function bundle(c,sep){var files={},n={badges:0,tracks:0,gallery:0,games:0},kept={};
+    // files already on the live page are referenced by their path and not uploaded again
+    K(media).forEach(function(k){if(media[k].remote)kept[media[k].remote.replace(/\.[a-z0-9]+$/,'')]=1});
+    function next(p,dir,base){var nm;do{nm=dir+sep+base+'-'+(++n[p])}while(kept[nm.replace(sep,'/')]);return nm}
     function namer(k){var m=media[k],p=k.split(':')[0],name;
-      if(p==='badges')name='badges'+sep+'badge-'+(++n.badges)+'.'+m.ext;else if(p==='tracks')name='music'+sep+'track-'+(++n.tracks)+'.'+m.ext;
-      else if(p==='gallery')name='gallery'+sep+'pic-'+(++n.gallery)+'.'+m.ext;else if(p==='games')name='games'+sep+'game-'+(++n.games)+'.'+m.ext;else name={avatar:'avatar',background:'background',cursorImg:'cursor',embed:'preview'}[p]+'.'+m.ext;
+      if(m.remote)return m.remote;
+      if(p==='badges')name=next(p,'badges','badge')+'.'+m.ext;else if(p==='tracks')name=next(p,'music','track')+'.'+m.ext;
+      else if(p==='gallery')name=next(p,'gallery','pic')+'.'+m.ext;else if(p==='games')name=next(p,'games','game')+'.'+m.ext;else name={avatar:'avatar',background:'background',cursorImg:'cursor',embed:'preview'}[p]+'.'+m.ext;
       files[name]=m.file;return name}
     var m=mediaFor(c,namer);
-    var og=media.embed?(m.poster||namer('embed')):(m.bgType==='image'&&m.background?m.background:(m.avatar||''));
+    var newEmbed=media.embed&&!media.embed.remote,og=liveOg&&!newEmbed?liveOg:(media.embed?(m.poster||namer('embed')):((m.bgType==='image'&&m.background?m.background:(m.avatar||''))));
     return {files:files,html:buildPage(c,m,{ogImage:og}),save:JSON.stringify(Object.assign({},c,{_v:2,_files:K(files),_media:Object.assign({},m,{ogImage:og})}),null,2)}}
 $('exportBtn').onclick=function(){
   var c=readCfg();
@@ -409,10 +430,14 @@ function subFail(e){$('subErr').textContent=(e&&e.message)||'Something went wron
 function loadMe(){if(!SESSION)return Promise.resolve(null);return call('/me').then(function(j){ME=j;showAcct();return j}).catch(function(){return null})}
 function route(){if(!ME){show('stLogin');getApi().then(function(a){$('loginBtn').href=a+'/auth/login?to=dashboard'}).catch(subFail);return}
   if(ME.status==='banned')return show('stBanned');
-  if(ME.status==='requested'){$('waitSlug').textContent=ME.requested;return show('stWait')}
+  if(ME.status==='requested'){$('waitSlug').textContent=ME.requested;show('stWait');return waitPoll()}
+  if($('i_discordId')&&$('i_discordId').value!==ME.id){$('i_discordId').value=ME.id;update()}
   if(ME.status==='approved'){$('sendSlug').textContent=ME.slug;$('sendRank').textContent=ME.rank;if($('i_slug').value!==ME.slug){$('i_slug').value=ME.slug;update()}return show('stSend')}
   $('reqReason').textContent=ME.status==='declined'?'sour said no to femboii.com/'+ME.requested+(ME.reason?': '+ME.reason:'')+'. You can ask for a different name.':'';
   if(!$('reqSlug').value)$('reqSlug').value=safeSlug($('i_slug').value);$('reqPrev').textContent=$('reqSlug').value||'yourname';show('stRequest')}
+// while waiting for approval, check every 10 s so the send step appears by itself
+var waitT=0;function waitPoll(){clearTimeout(waitT);waitT=setTimeout(function(){if($('sub').hidden||$('stWait').hidden)return;
+  loadMe().then(function(j){if(!j)return;if(j.status==='requested')waitPoll();else{route();if(j.status==='approved')toast('Your page name was approved!')}})},10000)}
 function openSub(err){$('sub').hidden=false;show('stLogin');loadMe().then(route).then(function(){if(err&&err.message)subFail(err)})}
 $('submitBtn').onclick=function(){var c=readCfg();
   if(!String(c.displayName||'').trim()){toast('Add a display name first');$('i_displayName').focus();return}openSub(null)};
@@ -423,6 +448,7 @@ $('reqSlug').addEventListener('input',function(){var v=safeSlug(this.value);if(v
 $('reqBtn').onclick=function(){var b=this,v=$('reqSlug').value;if(!v){subFail({message:'Type a name first.'});return}b.disabled=true;
   call('/me/request',{slug:v}).then(function(j){ME=j;route()}).catch(subFail).then(function(){b.disabled=false})};
 function b64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).slice(String(r.result).indexOf(',')+1))};r.onerror=rej;r.readAsDataURL(blob)})}
+$('loadLive').onclick=function(){var b=this;b.disabled=true;loadLive(ME.slug).then(function(){toast('Loaded your live page. Change what you want, then send it.');$('sub').hidden=true}).catch(subFail).then(function(){b.disabled=false})};
 $('subSend').onclick=function(){var c=readCfg();c.slug=ME.slug;var B=bundle(c,'/'),names=K(B.files);
   var list=names.map(function(n){return {name:n,size:B.files[n].size}}),total=list.reduce(function(s,f){return s+f.size},0)||1,done=0;
   show('stUpload');$('subMsg').textContent='Uploading…';$('subBar').style.width='0';$('subDone').hidden=true;
@@ -444,7 +470,7 @@ $('importFile').addEventListener('change',function(){var f=this.files[0];if(!f)r
     document.querySelectorAll('.file').forEach(function(b){b.querySelector('input').value='';b.querySelector('.info').textContent=''});
     writeCfg(c);render();toast('Loaded! Re-add your pictures, background and music.')}catch(e){toast('Couldn\'t read that file')}};r.readAsText(f);this.value=''});
 var armed=false;$('resetBtn').onclick=function(){if(!armed){armed=true;this.textContent='Tap again to clear';var b=this;setTimeout(function(){armed=false;b.textContent='Start over'},3000);return}
-  armed=false;this.textContent='Start over';K(media).forEach(function(k){clearFile(k,null)});document.querySelectorAll('.file').forEach(function(b){b.querySelector('input').value='';b.querySelector('.info').textContent=''});
+  armed=false;liveOg='';this.textContent='Start over';K(media).forEach(function(k){clearFile(k,null)});document.querySelectorAll('.file').forEach(function(b){b.querySelector('input').value='';b.querySelector('.info').textContent=''});
   try{localStorage.removeItem('femboii-builder-v2')}catch(e){}writeCfg({});render()};
 
 /* ---------- start ---------- */
