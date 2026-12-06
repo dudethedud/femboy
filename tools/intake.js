@@ -120,7 +120,9 @@ function dirSize(d) { let n = 0; if (!fs.existsSync(d)) return 0; for (const e o
 const LISTS = ['badges', 'links', 'tracks', 'facts', 'games', 'gallery', 'bio', 'titles'];
 function cleanProfile(raw, sub, names) {
   const o = JSON.parse(raw), c = {};
-  for (const k of Object.keys(T.DEFAULTS).concat(LISTS)) if (k in o && !k.startsWith('_')) c[k] = o[k];
+  // every setting the template reads: DEFAULTS, the per-preset colours/fonts/effects, and a few titles with built-in fallbacks
+  const KEYS = new Set([...Object.keys(T.DEFAULTS), ...Object.values(T.PRESETS).flatMap(Object.keys), 'videoTrackName', 'factsTitle', 'galleryTitle', ...LISTS]);
+  for (const k of KEYS) if (k in o && !k.startsWith('_')) c[k] = o[k];
   for (const k of LISTS) if (k in c && !Array.isArray(c[k])) delete c[k];
   for (const k of LISTS) if (c[k]) c[k] = c[k].slice(0, 40).map(v => (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).filter(([kk, vv]) => !kk.startsWith('_') && typeof vv !== 'object').map(([kk, vv]) => [kk, String(vv).slice(0, 2000)])) : String(v ?? '').slice(0, 300));
   for (const [k, v] of Object.entries(c)) if (typeof v === 'string') c[k] = v.slice(0, 4000);
@@ -160,7 +162,7 @@ ${text || '(none)'}
 ${fence}
 
 #### Files (${files.length})
-${files.map(f => `- \`${f.name}\` · ${(f.size / 1048576).toFixed(2)} MB`).join('\n') || '- none'}
+${files.map(f => `- \`${f.name}\` · ${(f.size / 1048576).toFixed(2)} MB${f.kept ? ' (unchanged, kept from the live page)' : ''}`).join('\n') || '- none'}
 Whole site after merging: about ${(dirSize(path.join(ROOT, 'profiles')) / 1048576).toFixed(0)} MB of the ~1 GB GitHub Pages allows.
 
 Merging puts it live within a couple of minutes. Closing this pull request rejects it.
@@ -192,21 +194,30 @@ async function handle(sub) {
     const fix = v => typeof v === 'string' && renamed[v] ? renamed[v] : v;
     for (const k of Object.keys(raw._media)) raw._media[k] = Array.isArray(raw._media[k]) ? raw._media[k].map(fix) : fix(raw._media[k]);
   }
-  const cfg = cleanProfile(JSON.stringify(raw), sub, Object.keys(out));
+  // start from the live site, then keep files from this person's own live page that they didn't re-upload
+  const dir = path.join(ROOT, 'profiles', sub.slug);
+  if (!DRY) { git('fetch', '-q', 'origin', 'main'); git('checkout', '-q', '-B', `submission/${sub.slug}`, 'origin/main'); }
+  const kept = {}, M = (raw._media && typeof raw._media === 'object') ? raw._media : {};
+  const refs = [M.avatar, M.background, M.poster, M.cursor, M.ogImage, ...['badges', 'tracks', 'gallery', 'games'].flatMap(k => Array.isArray(M[k]) ? M[k] : [])];
+  for (const p of refs) {
+    if (typeof p !== 'string' || !p || out[p] || kept[p] || !/^[a-z0-9_\-/.]+$/i.test(p) || p.includes('..') || p.startsWith('/')) continue;
+    const f = path.join(dir, p);
+    if (f.startsWith(dir + path.sep) && fs.existsSync(f) && fs.lstatSync(f).isFile()) kept[p] = fs.readFileSync(f);
+  }
+  const cfg = cleanProfile(JSON.stringify(raw), sub, Object.keys(out).concat(Object.keys(kept)));
   T.buildPage(cfg, cfg._media, { base: true });     // throws if something is badly broken
   // only keep files the page actually uses
   const used = new Set([cfg._media.avatar, cfg._media.background, cfg._media.poster, cfg._media.cursor, cfg._media.ogImage,
     ...(cfg._media.badges || []), ...(cfg._media.tracks || []), ...(cfg._media.gallery || []), ...(cfg._media.games || [])].filter(Boolean));
 
-  const dir = path.join(ROOT, 'profiles', sub.slug);
-  if (!DRY) { git('fetch', '-q', 'origin', 'main'); git('checkout', '-q', '-B', `submission/${sub.slug}`, 'origin/main'); }
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
-  for (const [name, b] of Object.entries(out)) if (used.has(name)) { fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true }); fs.writeFileSync(path.join(dir, name), b); }
+  for (const [name, b] of Object.entries({ ...kept, ...out })) if (used.has(name)) { fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true }); fs.writeFileSync(path.join(dir, name), b); }
   fs.writeFileSync(path.join(dir, 'profile.json'), JSON.stringify(cfg, null, 2) + '\n');
   execFileSync('node', [path.join(ROOT, 'tools', 'build.js'), sub.slug, '--check'], { stdio: 'inherit' });
   if (dirSize(path.join(ROOT, 'profiles')) > SITE_BUDGET) throw new Error('the site is full (GitHub Pages limit). Ask sour to make room.');
-  const body = summary(cfg, sub, Object.keys(out).filter(n => used.has(n)).map(n => ({ name: n, size: out[n].length })));
+  const body = summary(cfg, sub, Object.keys(out).filter(n => used.has(n)).map(n => ({ name: n, size: out[n].length }))
+    .concat(Object.keys(kept).filter(n => used.has(n) && !out[n]).map(n => ({ name: n, size: kept[n].length, kept: true }))));
   if (DRY) { console.log(body); return 'dry-run'; }
 
   git('add', '-A', `profiles/${sub.slug}`);

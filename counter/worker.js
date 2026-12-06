@@ -232,9 +232,13 @@ export default {
           if (starts >= STARTS_PER_DAY) return json({ error: 'You\'ve sent your page a lot today. Try again tomorrow.' }, 429);
 
           const b = await body();
-          const profile = typeof b.profile === 'string' ? b.profile : '';
+          let profile = typeof b.profile === 'string' ? b.profile : '';
           if (!profile || profile.length > MAX_PROFILE) return json({ error: 'Your page settings are missing or too big.' }, 400);
-          try { const o = JSON.parse(profile); if (!o || typeof o !== 'object' || Array.isArray(o)) throw 0; } catch { return json({ error: 'Your page settings are broken.' }, 400); }
+          try {
+            const o = JSON.parse(profile); if (!o || typeof o !== 'object' || Array.isArray(o)) throw 0;
+            o.discordId = me.id;          // live Discord status/picture can only ever be your own
+            profile = JSON.stringify(o);
+          } catch { return json({ error: 'Your page settings are broken.' }, 400); }
           const files = Array.isArray(b.files) ? b.files : [];
           if (files.length > MAX_FILES) return json({ error: 'Too many files.' }, 400);
           const seen = new Set(); let total = 0; const manifest = [];
