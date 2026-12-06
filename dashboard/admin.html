@@ -25,7 +25,7 @@
   #pv .bar{display:flex;gap:10px;align-items:center;margin-bottom:10px}#pv iframe{flex:1;border:1px solid var(--line);border-radius:12px;background:#000;width:100%}
   a{color:var(--accent)}a.btn{display:inline-block;padding:8px 13px;border-radius:9px;background:var(--accent);color:#fff;font-weight:600;text-decoration:none}a.btn[hidden]{display:none}
   .person img{width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:7px}.st-approved{color:var(--ok)}.st-banned,.st-declined{color:var(--danger)}.st-requested{color:#F0B232}
-  summary{cursor:pointer}
+  summary{cursor:pointer}#who img.me{width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:8px}
 </style>
 </head>
 <body>
@@ -71,9 +71,9 @@
 <script>
 (function(){
 var $=function(id){return document.getElementById(id)},API=null,KEY='';
-try{KEY=localStorage.getItem('femboii-admin-session')||localStorage.getItem('femboii-admin')||''}catch(e){}
+try{KEY=localStorage.getItem('femboii-session')||localStorage.getItem('femboii-admin')||''}catch(e){}
 (function(){var m=/^#session=([0-9a-f]{64})$/.exec(location.hash),e=/^#error=([a-z-]+)$/.exec(location.hash);
-  if(m){KEY=m[1];try{localStorage.setItem('femboii-admin-session',KEY)}catch(x){}}
+  if(m){KEY=m[1];try{localStorage.setItem('femboii-session',KEY)}catch(x){}}
   if(m||e)history.replaceState(null,'',location.pathname);if(e)setTimeout(function(){err('Discord login didn\'t work ('+e[1]+').')},0)})();
 function err(m){$('err').textContent=m||''}
 function api(){if(API)return Promise.resolve(API);return fetch('/site-config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(s){API=String(s.counterApi||'').replace(/\/$/,'');if(!API)throw new Error('No API set in site-config.json');return API})}
@@ -89,7 +89,7 @@ function act(path,data){err('');return req(path,data).then(load).catch(function(
 
 var ROLES=[],MAP={},RANKS=[];
 function load(){if(!KEY)return;
-  req('/me').then(function(m){$('who').textContent='logged in as '+m.name;$('logout').hidden=false;$('loginBtn').hidden=true}).catch(function(){});
+  req('/me').then(function(m){$('who').textContent='logged in as '+m.name;if(m.avatar){var i=document.createElement('img');i.src=m.avatar;i.alt='';i.className='me';$('who').prepend(i)}$('logout').hidden=false;$('loginBtn').hidden=true}).catch(function(){});
   req('/admin/accounts').then(function(j){var rq=$('reqs'),ac=$('accts');
     var reqs=j.accounts.filter(function(a){return a.status==='requested'});if(!reqs.length)empty(rq,5,'no requests');else rq.innerHTML='';
     reqs.forEach(function(a){var tr=document.createElement('tr');tr.appendChild(person(a));tr.appendChild(td('femboii.com/'+a.requested));tr.appendChild(td(a.rank));tr.appendChild(td(when(a.updated),'muted'));
@@ -118,7 +118,8 @@ function load(){if(!KEY)return;
 
 api().then(function(a){$('loginBtn').href=a+'/auth/login?to=admin'}).catch(function(e){err(e.message)});
 $('saveKey').onclick=function(){KEY=$('key').value.trim();try{localStorage.setItem('femboii-admin',KEY)}catch(e){}load()};
-$('forget').onclick=$('logout').onclick=function(){KEY='';$('key').value='';try{localStorage.removeItem('femboii-admin');localStorage.removeItem('femboii-admin-session')}catch(e){}location.reload()};
+$('forget').onclick=function(){KEY='';$('key').value='';try{localStorage.removeItem('femboii-admin')}catch(e){}location.reload()};
+$('logout').onclick=function(){req('/me/logout',{}).catch(function(){}).then(function(){KEY='';try{localStorage.removeItem('femboii-session')}catch(e){}location.reload()})};
 $('reload').onclick=load;
 $('saveRoles').onclick=function(){var map={};document.querySelectorAll('#roles select').forEach(function(s){if(s.value)map[s.dataset.id]=s.value});
   req('/admin/roles',{map:map}).then(function(){$('rolesMsg').textContent='Saved. Ranks update when people log in or send their page, or press "Update everyone\'s rank now".'}).catch(function(e){err(e.message)})};
