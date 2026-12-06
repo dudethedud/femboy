@@ -140,8 +140,16 @@ function buildHome(pagesIn) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-${HEAD('soft hearts · femboii.com', 'the staff of soft hearts, the discord server. discord.gg/femboii')}
+${HEAD('soft hearts · femboii.com', 'the staff & members of soft hearts ♡ log in with discord and make your own page. discord.gg/femboii')}
 <meta property="og:url" content="https://femboii.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="femboii.com">
+<meta property="og:image" content="https://femboii.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="soft hearts · femboii.com">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://femboii.com/og.jpg">
 <link rel="canonical" href="https://femboii.com/">
 <style>${CSS}</style>
 </head>

@@ -8,6 +8,7 @@ Hosted free on **GitHub Pages** from the `main` branch, repo root. Every push to
 index.html          GENERATED front page: staff hierarchy by rank + live stats (views, online now)
 404.html            GENERATED: sends old /slug/ links to /slug
 <slug>.html         GENERATED page for femboii.com/<slug> (has <base href="/profiles/<slug>/"> so media paths resolve)
+og.jpg              link-preview banner for femboii.com itself (1200×630, rendered with Playwright: "soft hearts", site icon, discord.gg/femboii)
 CNAME               "femboii.com" for GitHub Pages — never delete or edit
 site-config.json    API settings shared by every page (counterApi = the Worker URL, also used for submissions; turnstileSiteKey)
 favicon.ico, apple-touch-icon.png, icon-192/512.png, site.webmanifest   site icon (manga girl with a straw, chosen by sour; small sizes are a face crop); pages with an avatar use it as their tab icon instead
