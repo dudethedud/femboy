@@ -446,7 +446,10 @@ async function sessionUser(env, req) {
   return a ? { ...a, _h: h } : null;
 }
 function publicMe(env, a) {
-  return { id: a.id, name: a.name, avatar: a.avatar ? `https://cdn.discordapp.com/avatars/${a.id}/${a.avatar}.png?size=64` : '',
+  // no custom picture -> Discord's default one for this user
+  const avatar = a.avatar ? `https://cdn.discordapp.com/avatars/${a.id}/${a.avatar}.${a.avatar.startsWith('a_') ? 'gif' : 'png'}?size=64`
+    : `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(a.id) >> 22n) % 6n)}.png`;
+  return { id: a.id, name: a.name, avatar,
     rank: a.rank, status: a.status, slug: a.slug || null, requested: a.requested || null, reason: a.reason || null, admin: isAdmin(env, a.id) };
 }
 // compares hashes so the check takes the same time whatever the guess
