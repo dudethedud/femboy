@@ -67,6 +67,8 @@
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:60;padding:16px}.modal[hidden]{display:none}
   .modal .box{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(440px,100%);display:flex;flex-direction:column;gap:12px}
   .modal h2{font-size:18px}.modal p{line-height:1.5}.modal input{width:100%;font-size:18px;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+  .acct{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}.acct img{width:24px;height:24px;border-radius:50%}.acct img[src=""]{display:none}.acct button{padding:4px 9px;font-size:12px}
+  .modal a.btn{display:inline-flex;align-items:center;text-decoration:none;padding:9px 14px;border-radius:10px}.modal .warn:empty{display:none}
   .mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}.bar{height:8px;border-radius:9px;background:var(--bg);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   @media (max-width:900px){.layout{grid-template-columns:1fr}.form{max-height:none;border-right:none;order:2}.preview{position:relative;top:0;height:58vh;order:1;border-bottom:1px solid var(--line)}}
@@ -78,13 +80,14 @@
   <div class="hbtns">
     <label class="btn">Load save file<input id="importFile" type="file" accept=".json,application/json" hidden></label>
     <button id="resetBtn">Start over</button>
+    <span id="acct" class="acct" hidden><img id="acctImg" alt=""><span id="acctName"></span><button id="logoutBtn" title="Log out">log out</button></span>
     <button id="exportBtn">Download</button>
-    <button id="submitBtn" class="primary">Send for review</button>
+    <button id="submitBtn" class="primary">Put it online</button>
   </div>
 </header>
 <div class="layout">
   <div class="form" id="form">
-    <div class="note">Build your page and watch the preview. When you're done, hit <b>Send for review</b> and enter the invite code sour gave you. sour checks it, and once it's approved it goes live at femboii.com/yourname. <b>Download</b> keeps a copy for yourself; load its <b>profile.json</b> here later to edit your page.</div>
+    <div class="note">Build your page and watch the preview. When you're done, hit <b>Put it online</b>: log in with Discord, pick your page name, and send it. sour checks every page before it goes live at femboii.com/yourname. <b>Download</b> keeps a copy for yourself; load its <b>profile.json</b> here later to edit your page.</div>
     <div class="note warnbox"><b>Stay safe:</b> everything on your page is public. Don't put your real name, age, school, exact location or photos of your face on it.</div>
     <div id="sections"></div>
   </div>
@@ -100,21 +103,37 @@
 </div>
 <div id="toast"></div>
 <div id="sub" class="modal" hidden><div class="box">
-  <h2>Send your page for review</h2>
-  <div id="subStep1">
-    <p class="hint">Enter the invite code sour gave you. Each code is for one page.</p>
-    <input id="subCode" type="text" placeholder="XXXX-XXXX-XXXX" maxlength="20" autocomplete="off" spellcheck="false">
-    <div class="mbtns"><button id="subCancel">Cancel</button><button id="subCheck" class="primary">Next</button></div>
+  <h2>Put your page online</h2>
+  <div class="st" id="stLogin">
+    <p>Log in with Discord to get your own page on femboii.com. You need to be in the Soft Hearts server.</p>
+    <p class="hint">We only see your Discord name, picture and server roles. Your rank on the site comes from your roles.</p>
+    <div class="mbtns"><button class="close">Cancel</button><a class="btn primary" id="loginBtn" href="#">Log in with Discord</a></div>
   </div>
-  <div id="subStep2" hidden>
-    <p>This code is for <b id="subSlug"></b> (<span id="subRole"></span>). Your page link was set to match it.</p>
-    <p class="hint">Make sure the preview looks right. Everything on your page is public, so no real names, ages, schools, exact locations or face photos.</p>
-    <div class="mbtns"><button id="subBack">Back</button><button id="subSend" class="primary">Send my page</button></div>
+  <div class="st" id="stRequest" hidden>
+    <p>Pick your page name. Your page will be at <b>femboii.com/<span id="reqPrev">yourname</span></b>.</p>
+    <p class="warn" id="reqReason"></p>
+    <div class="slug"><span>femboii.com/</span><input id="reqSlug" type="text" maxlength="32" placeholder="yourname" autocomplete="off" spellcheck="false"></div>
+    <p class="hint">sour approves every name first. One page per person.</p>
+    <div class="mbtns"><button class="close">Cancel</button><button id="reqBtn" class="primary">Ask for this name</button></div>
   </div>
-  <div id="subStep3" hidden>
+  <div class="st" id="stWait" hidden>
+    <p>You asked for <b>femboii.com/<span id="waitSlug"></span></b>. sour will approve it soon, then you can send your page here.</p>
+    <p class="hint">You can keep building your page in the meantime. It's saved in this browser.</p>
+    <div class="mbtns"><button class="close primary">OK</button></div>
+  </div>
+  <div class="st" id="stBanned" hidden>
+    <p>Your account can't make a page on femboii.com. Ask sour if you think this is a mistake.</p>
+    <div class="mbtns"><button class="close">OK</button></div>
+  </div>
+  <div class="st" id="stSend" hidden>
+    <p>Your page: <b>femboii.com/<span id="sendSlug"></span></b> · rank <b id="sendRank"></b>. Your page link was set to match.</p>
+    <p class="hint">Check the preview first. Everything on your page is public, so no real names, ages, schools, exact locations or face photos. sour looks at every version before it goes live.</p>
+    <div class="mbtns"><button class="close">Cancel</button><button id="subSend" class="primary">Send my page</button></div>
+  </div>
+  <div class="st" id="stUpload" hidden>
     <p id="subMsg">Uploading…</p>
     <div class="bar"><i id="subBar"></i></div>
-    <div class="mbtns"><button id="subDone" hidden class="primary">Done</button></div>
+    <div class="mbtns"><button class="close primary" id="subDone" hidden>Done</button></div>
   </div>
   <div class="warn" id="subErr"></div>
 </div></div>
@@ -369,37 +388,52 @@ $('exportBtn').onclick=function(){
   .catch(function(){var B=bundle_('-');dl(new Blob([B.html],{type:'text/html'}),'index.html');dl(new Blob([B.save],{type:'application/json'}),'profile.json');
     K(B.files).forEach(function(f,i){setTimeout(function(){dl(B.files[f],f)},400*(i+1))});toast('Downloaded your files separately. Send them all to the server owner.')})};
 
-/* ---------- send for review ---------- */
-var API=null,subInfo=null;
+/* ---------- accounts + send for review ---------- */
+var API=null,ME=null,SESSION='';
+try{SESSION=localStorage.getItem('femboii-session')||''}catch(e){}
+(function(){var h=location.hash,m=/^#session=([0-9a-f]{64})$/.exec(h),e=/^#error=([a-z-]+)$/.exec(h);
+  if(m){SESSION=m[1];try{localStorage.setItem('femboii-session',SESSION)}catch(x){}}
+  if(m||e)history.replaceState(null,'',location.pathname+location.search);
+  if(e)setTimeout(function(){openSub({message:{'not-member':'You need to be in the Soft Hearts server (discord.gg/femboii) to make a page.',cancelled:'Login was cancelled.',expired:'That login took too long. Try again.','login-off':'Logging in isn\'t switched on yet.'}[e[1]]||'Discord login didn\'t work. Try again.'})},300);
+  else if(m)setTimeout(openSub,300)})();
 function getApi(){if(API)return Promise.resolve(API);return fetch('/site-config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(s){
-  var a=String(s.counterApi||'').replace(/\/$/,'');if(!/^https?:\/\/[a-z0-9.:-]+$/i.test(a))throw new Error('Sending pages isn\'t switched on yet. Use Download and send the zip to sour.');API=a;return a})}
-function call(path,data){return getApi().then(function(a){return fetch(a+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})})
-  .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||('Something went wrong ('+r.status+')'));return j})})}
-function subStep(n){[1,2,3].forEach(function(i){$('subStep'+i).hidden=i!==n});$('subErr').textContent=''}
+  var a=String(s.counterApi||'').replace(/\/$/,'');if(!/^https?:\/\/[a-z0-9.:-]+$/i.test(a))throw new Error('Putting pages online isn\'t switched on yet. Use Download and send the zip to sour.');API=a;return a})}
+function call(path,data,method){return getApi().then(function(a){return fetch(a+path,{method:method||(data?'POST':'GET'),headers:{'Content-Type':'application/json','Authorization':'Bearer '+SESSION},body:data?JSON.stringify(data):undefined})})
+  .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(r.status===401&&SESSION){setSession('')}if(!r.ok)throw new Error(j.error||('Something went wrong ('+r.status+')'));return j})})}
+function setSession(t){SESSION=t;ME=null;try{t?localStorage.setItem('femboii-session',t):localStorage.removeItem('femboii-session')}catch(e){}showAcct()}
+function showAcct(){$('acct').hidden=!ME;if(ME){$('acctImg').src=ME.avatar||'';$('acctName').textContent=ME.name||''}}
+function show(id){['stLogin','stRequest','stWait','stBanned','stSend','stUpload'].forEach(function(s){$(s).hidden=s!==id});$('subErr').textContent=''}
 function subFail(e){$('subErr').textContent=(e&&e.message)||'Something went wrong. Try again.'}
+function loadMe(){if(!SESSION)return Promise.resolve(null);return call('/me').then(function(j){ME=j;showAcct();return j}).catch(function(){return null})}
+function route(){if(!ME){show('stLogin');getApi().then(function(a){$('loginBtn').href=a+'/auth/login?to=dashboard'}).catch(subFail);return}
+  if(ME.status==='banned')return show('stBanned');
+  if(ME.status==='requested'){$('waitSlug').textContent=ME.requested;return show('stWait')}
+  if(ME.status==='approved'){$('sendSlug').textContent=ME.slug;$('sendRank').textContent=ME.rank;if($('i_slug').value!==ME.slug){$('i_slug').value=ME.slug;update()}return show('stSend')}
+  $('reqReason').textContent=ME.status==='declined'?'sour said no to femboii.com/'+ME.requested+(ME.reason?': '+ME.reason:'')+'. You can ask for a different name.':'';
+  if(!$('reqSlug').value)$('reqSlug').value=safeSlug($('i_slug').value);$('reqPrev').textContent=$('reqSlug').value||'yourname';show('stRequest')}
+function openSub(err){$('sub').hidden=false;show('stLogin');loadMe().then(route).then(function(){if(err&&err.message)subFail(err)})}
 $('submitBtn').onclick=function(){var c=readCfg();
-  if(!String(c.displayName||'').trim()){toast('Add a display name first');$('i_displayName').focus();return}
-  $('sub').hidden=false;subStep(1);try{$('subCode').value=localStorage.getItem('femboii-invite')||''}catch(e){}$('subCode').focus()};
-$('subCancel').onclick=$('subBack').onclick=function(){if(this.id==='subBack')subStep(1);else $('sub').hidden=true};
-$('subCode').addEventListener('keydown',function(e){if(e.key==='Enter')$('subCheck').click()});
-$('subCheck').onclick=function(){var code=$('subCode').value.trim();if(!code){subFail({message:'Enter your code first.'});return}
-  this.disabled=true;var b=this;call('/submit/check',{code:code}).then(function(j){subInfo={code:code,slug:j.slug,role:j.role};
-    try{localStorage.setItem('femboii-invite',code)}catch(e){}
-    $('subSlug').textContent='femboii.com/'+j.slug;$('subRole').textContent=j.role;$('i_slug').value=j.slug;update();subStep(2)}).catch(subFail).then(function(){b.disabled=false})};
-$('subSend').onclick=function(){var c=readCfg();c.slug=subInfo.slug;var B=bundle(c,'/'),names=K(B.files);
+  if(!String(c.displayName||'').trim()){toast('Add a display name first');$('i_displayName').focus();return}openSub(null)};
+document.querySelectorAll('#sub .close').forEach(function(b){b.onclick=function(){$('sub').hidden=true}});
+$('logoutBtn').onclick=function(){call('/me/logout',{}).catch(function(){}).then(function(){setSession('');toast('Logged out')})};
+$('reqSlug').addEventListener('input',function(){var v=safeSlug(this.value);if(v!==this.value)this.value=v;$('reqPrev').textContent=v||'yourname'});
+$('reqBtn').onclick=function(){var b=this,v=$('reqSlug').value;if(!v){subFail({message:'Type a name first.'});return}b.disabled=true;
+  call('/me/request',{slug:v}).then(function(j){ME=j;route()}).catch(subFail).then(function(){b.disabled=false})};
+function b64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).slice(String(r.result).indexOf(',')+1))};r.onerror=rej;r.readAsDataURL(blob)})}
+$('subSend').onclick=function(){var c=readCfg();c.slug=ME.slug;var B=bundle(c,'/'),names=K(B.files);
   var list=names.map(function(n){return {name:n,size:B.files[n].size}}),total=list.reduce(function(s,f){return s+f.size},0)||1,done=0;
-  subStep(3);$('subMsg').textContent='Uploading…';$('subBar').style.width='0';$('subDone').hidden=true;
-  call('/submit/start',{code:subInfo.code,profile:B.save,files:list}).then(function(j){var id=j.id,size=j.chunk,q=[];
+  show('stUpload');$('subMsg').textContent='Uploading…';$('subBar').style.width='0';$('subDone').hidden=true;
+  call('/submit/start',{profile:B.save,files:list}).then(function(j){var id=j.id,size=j.chunk,q=[];
     names.forEach(function(n){var f=B.files[n];for(var i=0;i*size<f.size;i++)q.push({n:n,i:i,blob:f.slice(i*size,Math.min(f.size,(i+1)*size))})});
     function next(k,tries){if(k>=q.length)return call('/submit/finish',{id:id});var p=q[k];
-      return fetch(API+'/submit/chunk?id='+id+'&name='+encodeURIComponent(p.n)+'&i='+p.i,{method:'PUT',body:p.blob}).then(function(r){
+      return b64(p.blob).then(function(text){return fetch(API+'/submit/chunk?id='+id+'&name='+encodeURIComponent(p.n)+'&i='+p.i,{method:'PUT',headers:{'Content-Type':'text/plain'},body:text})}).then(function(r){
         if(!r.ok)return r.json().catch(function(){return {}}).then(function(e){throw new Error(e.error||'Upload failed')});
-        done+=p.blob.size;$('subBar').style.width=Math.round(done/total*100)+'%';$('subMsg').textContent='Uploading… '+Math.round(done/total*100)+'%';return next(k+1,0)})
+        done+=p.blob.size;var pc=Math.round(done/total*100);$('subBar').style.width=pc+'%';$('subMsg').textContent='Uploading… '+pc+'%';return next(k+1,0)})
       .catch(function(e){if(tries<3&&!/expired|bad/.test(e.message))return new Promise(function(r){setTimeout(r,1500*(tries+1))}).then(function(){return next(k,tries+1)});throw e})}
     return next(0,0)}).then(function(){$('subBar').style.width='100%';
-    $('subMsg').textContent='Sent! sour will look at it soon. Once it\'s approved, it goes live at femboii.com/'+subInfo.slug+'. Want to change something? Edit it and send it again with the same code.';
-    $('subDone').hidden=false}).catch(function(e){subStep(2);subFail(e)})};
-$('subDone').onclick=function(){$('sub').hidden=true};
+    $('subMsg').textContent='Sent! sour will look at it soon. Once it\'s approved, it goes live at femboii.com/'+ME.slug+'. Want to change something? Edit it and press Put it online again.';
+    $('subDone').hidden=false}).catch(function(e){show('stSend');subFail(e)})};
+loadMe();
 
 /* ---------- import / reset ---------- */
 $('importFile').addEventListener('change',function(){var f=this.files[0];if(!f)return;if(f.size>300000){toast('That doesn\'t look like a profile.json');return}

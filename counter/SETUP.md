@@ -51,27 +51,41 @@ In D1 → Console:
 
 ---
 
-# Staff submissions (one-time setup)
+# Accounts and page submissions (one-time setup)
 
-The same Worker also takes page submissions. Staff get an invite code from you, build their page at
-femboii.com/dashboard and press **Send for review**. Every 10 minutes a GitHub Action turns new
-submissions into pull requests. Nothing goes live until you merge one.
+Anyone in the Soft Hearts server can log in with Discord at femboii.com/dashboard, ask for a page name,
+and send their page. You approve the name, then every version of the page (each one becomes a pull request).
 
-You need two passwords that you make up yourself (long random text, e.g. from a password manager):
-- `ADMIN_KEY`: lets you into femboii.com/dashboard/admin.html
-- `ACTION_KEY`: lets the GitHub Action collect submissions
+## 1. Discord (your bot's application, at discord.com/developers/applications)
+- **OAuth2 → Redirects → Add:** `https://femboii-views.femboii.workers.dev/auth/callback`. Save.
+- Note the **Application ID** (General Information) and the **Client Secret** (OAuth2 → Reset Secret if you don't have it).
+- The **Bot Token** (Bot → Reset Token if you don't have it saved). The bot must be in Soft Hearts.
+  It only needs to look up members and roles and to post in the alert channel (no extra intents needed).
+- In Discord (Settings → Advanced → Developer Mode on): right-click the server → **Copy Server ID**;
+  right-click the private channel for alerts → **Copy Channel ID**. Make sure the bot can send messages there.
 
-1. **Cloudflare:** Workers & Pages → `femboii-views` → Settings → Variables and Secrets → Add.
-   Add `ADMIN_KEY` (type Secret) and `ACTION_KEY` (type Secret). Deploy.
-2. **GitHub:** repo → Settings → Secrets and variables → Actions → New repository secret.
-   Name `ACTION_KEY`, the same value as in Cloudflare.
-3. **GitHub:** repo → Settings → Actions → General → Workflow permissions:
-   choose **Read and write permissions** and tick **Allow GitHub Actions to create and approve pull requests**. Save.
-4. Open femboii.com/dashboard/admin.html, paste your `ADMIN_KEY`, make a code.
+## 2. Cloudflare: Workers & Pages → femboii-views → Settings → Variables and Secrets
+Text variables (not secret, Claude can set these):
+- `DISCORD_APP_ID` = the Application ID
+- `GUILD_ID` = the server ID
+- `ALERT_CHANNEL_ID` = the channel ID
+- `ADMIN_IDS` = `341125634682257409` (your Discord user ID; comma-separate more owners)
+Secrets (type **Secret**, only you):
+- `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN`
+- `ACTION_KEY` (a long random password you make up), `ADMIN_KEY` (optional backup login for admin.html)
 
-The database tables for submissions are in `schema.sql` (safe to run again; it only adds what's missing).
+## 3. GitHub
+- Settings → Secrets and variables → Actions → New repository secret: `ACTION_KEY`, same value as in Cloudflare.
+- Settings → Actions → General → Workflow permissions: **Read and write permissions** and tick
+  **Allow GitHub Actions to create and approve pull requests**. Save.
+
+## 4. Use it
+- femboii.com/dashboard/admin.html → Log in with Discord → map your server roles to ranks → Save.
+- To edit your own page from the dashboard: log in there, ask for `sour` (owners are approved instantly).
+
+The database tables are in `schema.sql` (safe to run again; it only adds what's missing).
 
 ## Redeploying the Worker by API
 Upload `worker.js` as a module with metadata `{"main_module":"worker.js","compatibility_date":"2026-11-01",
-"bindings":[{"type":"d1","name":"DB","id":"<database id>"},{"type":"plain_text","name":"SITE","text":"https://femboii.com"}],
-"keep_bindings":["secret_text"]}` so the secrets stay.
+"bindings":[{"type":"d1","name":"DB","id":"<database id>"},{"type":"plain_text","name":"SITE","text":"https://femboii.com"}, ...the Discord text vars...],
+"keep_bindings":["secret_text","plain_text"]}` so the secrets and the Discord vars stay.

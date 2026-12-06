@@ -3,14 +3,14 @@
    Turns staff submissions into pull requests. Run by .github/workflows/submissions.yml.
    For each finished submission waiting in the API:
      1. downloads the settings and files
-     2. checks every file really is the picture/video/song its name says (magic bytes),
-        strips hidden photo data (EXIF, which can hold GPS location) from JPEGs
+     2. checks every file really is the picture/video/song its name says (magic bytes), then
+        compresses it with ffmpeg (smaller site, and it drops hidden data like EXIF/GPS location)
      3. cleans the settings: only known options, page name and rank come from the invite code
      4. writes profiles/<slug>/ on branch submission/<slug> and opens (or updates) a pull request
    Nothing goes live until the owner merges the pull request.
    Env: API (worker URL), ACTION_KEY, GITHUB_TOKEN, GITHUB_REPOSITORY
    ============================================================ */
-const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const T = require(path.join(ROOT, 'dashboard', 'template.js'));
 const S = require('./site.js');
@@ -62,6 +62,60 @@ function stripJpeg(b) {
   return Buffer.concat(out);
 }
 
+/* ---------- compression ---------- */
+// EXIF orientation of a JPEG (1 = upright), so phone photos stay the right way up once the EXIF is gone
+function jpegOrientation(b) {
+  let i = 2;
+  while (i + 4 <= b.length && b[i] === 0xFF) {
+    const m = b[i + 1], len = b.readUInt16BE(i + 2);
+    if (m === 0xDA) break;
+    if (m === 0xE1 && at(b, i + 4, 'Exif\0\0')) {
+      const t = i + 10, le = at(b, t, 'II'), u16 = o => le ? b.readUInt16LE(t + o) : b.readUInt16BE(t + o), u32 = o => le ? b.readUInt32LE(t + o) : b.readUInt32BE(t + o);
+      try { const ifd = u32(4), n = u16(ifd); for (let k = 0; k < n; k++) { const e = ifd + 2 + k * 12; if (u16(e) === 0x0112) return u16(e + 8); } } catch {}
+      return 1;
+    }
+    i += 2 + len;
+  }
+  return 1;
+}
+const ORIENT = { 2: 'hflip', 3: 'hflip,vflip', 4: 'vflip', 5: 'transpose=0', 6: 'transpose=1', 7: 'transpose=3', 8: 'transpose=2' };
+const MAXW = { avatar: 512, background: 1920, preview: 1200, cursor: 64, badges: 128, gallery: 1600, games: 384 };
+// untrusted files: force the input format, allow only local files, and give ffmpeg no secrets in its environment
+const IN_FMT = { mp4: 'mov', webm: 'matroska', jpg: 'image2', png: 'image2', webp: 'image2', mp3: 'mp3', m4a: 'mov', ogg: 'ogg', wav: 'wav', aac: 'aac' };
+function ffmpeg(input, ext, args, outExt, inArgs = []) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-')), src = path.join(dir, 'in.' + ext), out = path.join(dir, 'out.' + outExt);
+  try {
+    fs.writeFileSync(src, input);
+    execFileSync('ffmpeg', ['-nostdin', '-hide_banner', '-loglevel', 'error', '-protocol_whitelist', 'file', ...inArgs, '-f', IN_FMT[ext], '-i', src, ...args, '-map_metadata', '-1', '-y', out],
+      { env: { PATH: process.env.PATH }, stdio: ['ignore', 'ignore', 'pipe'], timeout: 240_000 });
+    return fs.readFileSync(out);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+// returns [newName, bytes]; the name changes when the format does (webm -> mp4, songs -> mp3)
+function compress(name, b, cfg) {
+  const ext = path.extname(name).slice(1), base = name.slice(0, -ext.length - 1), kind = base.split(/[/.-]/)[0];
+  if (VIDEO.includes(ext)) {
+    const sound = cfg.useVideoSound ? ['-c:a', 'aac', '-b:a', '128k'] : ['-an'];
+    return [base + '.mp4', ffmpeg(b, ext, ['-t', '45', '-vf', "scale='min(1280,iw)':-2,fps=fps='min(source_fps,30)'", '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '27',
+      '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...sound], 'mp4')];
+  }
+  if (AUDIO.includes(ext)) return [base + '.mp3', ffmpeg(b, ext, ['-vn', '-t', '420', '-c:a', 'libmp3lame', '-b:a', '160k'], 'mp3')];
+  if (ext === 'gif') return [name, b];                              // animated: keep as is
+  const max = MAXW[kind] || 1600, rot = ext === 'jpg' ? ORIENT[jpegOrientation(b)] : '';
+  const vf = (rot ? rot + ',' : '') + `scale='min(${max},iw)':-1`;
+  const codec = ext === 'jpg' ? ['-q:v', '3'] : ext === 'webp' ? ['-c:v', 'libwebp', '-quality', '82'] : ['-c:v', 'png'];
+  try {
+    const out = ffmpeg(b, ext, ['-frames:v', '1', '-vf', vf, ...codec], ext, ['-noautorotate']);   // we rotate ourselves (ffmpeg versions differ)
+    return [name, out];
+  } catch (e) {
+    if (ext === 'jpg') return [name, stripJpeg(b)];                 // odd but valid jpeg: at least drop the EXIF
+    throw new Error(`${name} couldn't be read as a picture`);
+  }
+}
+const VIDEO = ['mp4', 'webm'], AUDIO = ['mp3', 'm4a', 'ogg', 'wav', 'aac'];
+const SITE_BUDGET = 900 * 1048576;                                   // GitHub Pages sites should stay under 1 GB
+function dirSize(d) { let n = 0; if (!fs.existsSync(d)) return 0; for (const e of fs.readdirSync(d, { withFileTypes: true })) n += e.isDirectory() ? dirSize(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).size; return n; }
+
 /* ---------- settings ---------- */
 const LISTS = ['badges', 'links', 'tracks', 'facts', 'games', 'gallery', 'bio', 'titles'];
 function cleanProfile(raw, sub, names) {
@@ -95,7 +149,7 @@ function summary(cfg, sub, files) {
   }
   const fence = '~~~~~~';
   const text = lines.join('\n').replace(/~{3,}/g, '~~');
-  return `New page submission for **femboii.com/${sub.slug}** · rank **${S.roleOf(sub.role)}** (from the invite code).
+  return `New page submission for **femboii.com/${sub.slug}** · rank **${S.roleOf(sub.role)}** (from their Discord roles).
 
 **Before merging, check:** nothing hateful or sexual, no real names, ages, schools, exact locations, face photos, phone numbers or emails. Pictures are in the *Files changed* tab.
 Preview it as it will look: femboii.com/dashboard/admin.html → Submissions → preview.
@@ -107,6 +161,7 @@ ${fence}
 
 #### Files (${files.length})
 ${files.map(f => `- \`${f.name}\` · ${(f.size / 1048576).toFixed(2)} MB`).join('\n') || '- none'}
+Whole site after merging: about ${(dirSize(path.join(ROOT, 'profiles')) / 1048576).toFixed(0)} MB of the ~1 GB GitHub Pages allows.
 
 Merging puts it live within a couple of minutes. Closing this pull request rejects it.
 Submission id \`${sub.id}\`.`;
@@ -119,15 +174,25 @@ async function handle(sub) {
   const files = {};
   for (const f of d.files) {
     const parts = [];
-    for (let i = 0; i < f.n; i++) parts.push(Buffer.from(await (await api(`/queue/chunk?id=${sub.id}&name=${encodeURIComponent(f.name)}&i=${i}`)).arrayBuffer()));
-    let b = Buffer.concat(parts);
+    for (let i = 0; i < f.n; i++) parts.push(Buffer.from(await (await api(`/queue/chunk?id=${sub.id}&name=${encodeURIComponent(f.name)}&i=${i}`)).text(), 'base64'));
+    const b = Buffer.concat(parts);
     if (b.length !== f.size) throw new Error(`${f.name}: size mismatch`);
     const ext = path.extname(f.name).slice(1);
     if (!SNIFF[ext] || !SNIFF[ext](b)) throw new Error(`${f.name} is not really a .${ext} file`);
-    if (ext === 'jpg') b = stripJpeg(b);
     files[f.name] = b;
   }
-  const cfg = cleanProfile(d.profile, sub, Object.keys(files));
+  const raw = JSON.parse(d.profile);
+  // compress everything; fix up the names in _media when a format changed
+  const renamed = {}, out = {};
+  for (const [name, b] of Object.entries(files)) {
+    try { const [n2, b2] = compress(name, b, raw); out[n2] = b2; renamed[name] = n2; }
+    catch (e) { throw new Error(e.message.startsWith(name) ? e.message : `${name} couldn't be processed`); }
+  }
+  if (raw._media && typeof raw._media === 'object') {
+    const fix = v => typeof v === 'string' && renamed[v] ? renamed[v] : v;
+    for (const k of Object.keys(raw._media)) raw._media[k] = Array.isArray(raw._media[k]) ? raw._media[k].map(fix) : fix(raw._media[k]);
+  }
+  const cfg = cleanProfile(JSON.stringify(raw), sub, Object.keys(out));
   T.buildPage(cfg, cfg._media, { base: true });     // throws if something is badly broken
   // only keep files the page actually uses
   const used = new Set([cfg._media.avatar, cfg._media.background, cfg._media.poster, cfg._media.cursor, cfg._media.ogImage,
@@ -137,10 +202,11 @@ async function handle(sub) {
   if (!DRY) { git('fetch', '-q', 'origin', 'main'); git('checkout', '-q', '-B', `submission/${sub.slug}`, 'origin/main'); }
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
-  for (const [name, b] of Object.entries(files)) if (used.has(name)) { fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true }); fs.writeFileSync(path.join(dir, name), b); }
+  for (const [name, b] of Object.entries(out)) if (used.has(name)) { fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true }); fs.writeFileSync(path.join(dir, name), b); }
   fs.writeFileSync(path.join(dir, 'profile.json'), JSON.stringify(cfg, null, 2) + '\n');
   execFileSync('node', [path.join(ROOT, 'tools', 'build.js'), sub.slug, '--check'], { stdio: 'inherit' });
-  const body = summary(cfg, sub, d.files.filter(f => used.has(f.name)));
+  if (dirSize(path.join(ROOT, 'profiles')) > SITE_BUDGET) throw new Error('the site is full (GitHub Pages limit). Ask sour to make room.');
+  const body = summary(cfg, sub, Object.keys(out).filter(n => used.has(n)).map(n => ({ name: n, size: out[n].length })));
   if (DRY) { console.log(body); return 'dry-run'; }
 
   git('add', '-A', `profiles/${sub.slug}`);
@@ -156,10 +222,13 @@ async function handle(sub) {
   return pr.html_url;
 }
 
-(async () => {
+module.exports = { compress, cleanProfile, stripJpeg, SNIFF };
+if (require.main === module) (async () => {
   if (!API || !KEY) { console.log('API or ACTION_KEY not set, nothing to do'); return; }
   const { subs } = await (await api('/queue')).json();
   if (!subs.length) { console.log('no submissions waiting'); return; }
+  try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); }
+  catch { execFileSync('bash', ['-c', 'sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null'], { stdio: 'inherit' }); }
   for (const sub of subs) {
     try { await api('/queue/take', { method: 'POST', body: JSON.stringify({ id: sub.id }) }); } catch { continue; }
     try {

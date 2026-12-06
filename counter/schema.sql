@@ -4,9 +4,17 @@ CREATE TABLE IF NOT EXISTS caps  (k TEXT PRIMARY KEY, day TEXT NOT NULL, n INTEG
 CREATE INDEX IF NOT EXISTS seen_day ON seen(day);
 CREATE INDEX IF NOT EXISTS caps_day ON caps(day);
 
--- profile submissions
+-- page submissions (invites is from the old invite-code system, unused now)
 CREATE TABLE IF NOT EXISTS invites (slug TEXT PRIMARY KEY, code_hash TEXT NOT NULL UNIQUE, role TEXT NOT NULL, note TEXT, created INTEGER NOT NULL, revoked INTEGER NOT NULL DEFAULT 0, day TEXT, starts INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS subs (id TEXT PRIMARY KEY, slug TEXT NOT NULL, role TEXT NOT NULL, status TEXT NOT NULL, created INTEGER NOT NULL, updated INTEGER NOT NULL, profile TEXT NOT NULL, files TEXT NOT NULL, bytes INTEGER NOT NULL, pr TEXT, msg TEXT);
 CREATE INDEX IF NOT EXISTS subs_status ON subs(status);
 CREATE INDEX IF NOT EXISTS subs_slug ON subs(slug);
 CREATE TABLE IF NOT EXISTS chunks (sub TEXT NOT NULL, name TEXT NOT NULL, i INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY (sub, name, i));
+
+-- Discord accounts (one page per account)
+CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY, name TEXT, avatar TEXT, rank TEXT NOT NULL DEFAULT 'member', status TEXT NOT NULL DEFAULT 'none', slug TEXT UNIQUE, requested TEXT, reason TEXT, created INTEGER, updated INTEGER, day TEXT, starts INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS accounts_status ON accounts(status);
+CREATE TABLE IF NOT EXISTS sessions (h TEXT PRIMARY KEY, uid TEXT NOT NULL, expires INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS sessions_uid ON sessions(uid);
+CREATE TABLE IF NOT EXISTS oauth_states (s TEXT PRIMARY KEY, dest TEXT, created INTEGER);
+CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT);

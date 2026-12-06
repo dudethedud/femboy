@@ -23,45 +23,43 @@
   textarea{width:100%;min-height:90px;font:13px/1.5 ui-monospace,monospace;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px}
   #pv{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;flex-direction:column;z-index:9;padding:14px}#pv[hidden]{display:none}
   #pv .bar{display:flex;gap:10px;align-items:center;margin-bottom:10px}#pv iframe{flex:1;border:1px solid var(--line);border-radius:12px;background:#000;width:100%}
-  a{color:var(--accent)}
+  a{color:var(--accent)}a.btn{display:inline-block;padding:8px 13px;border-radius:9px;background:var(--accent);color:#fff;font-weight:600;text-decoration:none}a.btn[hidden]{display:none}
+  .person img{width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:7px}.st-approved{color:var(--ok)}.st-banned,.st-declined{color:var(--danger)}.st-requested{color:#F0B232}
+  summary{cursor:pointer}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>femboii.com <span>· admin</span></h1>
 
-  <div class="card">
-    <h2>Admin key</h2>
-    <div class="row"><input id="key" type="password" placeholder="the ADMIN_KEY you set in Cloudflare" autocomplete="off"><button id="saveKey" class="primary">Use</button><button id="forget">Forget</button></div>
-    <p class="muted" style="margin-top:8px">Kept only in this browser. Never share it.</p>
+  <div class="card" id="loginCard">
+    <h2>Log in</h2>
+    <div class="row"><a class="btn primary" id="loginBtn" href="#">Log in with Discord</a><span class="muted" id="who"></span><button id="logout" hidden>Log out</button></div>
+    <details style="margin-top:10px"><summary class="muted">or use the admin key</summary>
+      <div class="row" style="margin-top:8px"><input id="key" type="password" placeholder="the ADMIN_KEY you set in Cloudflare" autocomplete="off"><button id="saveKey">Use</button><button id="forget">Forget</button></div></details>
     <p class="err" id="err"></p>
   </div>
 
   <div class="card">
-    <h2>New invite code</h2>
-    <div class="row">
-      <input id="slug" placeholder="page name, e.g. luna" maxlength="32">
-      <select id="role"><option>staff</option><option>helper</option><option>mod</option><option>admin</option><option>co-owner</option><option>owner</option></select>
-      <input id="note" placeholder="note for you, e.g. their discord name" maxlength="80">
-      <button id="make" class="primary">Make code</button>
-    </div>
-    <div id="made" hidden style="margin-top:14px">
-      <p>Code for <b id="madeSlug"></b>. It's shown only once:</p>
-      <p class="code" id="madeCode"></p>
-      <p class="muted" style="margin:8px 0 6px">Message to send them in a DM:</p>
-      <textarea id="madeMsg" readonly></textarea>
-      <div class="row" style="margin-top:6px"><button id="copy">Copy message</button></div>
-    </div>
+    <h2>Page requests</h2>
+    <table><thead><tr><th>person</th><th>wants</th><th>rank</th><th>asked</th><th></th></tr></thead><tbody id="reqs"><tr><td colspan="5" class="muted">log in first</td></tr></tbody></table>
   </div>
 
   <div class="card">
-    <h2>Invite codes</h2>
-    <table><thead><tr><th>page</th><th>rank</th><th>note</th><th>made</th><th></th></tr></thead><tbody id="inv"><tr><td colspan="5" class="muted">enter your admin key</td></tr></tbody></table>
+    <h2>Ranks from Discord roles</h2>
+    <p class="muted" style="margin-bottom:10px">Pick which site rank each server role gives. Someone with several roles gets the highest. No mapped role = member. Owner ids (ADMIN_IDS) are always owner.</p>
+    <table><tbody id="roles"><tr><td class="muted">log in first</td></tr></tbody></table>
+    <div class="row" style="margin-top:10px"><button id="saveRoles" class="primary">Save ranks</button><button id="refreshRanks">Update everyone's rank now</button><span class="muted" id="rolesMsg"></span></div>
+  </div>
+
+  <div class="card">
+    <h2>Accounts</h2>
+    <table><thead><tr><th>person</th><th>page</th><th>rank</th><th>status</th><th></th></tr></thead><tbody id="accts"></tbody></table>
   </div>
 
   <div class="card">
     <h2>Submissions <button id="reload" style="margin-left:8px;padding:3px 9px;font-size:12px">refresh</button></h2>
-    <p class="muted" style="margin-bottom:8px">Within about 10 minutes of a submission, a pull request appears on GitHub. Preview it here, then merge it on GitHub to put it live (or close it to reject).</p>
+    <p class="muted" style="margin-bottom:8px">Every version someone sends shows up here, and within about 10 minutes as a pull request on GitHub. Preview it here, then merge the pull request to put it live (or close it to reject).</p>
     <table><thead><tr><th>page</th><th>rank</th><th>status</th><th>sent</th><th>size</th><th></th></tr></thead><tbody id="subs"></tbody></table>
   </div>
 </div>
@@ -73,47 +71,64 @@
 <script>
 (function(){
 var $=function(id){return document.getElementById(id)},API=null,KEY='';
-try{KEY=localStorage.getItem('femboii-admin')||''}catch(e){}
-$('key').value=KEY;
+try{KEY=localStorage.getItem('femboii-admin-session')||localStorage.getItem('femboii-admin')||''}catch(e){}
+(function(){var m=/^#session=([0-9a-f]{64})$/.exec(location.hash),e=/^#error=([a-z-]+)$/.exec(location.hash);
+  if(m){KEY=m[1];try{localStorage.setItem('femboii-admin-session',KEY)}catch(x){}}
+  if(m||e)history.replaceState(null,'',location.pathname);if(e)setTimeout(function(){err('Discord login didn\'t work ('+e[1]+').')},0)})();
 function err(m){$('err').textContent=m||''}
 function api(){if(API)return Promise.resolve(API);return fetch('/site-config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(s){API=String(s.counterApi||'').replace(/\/$/,'');if(!API)throw new Error('No API set in site-config.json');return API})}
 function req(path,data,raw){return api().then(function(a){return fetch(a+path,{method:data?'POST':'GET',headers:{'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined})})
-  .then(function(r){if(raw){if(!r.ok)throw new Error('download failed');return r.blob()}return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j})})}
+  .then(function(r){if(raw){if(!r.ok)throw new Error('download failed');return r.text()}return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j})})}
 function td(t,cls){var d=document.createElement('td');d.textContent=t==null?'':String(t);if(cls)d.className=cls;return d}
 function when(ms){var s=(Date.now()-ms)/1000;return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<129600?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'}
-function btn(t,f){var b=document.createElement('button');b.textContent=t;b.onclick=f;return b}
+function btn(t,f,cls){var b=document.createElement('button');b.textContent=t;b.onclick=f;if(cls)b.className=cls;return b}
+function person(a){var d=document.createElement('td');d.className='person';if(a.avatar){var i=document.createElement('img');i.src='https://cdn.discordapp.com/avatars/'+a.id+'/'+a.avatar+'.png?size=32';i.alt='';d.appendChild(i)}
+  d.appendChild(document.createTextNode(a.name||a.id));return d}
+function empty(tb,cols,t){tb.innerHTML='';var c=tb.appendChild(document.createElement('tr')).appendChild(td(t,'muted'));c.colSpan=cols}
+function act(path,data){err('');return req(path,data).then(load).catch(function(e){err(e.message)})}
 
-function load(){err('');if(!KEY)return;
-  req('/admin/invites').then(function(j){var tb=$('inv');tb.innerHTML='';if(!j.invites.length){tb.appendChild(document.createElement('tr')).appendChild(td('no codes yet','muted')).colSpan=5}
-    j.invites.forEach(function(v){var tr=document.createElement('tr');tr.appendChild(td(v.slug));tr.appendChild(td(v.role));tr.appendChild(td(v.note,'muted'));
-      tr.appendChild(td(v.revoked?'revoked':when(v.created),v.revoked?'st-failed':'muted'));var c=document.createElement('td');
-      c.appendChild(btn('new code',function(){$('slug').value=v.slug;$('role').value=v.role;$('note').value=v.note||'';$('make').click()}));c.appendChild(document.createTextNode(' '));
-      if(!v.revoked)c.appendChild(btn('revoke',function(){if(!confirm('Revoke the code for '+v.slug+'? They won\'t be able to send updates. Their page stays up.'))return;req('/admin/revoke',{slug:v.slug}).then(load).catch(function(e){err(e.message)})}));
-      tr.appendChild(c);tb.appendChild(tr)})}).catch(function(e){err(e.message)});
-  req('/admin/subs').then(function(j){var tb=$('subs');tb.innerHTML='';if(!j.subs.length){tb.appendChild(document.createElement('tr')).appendChild(td('nothing yet','muted')).colSpan=6}
+var ROLES=[],MAP={},RANKS=[];
+function load(){if(!KEY)return;
+  req('/me').then(function(m){$('who').textContent='logged in as '+m.name;$('logout').hidden=false;$('loginBtn').hidden=true}).catch(function(){});
+  req('/admin/accounts').then(function(j){var rq=$('reqs'),ac=$('accts');
+    var reqs=j.accounts.filter(function(a){return a.status==='requested'});if(!reqs.length)empty(rq,5,'no requests');else rq.innerHTML='';
+    reqs.forEach(function(a){var tr=document.createElement('tr');tr.appendChild(person(a));tr.appendChild(td('femboii.com/'+a.requested));tr.appendChild(td(a.rank));tr.appendChild(td(when(a.updated),'muted'));
+      var c=document.createElement('td');c.appendChild(btn('approve',function(){act('/admin/approve',{id:a.id})},'primary'));c.appendChild(document.createTextNode(' '));
+      c.appendChild(btn('decline',function(){var r=prompt('Why? (they see this; leave empty for no reason)','');if(r===null)return;act('/admin/decline',{id:a.id,reason:r})}));tr.appendChild(c);rq.appendChild(tr)});
+    if(!j.accounts.length)empty(ac,5,'nobody has logged in yet');else ac.innerHTML='';
+    j.accounts.forEach(function(a){var tr=document.createElement('tr');tr.appendChild(person(a));tr.appendChild(td(a.slug?'femboii.com/'+a.slug:(a.requested?'(asked for '+a.requested+')':'—')));
+      tr.appendChild(td(a.rank));tr.appendChild(td(a.status,'st-'+a.status));var c=document.createElement('td');
+      if(a.status==='banned')c.appendChild(btn('unban',function(){act('/admin/unban',{id:a.id})}));
+      else if(a.rank!=='owner')c.appendChild(btn('ban',function(){if(confirm('Ban '+(a.name||a.id)+'? They can\'t log in or send pages anymore. A page that\'s already live stays up until you remove it from GitHub.'))act('/admin/ban',{id:a.id})}));
+      tr.appendChild(c);ac.appendChild(tr)})}).catch(function(e){err(e.message)});
+  req('/admin/roles').then(function(j){ROLES=j.roles;MAP=j.map||{};RANKS=j.ranks;var tb=$('roles');
+    if(!ROLES.length){empty(tb,2,'Couldn\'t read the server roles. Check the bot token and server id in Cloudflare.');return}tb.innerHTML='';
+    ROLES.forEach(function(r){var tr=document.createElement('tr'),n=td(r.name);if(r.color)n.style.color='#'+('00000'+r.color.toString(16)).slice(-6);tr.appendChild(n);
+      var c=document.createElement('td'),sel=document.createElement('select');sel.dataset.id=r.id;
+      RANKS.forEach(function(k){var o=document.createElement('option');o.value=k==='member'?'':k;o.textContent=k==='member'?'(no rank)':k;sel.appendChild(o)});
+      sel.value=MAP[r.id]||'';c.appendChild(sel);tr.appendChild(c);tb.appendChild(tr)})}).catch(function(e){err(e.message)});
+  req('/admin/subs').then(function(j){var tb=$('subs');if(!j.subs.length)empty(tb,6,'nothing yet');else tb.innerHTML='';
     j.subs.forEach(function(s){var tr=document.createElement('tr');tr.appendChild(td(s.slug));tr.appendChild(td(s.role));
       var label={uploading:'uploading…',ready:'waiting for GitHub',taken:'making pull request',pr:'pull request open',failed:'failed',replaced:'replaced by newer',expired:'upload abandoned'}[s.status]||s.status;
-      var st=td(label,'st-'+s.status);if(s.msg)st.title=s.msg;if(s.status==='failed'&&s.msg)st.textContent+=': '+s.msg;tr.appendChild(st);
+      var st=td(label,'st-'+s.status);if(s.status==='failed'&&s.msg)st.textContent+=': '+s.msg;tr.appendChild(st);
       tr.appendChild(td(when(s.created),'muted'));tr.appendChild(td((s.bytes/1048576).toFixed(1)+' MB','muted'));
       var c=document.createElement('td');if(['ready','taken','pr','failed'].indexOf(s.status)>=0)c.appendChild(btn('preview',function(){preview(s)}));
       if(s.pr&&/^https:\/\/github\.com\//.test(s.pr)){var a=document.createElement('a');a.href=s.pr;a.target='_blank';a.rel='noopener';a.textContent=' pull request';c.appendChild(a)}
       tr.appendChild(c);tb.appendChild(tr)})}).catch(function(e){err(e.message)})}
 
+api().then(function(a){$('loginBtn').href=a+'/auth/login?to=admin'}).catch(function(e){err(e.message)});
 $('saveKey').onclick=function(){KEY=$('key').value.trim();try{localStorage.setItem('femboii-admin',KEY)}catch(e){}load()};
-$('forget').onclick=function(){KEY='';$('key').value='';try{localStorage.removeItem('femboii-admin')}catch(e){}};
+$('forget').onclick=$('logout').onclick=function(){KEY='';$('key').value='';try{localStorage.removeItem('femboii-admin');localStorage.removeItem('femboii-admin-session')}catch(e){}location.reload()};
 $('reload').onclick=load;
-$('make').onclick=function(){var b=this;b.disabled=true;err('');
-  req('/admin/invite',{slug:$('slug').value.trim().toLowerCase(),role:$('role').value,note:$('note').value.trim()}).then(function(j){
-    $('made').hidden=false;$('madeSlug').textContent='femboii.com/'+j.slug+' ('+j.role+')';$('madeCode').textContent=j.code;
-    $('madeMsg').value='hey! here\'s your code for your staff page on femboii.com:\n\n'+j.code+'\n\n1. go to https://femboii.com/dashboard\n2. build your page (the preview shows how it looks)\n3. hit "Send for review" and paste the code\n\nonce i approve it, it\'ll be live at https://femboii.com/'+j.slug+' ♡\ndon\'t share the code, it only works for your page.';
-    load()}).catch(function(e){err(e.message)}).then(function(){b.disabled=false})};
-$('copy').onclick=function(){$('madeMsg').select();try{navigator.clipboard.writeText($('madeMsg').value)}catch(e){document.execCommand('copy')}this.textContent='Copied!'};
+$('saveRoles').onclick=function(){var map={};document.querySelectorAll('#roles select').forEach(function(s){if(s.value)map[s.dataset.id]=s.value});
+  req('/admin/roles',{map:map}).then(function(){$('rolesMsg').textContent='Saved. Ranks update when people log in or send their page, or press "Update everyone\'s rank now".'}).catch(function(e){err(e.message)})};
+$('refreshRanks').onclick=function(){var b=this;b.disabled=true;req('/admin/refresh-ranks',{}).then(function(j){$('rolesMsg').textContent='Checked '+j.checked+', changed '+j.changed+'. The front page follows within a minute.';load()}).catch(function(e){err(e.message)}).then(function(){b.disabled=false})};
 
 var urls=[];
 function preview(s){err('');$('pv').hidden=false;$('pvTitle').textContent='femboii.com/'+s.slug;$('pvNote').textContent=' loading…';$('pvFrame').srcdoc='';
   urls.forEach(URL.revokeObjectURL);urls=[];
   req('/admin/sub?id='+s.id).then(function(d){var map={},jobs=d.files.map(function(f){var parts=[],p=Promise.resolve();
-      for(var i=0;i<f.n;i++)(function(i){p=p.then(function(){return req('/admin/chunk?id='+s.id+'&name='+encodeURIComponent(f.name)+'&i='+i,null,true).then(function(b){parts[i]=b})})})(i);
+      for(var i=0;i<f.n;i++)(function(i){p=p.then(function(){return req('/admin/chunk?id='+s.id+'&name='+encodeURIComponent(f.name)+'&i='+i,null,true).then(function(t){var bin=atob(t),u=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);parts[i]=u})})})(i);
       return p.then(function(){var ext=f.name.split('.').pop(),type={png:'image/png',jpg:'image/jpeg',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',webm:'video/webm',mp3:'audio/mpeg',m4a:'audio/mp4',ogg:'audio/ogg',wav:'audio/wav',aac:'audio/aac'}[ext]||'';
         var u=URL.createObjectURL(new Blob(parts,{type:type}));urls.push(u);map[f.name]=u})});
     return Promise.all(jobs).then(function(){var c=JSON.parse(d.profile),M=c._media||{},u=function(v){return typeof v==='string'&&map[v]?map[v]:''},L=function(v){return (Array.isArray(v)?v:[]).map(u)};
