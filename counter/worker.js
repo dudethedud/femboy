@@ -3,54 +3,60 @@
    ------------------------------------------------------------
    View counter
      GET  /views?slug=sour        -> { views }
-     GET  /stats                  -> { views: { slug: n, ... } }      (front page)
+     GET  /stats                  -> { views: {slug:n}, ranks: {slug:rank} }   (front page)
      POST /hit  { slug, token }   -> { views, counted }
-   Profile submissions (staff, with an invite code)
-     POST /submit/check  { code }                       -> { slug, role }
-     POST /submit/start  { code, profile, files:[{name,size}] } -> { id, chunk }
-     PUT  /submit/chunk?id=&name=&i=   (raw bytes, one piece of one file)
+   Accounts (Log in with Discord; only members of the Soft Hearts server)
+     GET  /auth/login?to=dashboard|admin   -> Discord -> /auth/callback -> back to the site with #session=...
+     GET  /me                     -> account, page status, rank          (Authorization: Bearer <session>)
+     POST /me/request {slug}      -> ask the owner for femboii.com/<slug>
+     POST /me/logout
+   Page submissions (approved accounts only)
+     POST /submit/start  { profile, files:[{name,size}] } -> { id, chunk }
+     PUT  /submit/chunk?id=&name=&i=   (base64 text of one piece of one file)
      POST /submit/finish { id }
    Intake (the GitHub Action, Authorization: Bearer ACTION_KEY)
-     GET  /queue   POST /queue/take {id}   GET /queue/sub?id=   GET /queue/chunk?id=&name=&i=   POST /queue/done {id,ok,pr,msg}
-   Admin (the site owner's admin page, Authorization: Bearer ADMIN_KEY)
-     GET /admin/invites   POST /admin/invite {slug,role,note}   POST /admin/revoke {slug}
-     GET /admin/subs      GET /admin/sub?id=   GET /admin/chunk?id=&name=&i=
+     GET /queue   POST /queue/take {id}   GET /queue/sub?id=   GET /queue/chunk?id=&name=&i=   POST /queue/done {id,ok,pr,msg}
+   Admin (owner: Discord login with an id in ADMIN_IDS, or Authorization: Bearer ADMIN_KEY)
+     GET /admin/accounts   POST /admin/approve {id}   POST /admin/decline {id,reason}   POST /admin/ban {id}   POST /admin/unban {id}
+     GET /admin/roles      POST /admin/roles {map}    POST /admin/refresh-ranks
+     GET /admin/subs       GET /admin/sub?id=          GET /admin/chunk?id=&name=&i=
 
-   Secrets (set in Cloudflare only, never in the repo): TURNSTILE_SECRET, SALT, ACTION_KEY, ADMIN_KEY
-   Vars: SITE (https://femboii.com). Binding: DB (D1).
+   Vars:    SITE, DISCORD_APP_ID, GUILD_ID, ALERT_CHANNEL_ID, ADMIN_IDS (comma separated Discord user ids)
+   Secrets: TURNSTILE_SECRET, SALT, ACTION_KEY, ADMIN_KEY, DISCORD_CLIENT_SECRET, DISCORD_BOT_TOKEN
+   Binding: DB (D1).  Never commit secrets: the repo is public.
 
-   A view counts only if the visitor passed Turnstile, the page exists, and this visitor
-   hasn't been counted on this page today (salted daily hash, no IPs stored).
-   A submission needs a valid invite code. Each code belongs to exactly one page (slug) and one rank,
-   both chosen by the owner, so staff can't make extra pages or promote themselves. Files are stored
-   in D1 in pieces until the GitHub Action turns them into a pull request; nothing goes live until the
-   owner merges that pull request.
+   Rules: one page per Discord account; the owner approves the page name first and every version of
+   the page after that (each one becomes a pull request). Rank comes from the person's Discord roles
+   (mapped in the admin page), never from anything they send. Files wait in D1 as base64 text
+   (cheap for the Worker to store and hand over) until the GitHub Action collects them.
    ============================================================ */
 
 const SLUG_RE = /^[a-z0-9_-]{1,32}$/;
+const ID_RE = /^\d{15,21}$/;
 const DAILY_CAP_PER_VISITOR = 40;
-const ROLES = ['owner', 'co-owner', 'admin', 'mod', 'helper', 'staff'];
+const RANKS = ['owner', 'co-owner', 'admin', 'mod', 'helper', 'staff', 'member'];
 const RESERVED = new Set(['dashboard', 'counter', 'tools', 'profiles', 'index', '404', 'favicon', 'icon-192', 'icon-512',
   'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap']);
 
-const CHUNK = 1_800_000;                 // D1 rows are capped at 2 MB
+const CHUNK = 1_398_000;                 // raw bytes per piece (a multiple of 3); as base64 that's 1,864,000 chars, under D1's 2 MB row cap
 const MB = 1048576;
 const MAX_TOTAL = 45 * MB, MAX_FILES = 40, MAX_PROFILE = 100_000, STARTS_PER_DAY = 6;
+const SESSION_DAYS = 30;
 const IMG = ['png', 'jpg', 'webp', 'gif'], VID = ['mp4', 'webm'], AUD = ['mp3', 'm4a', 'ogg', 'wav', 'aac'];
-// what a file may be called (the dashboard names them this way) -> allowed extensions and max size
 const FILE_RULES = [
   [/^avatar\.([a-z0-9]+)$/, IMG, 4 * MB],
-  [/^background\.([a-z0-9]+)$/, IMG.concat(VID), 22 * MB],
+  [/^background\.([a-z0-9]+)$/, IMG.concat(VID), 25 * MB],
   [/^(?:cursor|preview)\.([a-z0-9]+)$/, IMG, 4 * MB],
   [/^badges\/badge-(?:[1-9]|[1-3][0-9])\.([a-z0-9]+)$/, IMG, 1 * MB],
-  [/^gallery\/pic-(?:[1-9]|[1-3][0-9])\.([a-z0-9]+)$/, IMG, 4 * MB],
+  [/^gallery\/pic-(?:[1-9]|[1-3][0-9])\.([a-z0-9]+)$/, IMG, 5 * MB],
   [/^games\/game-(?:[1-9]|[1-3][0-9])\.([a-z0-9]+)$/, IMG, 2 * MB],
-  [/^music\/track-(?:[1-9]|[1-3][0-9])\.([a-z0-9]+)$/, AUD, 12 * MB],
+  [/^music\/track-(?:[1-9]|[1-3][0-9])\.([a-z0-9]+)$/, AUD, 15 * MB],
 ];
 function fileRule(name) {
   for (const [re, exts, max] of FILE_RULES) { const m = re.exec(name); if (m) return exts.includes(m[1]) ? max : 0; }
   return 0;
 }
+const b64len = n => 4 * Math.ceil(n / 3);
 
 export default {
   async fetch(req, env, ctx) {
@@ -69,6 +75,7 @@ export default {
       new Response(JSON.stringify(obj), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': cache } });
     const body = async () => { try { const t = await req.text(); return t.length > 400_000 ? {} : JSON.parse(t); } catch { return {}; } };
     const DB = env.DB;
+    const alert = text => ctx.waitUntil(discordAlert(env, text).catch(() => {}));
 
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
 
@@ -82,9 +89,14 @@ export default {
       }
 
       if (req.method === 'GET' && p === '/stats') {
-        const { results } = await DB.prepare('SELECT slug, n FROM views').all();
-        const views = {}; for (const r of results) views[r.slug] = r.n;
-        return json({ views }, 200, 'public, max-age=60');
+        const [v, r] = await Promise.all([
+          DB.prepare('SELECT slug, n FROM views').all(),
+          DB.prepare("SELECT slug, rank FROM accounts WHERE status = 'approved' AND slug IS NOT NULL").all(),
+        ]);
+        const views = {}, ranks = {};
+        for (const x of v.results) views[x.slug] = x.n;
+        for (const x of r.results) ranks[x.slug] = x.rank;
+        return json({ views, ranks }, 200, 'public, max-age=60');
       }
 
       if (req.method === 'POST' && p === '/hit') {
@@ -93,7 +105,6 @@ export default {
         const slug = String(b.slug || ''), token = String(b.token || '');
         if (!SLUG_RE.test(slug) || !token || token.length > 4096) return json({ error: 'bad request' }, 400);
         const ip = req.headers.get('CF-Connecting-IP') || '';
-
         const form = new FormData();
         form.append('secret', env.TURNSTILE_SECRET);
         form.append('response', token);
@@ -101,16 +112,12 @@ export default {
         const ver = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form }).then(r => r.json());
         const hostOk = ver.hostname && allowed.some(a => new URL(a).hostname === ver.hostname);
         if (!ver.success || !hostOk) return json({ error: 'human check failed' }, 403);
-
-        // page must exist (cached for an hour)
         const page = await fetch(`${site}/${slug}`, { method: 'HEAD', cf: { cacheTtl: 3600, cacheEverything: true } });
         if (!page.ok) return json({ error: 'no such page' }, 404);
-
         const day = today();
         const ua = (req.headers.get('User-Agent') || '').slice(0, 300);
         const visitor = await sha256(`${env.SALT}|${ip}|${ua}|${day}`);
         const seenKey = await sha256(`${visitor}|${slug}`);
-
         await DB.prepare('INSERT INTO caps (k, day, n) VALUES (?, ?, 0) ON CONFLICT(k) DO NOTHING').bind(visitor, day).run();
         const cap = await DB.prepare('SELECT n FROM caps WHERE k = ?').bind(visitor).first();
         if (cap && cap.n >= DAILY_CAP_PER_VISITOR) {
@@ -130,29 +137,101 @@ export default {
           ctx.waitUntil(DB.batch([
             DB.prepare('DELETE FROM seen WHERE day < ?').bind(day),
             DB.prepare('DELETE FROM caps WHERE day < ?').bind(day),
+            DB.prepare('DELETE FROM sessions WHERE expires < ?').bind(Date.now()),
+            DB.prepare('DELETE FROM oauth_states WHERE created < ?').bind(Date.now() - 3600_000),
           ]));
         }
         const row = await DB.prepare('SELECT n FROM views WHERE slug = ?').bind(slug).first();
         return json({ views: row ? row.n : 0, counted });
       }
 
-      /* ---------------- submissions (staff) ---------------- */
+      /* ---------------- Discord login ---------------- */
+      if (req.method === 'GET' && p === '/auth/login') {
+        if (!env.DISCORD_APP_ID || !env.DISCORD_CLIENT_SECRET) return Response.redirect(`${site}/dashboard/#error=login-off`, 302);
+        const dest = url.searchParams.get('to') === 'admin' ? 'admin' : 'dashboard';
+        const state = randHex(16);
+        await DB.prepare('INSERT INTO oauth_states (s, dest, created) VALUES (?, ?, ?)').bind(state, dest, Date.now()).run();
+        const q = new URLSearchParams({ response_type: 'code', client_id: env.DISCORD_APP_ID, scope: 'identify', state,
+          redirect_uri: `${url.origin}/auth/callback`, prompt: 'none' });
+        return Response.redirect(`${env.DISCORD_WEB || 'https://discord.com'}/oauth2/authorize?${q}`, 302);
+      }
+
+      if (req.method === 'GET' && p === '/auth/callback') {
+        const back = (dest, frag) => Response.redirect(`${site}/dashboard/${dest === 'admin' ? 'admin.html' : ''}#${frag}`, 302);
+        const state = url.searchParams.get('state') || '', code = url.searchParams.get('code') || '';
+        const st = /^[0-9a-f]{32}$/.test(state) ? await DB.prepare('DELETE FROM oauth_states WHERE s = ? AND created > ? RETURNING dest').bind(state, Date.now() - 900_000).first() : null;
+        if (!st) return back('dashboard', 'error=expired');
+        if (!code) return back(st.dest, 'error=cancelled');
+        const tok = await fetch(`${dapi(env)}/oauth2/token`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ client_id: env.DISCORD_APP_ID, client_secret: env.DISCORD_CLIENT_SECRET, grant_type: 'authorization_code', code, redirect_uri: `${url.origin}/auth/callback` }) }).then(r => r.json());
+        if (!tok.access_token) return back(st.dest, 'error=discord');
+        const u = await fetch(`${dapi(env)}/users/@me`, { headers: { Authorization: `Bearer ${tok.access_token}` } }).then(r => r.json());
+        if (!u || !ID_RE.test(String(u.id || ''))) return back(st.dest, 'error=discord');
+        const member = await guildMember(env, u.id);
+        if (!member) return back(st.dest, 'error=not-member');
+        const rank = await rankOf(env, u.id, member.roles);
+        const name = String(u.global_name || u.username || '').slice(0, 40);
+        const avatar = /^(a_)?[0-9a-f]{32}$/.test(String(u.avatar || '')) ? u.avatar : '';
+        const now = Date.now();
+        await DB.prepare(`INSERT INTO accounts (id, name, avatar, rank, status, created, updated, starts) VALUES (?, ?, ?, ?, 'none', ?, ?, 0)
+          ON CONFLICT(id) DO UPDATE SET name = excluded.name, avatar = excluded.avatar, rank = excluded.rank, updated = excluded.updated`)
+          .bind(u.id, name, avatar, rank, now, now).run();
+        const session = randHex(32);
+        await DB.prepare('INSERT INTO sessions (h, uid, expires) VALUES (?, ?, ?)').bind(await sha256('s|' + session), u.id, now + SESSION_DAYS * 86400_000).run();
+        return back(st.dest, `session=${session}`);
+      }
+
+      /* ---------------- my account ---------------- */
+      if (p === '/me' || p.startsWith('/me/')) {
+        if (!allowed.includes(origin)) return json({ error: 'origin' }, 403);
+        const me = await sessionUser(env, req);
+        if (!me) return json({ error: 'Please log in again.' }, 401);
+        if (req.method === 'GET' && p === '/me') return json(publicMe(env, me));
+        if (req.method === 'POST' && p === '/me/logout') {
+          await DB.prepare('DELETE FROM sessions WHERE h = ?').bind(me._h).run();
+          return json({ ok: true });
+        }
+        if (req.method === 'POST' && p === '/me/request') {
+          if (me.status === 'banned') return json({ error: 'You can\'t make a page.' }, 403);
+          if (me.status === 'approved') return json({ error: 'You already have a page.' }, 400);
+          const b = await body();
+          const slug = String(b.slug || '').toLowerCase().trim();
+          if (!SLUG_RE.test(slug) || RESERVED.has(slug)) return json({ error: 'Use a-z, 0-9, _ and - only, up to 32 characters. Some names are reserved.' }, 400);
+          const taken = await DB.prepare("SELECT id FROM accounts WHERE id != ? AND (slug = ? OR (requested = ? AND status = 'requested'))").bind(me.id, slug, slug).first();
+          if (taken) return json({ error: 'That name is taken. Try another one.' }, 409);
+          if (!isAdmin(env, me.id)) {
+            const page = await fetch(`${site}/${slug}`, { method: 'HEAD' }).catch(() => null);
+            if (page && page.ok) return json({ error: 'That name is taken. Try another one.' }, 409);
+          }
+          if (isAdmin(env, me.id)) {   // the owner doesn't need to approve their own name
+            await DB.prepare("UPDATE accounts SET status = 'approved', slug = ?, requested = ?, reason = NULL, updated = ? WHERE id = ?").bind(slug, slug, Date.now(), me.id).run();
+            return json(publicMe(env, { ...me, status: 'approved', slug, requested: slug, reason: null }));
+          }
+          await DB.prepare("UPDATE accounts SET status = 'requested', requested = ?, reason = NULL, updated = ? WHERE id = ?").bind(slug, Date.now(), me.id).run();
+          alert(`📝 **${md(me.name)}** wants a page: **femboii.com/${slug}**\nApprove or decline: ${site}/dashboard/admin.html`);
+          return json(publicMe(env, { ...me, status: 'requested', requested: slug, reason: null }));
+        }
+        return json({ error: 'not found' }, 404);
+      }
+
+      /* ---------------- submissions ---------------- */
       if (p.startsWith('/submit/')) {
         if (!allowed.includes(origin)) return json({ error: 'origin' }, 403);
 
-        if (req.method === 'POST' && (p === '/submit/check' || p === '/submit/start')) {
-          const b = await body();
-          const inv = await findInvite(env, b.code);
-          if (!inv) return json({ error: 'That invite code isn\'t valid. Ask sour for a new one.' }, 403);
-          if (p === '/submit/check') return json({ slug: inv.slug, role: inv.role });
-
-          const day = today(), starts = inv.day === day ? inv.starts : 0;
+        if (req.method === 'POST' && p === '/submit/start') {
+          const me = await sessionUser(env, req);
+          if (!me) return json({ error: 'Please log in again.' }, 401);
+          if (me.status !== 'approved' || !me.slug) return json({ error: 'Your page name hasn\'t been approved yet.' }, 403);
+          const member = await guildMember(env, me.id);
+          if (!member) return json({ error: 'You need to be in the Soft Hearts server.' }, 403);
+          const rank = await rankOf(env, me.id, member.roles);
+          const day = today(), starts = me.day === day ? me.starts : 0;
           if (starts >= STARTS_PER_DAY) return json({ error: 'You\'ve sent your page a lot today. Try again tomorrow.' }, 429);
 
+          const b = await body();
           const profile = typeof b.profile === 'string' ? b.profile : '';
           if (!profile || profile.length > MAX_PROFILE) return json({ error: 'Your page settings are missing or too big.' }, 400);
           try { const o = JSON.parse(profile); if (!o || typeof o !== 'object' || Array.isArray(o)) throw 0; } catch { return json({ error: 'Your page settings are broken.' }, 400); }
-
           const files = Array.isArray(b.files) ? b.files : [];
           if (files.length > MAX_FILES) return json({ error: 'Too many files.' }, 400);
           const seen = new Set(); let total = 0; const manifest = [];
@@ -165,18 +244,17 @@ export default {
           }
           if (total > MAX_TOTAL) return json({ error: `All your files together are ${Math.round(total / MB)} MB. The limit is ${MAX_TOTAL / MB} MB.` }, 400);
 
-          // an unfinished earlier submission for this page is replaced by this one
-          const old = await DB.prepare("SELECT id FROM subs WHERE slug = ? AND status IN ('uploading','ready')").bind(inv.slug).all();
+          const old = await DB.prepare("SELECT id FROM subs WHERE slug = ? AND status IN ('uploading','ready')").bind(me.slug).all();
           const id = randHex(16), now = Date.now();
           await DB.batch([
             ...old.results.map(o => DB.prepare('DELETE FROM chunks WHERE sub = ?').bind(o.id)),
-            DB.prepare("UPDATE subs SET status = 'replaced', updated = ? WHERE slug = ? AND status IN ('uploading','ready')").bind(now, inv.slug),
+            DB.prepare("UPDATE subs SET status = 'replaced', updated = ? WHERE slug = ? AND status IN ('uploading','ready')").bind(now, me.slug),
             DB.prepare('INSERT INTO subs (id, slug, role, status, created, updated, profile, files, bytes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-              .bind(id, inv.slug, inv.role, 'uploading', now, now, profile, JSON.stringify(manifest), total),
-            DB.prepare('UPDATE invites SET day = ?, starts = ? WHERE slug = ?').bind(day, starts + 1, inv.slug),
+              .bind(id, me.slug, rank, 'uploading', now, now, profile, JSON.stringify(manifest), total),
+            DB.prepare('UPDATE accounts SET day = ?, starts = ?, rank = ? WHERE id = ?').bind(day, starts + 1, rank, me.id),
           ]);
           ctx.waitUntil(cleanup(env));
-          return json({ id, slug: inv.slug, chunk: CHUNK });
+          return json({ id, slug: me.slug, chunk: CHUNK });
         }
 
         if (req.method === 'PUT' && p === '/submit/chunk') {
@@ -185,12 +263,12 @@ export default {
           const name = url.searchParams.get('name') || '', i = Number(url.searchParams.get('i'));
           const f = JSON.parse(sub.files).find(x => x.name === name);
           if (!f || !Number.isInteger(i) || i < 0 || i >= f.n) return json({ error: 'bad piece' }, 400);
-          const expect = i < f.n - 1 ? CHUNK : f.size - CHUNK * (f.n - 1);
+          const expect = b64len(i < f.n - 1 ? CHUNK : f.size - CHUNK * (f.n - 1));
           const len = Number(req.headers.get('Content-Length') || 0);
           if (len && len !== expect) return json({ error: 'bad size' }, 400);
-          const buf = await req.arrayBuffer();
-          if (buf.byteLength !== expect) return json({ error: 'bad size' }, 400);
-          await DB.prepare('INSERT OR REPLACE INTO chunks (sub, name, i, data) VALUES (?, ?, ?, ?)').bind(sub.id, name, i, buf).run();
+          const text = await req.text();
+          if (text.length !== expect) return json({ error: 'bad size' }, 400);
+          await DB.prepare('INSERT OR REPLACE INTO chunks (sub, name, i, data) VALUES (?, ?, ?, ?)').bind(sub.id, name, i, text).run();
           return json({ ok: true });
         }
 
@@ -201,10 +279,11 @@ export default {
           const { results } = await DB.prepare('SELECT name, COUNT(*) AS c, SUM(LENGTH(data)) AS s FROM chunks WHERE sub = ? GROUP BY name').bind(sub.id).all();
           const got = Object.fromEntries(results.map(r => [r.name, r]));
           for (const f of JSON.parse(sub.files)) {
-            const g = got[f.name];
-            if (!g || g.c !== f.n || g.s !== f.size) return json({ error: `${f.name} didn't upload completely. Please try again.` }, 400);
+            const g = got[f.name], want = (f.n - 1) * b64len(CHUNK) + b64len(f.size - CHUNK * (f.n - 1));
+            if (!g || g.c !== f.n || g.s !== want) return json({ error: `${f.name} didn't upload completely. Please try again.` }, 400);
           }
           await DB.prepare("UPDATE subs SET status = 'ready', updated = ? WHERE id = ?").bind(Date.now(), sub.id).run();
+          alert(`📬 New version of **femboii.com/${sub.slug}** sent for review. A pull request appears in about 10 minutes.\nPreview: ${site}/dashboard/admin.html`);
           return json({ ok: true, slug: sub.slug });
         }
         return json({ error: 'not found' }, 404);
@@ -216,7 +295,7 @@ export default {
         if (req.method === 'GET' && p === '/queue') {
           const stale = Date.now() - 3600_000;
           const { results } = await DB.prepare("SELECT id, slug, role, created, files, bytes FROM subs WHERE status = 'ready' OR (status = 'taken' AND updated < ?) ORDER BY created LIMIT 10").bind(stale).all();
-          return json({ subs: results.map(r => ({ ...r, files: JSON.parse(r.files) })) });
+          return json({ subs: results.map(r => ({ ...r, files: JSON.parse(r.files) })), chunk: CHUNK });
         }
         if (req.method === 'POST' && p === '/queue/take') {
           const b = await body(), stale = Date.now() - 3600_000;
@@ -228,8 +307,9 @@ export default {
         if (req.method === 'POST' && p === '/queue/done') {
           const b = await body();
           const pr = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/.test(String(b.pr || '')) ? b.pr : null;
-          await DB.prepare("UPDATE subs SET status = ?, pr = ?, msg = ?, updated = ? WHERE id = ? AND status = 'taken'")
-            .bind(b.ok ? 'pr' : 'failed', pr, String(b.msg || '').slice(0, 500), Date.now(), String(b.id || '')).run();
+          const s = await DB.prepare("UPDATE subs SET status = ?, pr = ?, msg = ?, updated = ? WHERE id = ? AND status = 'taken' RETURNING slug")
+            .bind(b.ok ? 'pr' : 'failed', pr, String(b.msg || '').slice(0, 500), Date.now(), String(b.id || '')).first();
+          if (s) alert(b.ok ? `✅ Pull request ready for **femboii.com/${s.slug}**: ${pr}` : `⚠️ The page for **femboii.com/${s.slug}** couldn't be processed: ${md(String(b.msg || '').slice(0, 200))}`);
           return json({ ok: true });
         }
         return json({ error: 'not found' }, 404);
@@ -238,26 +318,57 @@ export default {
       /* ---------------- admin (site owner) ---------------- */
       if (p.startsWith('/admin/')) {
         if (!allowed.includes(origin)) return json({ error: 'origin' }, 403);
-        if (!(await keyOk(req, env.ADMIN_KEY))) return json({ error: 'Wrong admin key.' }, 401);
-        if (req.method === 'GET' && p === '/admin/invites') {
-          const { results } = await DB.prepare('SELECT slug, role, note, created, revoked FROM invites ORDER BY created DESC').all();
-          return json({ invites: results });
+        if (!(await adminOk(env, req))) return json({ error: 'Only the site owner can do this.' }, 401);
+
+        if (req.method === 'GET' && p === '/admin/accounts') {
+          const { results } = await DB.prepare('SELECT id, name, avatar, rank, status, slug, requested, reason, created, updated FROM accounts ORDER BY updated DESC LIMIT 500').all();
+          return json({ accounts: results });
         }
-        if (req.method === 'POST' && p === '/admin/invite') {
-          const b = await body();
-          const slug = String(b.slug || '').toLowerCase(), role = String(b.role || 'staff'), note = String(b.note || '').slice(0, 80);
-          if (!SLUG_RE.test(slug) || RESERVED.has(slug)) return json({ error: 'Page names use a-z, 0-9, _ and -, up to 32 characters, and some names are reserved.' }, 400);
-          if (!ROLES.includes(role)) return json({ error: 'Unknown rank.' }, 400);
-          const code = makeCode();
-          await DB.prepare(`INSERT INTO invites (slug, code_hash, role, note, created, revoked, day, starts) VALUES (?, ?, ?, ?, ?, 0, '', 0)
-            ON CONFLICT(slug) DO UPDATE SET code_hash = excluded.code_hash, role = excluded.role, note = excluded.note, created = excluded.created, revoked = 0`)
-            .bind(slug, await codeHash(env, code), role, note, Date.now()).run();
-          return json({ slug, role, code });
-        }
-        if (req.method === 'POST' && p === '/admin/revoke') {
-          const b = await body();
-          await DB.prepare('UPDATE invites SET revoked = 1 WHERE slug = ?').bind(String(b.slug || '')).run();
+        if (req.method === 'POST' && p === '/admin/approve') {
+          const b = await body(), id = String(b.id || '');
+          const a = await DB.prepare("SELECT requested FROM accounts WHERE id = ? AND status = 'requested'").bind(id).first();
+          if (!a) return json({ error: 'Nothing to approve.' }, 404);
+          const clash = await DB.prepare('SELECT id FROM accounts WHERE slug = ? AND id != ?').bind(a.requested, id).first();
+          if (clash) return json({ error: 'Someone else already has that page name.' }, 409);
+          await DB.prepare("UPDATE accounts SET status = 'approved', slug = requested, reason = NULL, updated = ? WHERE id = ?").bind(Date.now(), id).run();
           return json({ ok: true });
+        }
+        if (req.method === 'POST' && p === '/admin/decline') {
+          const b = await body();
+          await DB.prepare("UPDATE accounts SET status = 'declined', reason = ?, updated = ? WHERE id = ? AND status = 'requested'")
+            .bind(String(b.reason || '').slice(0, 200), Date.now(), String(b.id || '')).run();
+          return json({ ok: true });
+        }
+        if (req.method === 'POST' && (p === '/admin/ban' || p === '/admin/unban')) {
+          const b = await body(), id = String(b.id || '');
+          if (p === '/admin/ban') await DB.batch([
+            DB.prepare("UPDATE accounts SET status = 'banned', updated = ? WHERE id = ?").bind(Date.now(), id),
+            DB.prepare('DELETE FROM sessions WHERE uid = ?').bind(id),
+          ]);
+          else await DB.prepare("UPDATE accounts SET status = CASE WHEN slug IS NOT NULL THEN 'approved' ELSE 'none' END, updated = ? WHERE id = ? AND status = 'banned'").bind(Date.now(), id).run();
+          return json({ ok: true });
+        }
+        if (req.method === 'GET' && p === '/admin/roles') {
+          const roles = await discordApi(env, `/guilds/${env.GUILD_ID}/roles`);
+          return json({ roles: Array.isArray(roles) ? roles.filter(r => r.name !== '@everyone').map(r => ({ id: r.id, name: r.name, color: r.color, position: r.position })).sort((a, b) => b.position - a.position) : [],
+            map: await roleMap(env), ranks: RANKS });
+        }
+        if (req.method === 'POST' && p === '/admin/roles') {
+          const b = await body(), map = {};
+          for (const [k, v] of Object.entries(b.map || {})) if (ID_RE.test(k) && RANKS.includes(v) && v !== 'member') map[k] = v;
+          await DB.prepare('INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind('roles', JSON.stringify(map)).run();
+          return json({ ok: true, map });
+        }
+        if (req.method === 'POST' && p === '/admin/refresh-ranks') {
+          const { results } = await DB.prepare("SELECT id FROM accounts WHERE status = 'approved' ORDER BY updated LIMIT 40").all();
+          let changed = 0;
+          for (const a of results) {
+            const m = await guildMember(env, a.id);
+            const rank = m ? await rankOf(env, a.id, m.roles) : 'member';
+            const r = await DB.prepare('UPDATE accounts SET rank = ?, updated = ? WHERE id = ? AND rank != ?').bind(rank, Date.now(), a.id, rank).run();
+            changed += r.meta.changes;
+          }
+          return json({ ok: true, checked: results.length, changed });
         }
         if (req.method === 'GET' && p === '/admin/subs') {
           const { results } = await DB.prepare("SELECT id, slug, role, status, created, updated, bytes, pr, msg FROM subs WHERE status != 'uploading' OR updated > ? ORDER BY created DESC LIMIT 60").bind(Date.now() - 3 * 3600_000).all();
@@ -282,19 +393,48 @@ async function sha256(s) {
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 function randHex(n) { return [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join(''); }
-const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';           // no 0/O, 1/I/L
-function makeCode() {
-  const out = []; const r = crypto.getRandomValues(new Uint8Array(24));
-  for (const b of r) { if (b < ALPHA.length * 8) out.push(ALPHA[b % ALPHA.length]); if (out.length === 12) break; }
-  while (out.length < 12) out.push(ALPHA[crypto.getRandomValues(new Uint8Array(1))[0] % ALPHA.length]);
-  return `${out.slice(0, 4).join('')}-${out.slice(4, 8).join('')}-${out.slice(8).join('')}`;
+function md(s) { return String(s || '').replace(/[\\*_`~|>#@\[\]()<]/g, '\\$&').slice(0, 80); }   // safe for a Discord message
+const dapi = env => env.DISCORD_API || 'https://discord.com/api/v10';
+function isAdmin(env, id) { return String(env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean).includes(String(id)); }
+
+async function discordApi(env, path, opts = {}) {
+  if (!env.DISCORD_BOT_TOKEN) return null;
+  const r = await fetch(dapi(env) + path, { ...opts, headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, 'Content-Type': 'application/json', 'User-Agent': 'DiscordBot (https://femboii.com, 1.0)' } });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('discord ' + r.status);
+  return r.json();
 }
-function normCode(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24); }
-async function codeHash(env, code) { return sha256(`invite|${env.SALT}|${normCode(code)}`); }
-async function findInvite(env, code) {
-  if (normCode(code).length !== 12) return null;
-  const inv = await env.DB.prepare('SELECT slug, role, revoked, day, starts FROM invites WHERE code_hash = ?').bind(await codeHash(env, code)).first();
-  return inv && !inv.revoked ? inv : null;
+async function guildMember(env, id) {
+  if (!env.GUILD_ID || !ID_RE.test(String(id))) return null;
+  const m = await discordApi(env, `/guilds/${env.GUILD_ID}/members/${id}`);
+  return m && Array.isArray(m.roles) ? m : null;
+}
+async function roleMap(env) {
+  const r = await env.DB.prepare("SELECT v FROM settings WHERE k = 'roles'").first();
+  try { return r ? JSON.parse(r.v) : {}; } catch { return {}; }
+}
+// highest rank among the person's Discord roles; the owner ids are always "owner"
+async function rankOf(env, id, roles) {
+  if (isAdmin(env, id)) return 'owner';
+  const map = await roleMap(env);
+  let best = RANKS.length - 1;
+  for (const r of roles || []) if (map[r]) best = Math.min(best, RANKS.indexOf(map[r]));
+  return RANKS[best];
+}
+async function discordAlert(env, content) {
+  if (!env.ALERT_CHANNEL_ID) return;
+  await discordApi(env, `/channels/${env.ALERT_CHANNEL_ID}/messages`, { method: 'POST', body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
+}
+async function sessionUser(env, req) {
+  const t = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!/^[0-9a-f]{64}$/.test(t)) return null;
+  const h = await sha256('s|' + t);
+  const a = await env.DB.prepare('SELECT a.* FROM sessions s JOIN accounts a ON a.id = s.uid WHERE s.h = ? AND s.expires > ?').bind(h, Date.now()).first();
+  return a ? { ...a, _h: h } : null;
+}
+function publicMe(env, a) {
+  return { id: a.id, name: a.name, avatar: a.avatar ? `https://cdn.discordapp.com/avatars/${a.id}/${a.avatar}.png?size=64` : '',
+    rank: a.rank, status: a.status, slug: a.slug || null, requested: a.requested || null, reason: a.reason || null, admin: isAdmin(env, a.id) };
 }
 // compares hashes so the check takes the same time whatever the guess
 async function keyOk(req, key) {
@@ -304,20 +444,25 @@ async function keyOk(req, key) {
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
+async function adminOk(env, req) {
+  if (await keyOk(req, env.ADMIN_KEY)) return true;
+  const me = await sessionUser(env, req);
+  return !!(me && isAdmin(env, me.id));
+}
 async function openSub(env, id) {
   if (!/^[0-9a-f]{32}$/.test(String(id || ''))) return null;
-  const s = await env.DB.prepare("SELECT id, slug, files FROM subs WHERE id = ? AND status = 'uploading' AND created > ?").bind(id, Date.now() - 3 * 3600_000).first();
-  return s || null;
+  return (await env.DB.prepare("SELECT id, slug, files FROM subs WHERE id = ? AND status = 'uploading' AND created > ?").bind(id, Date.now() - 3 * 3600_000).first()) || null;
 }
 async function subDetails(env, json, id) {
   const s = await env.DB.prepare('SELECT id, slug, role, status, created, profile, files FROM subs WHERE id = ?').bind(String(id || '')).first();
   if (!s) return json({ error: 'not found' }, 404);
   return json({ ...s, files: JSON.parse(s.files) });
 }
+// hands back the stored base64 text as is (no work for the Worker); the caller decodes it
 async function chunkResponse(env, json, q, cors) {
   const row = await env.DB.prepare('SELECT data FROM chunks WHERE sub = ? AND name = ? AND i = ?').bind(q.get('id') || '', q.get('name') || '', Number(q.get('i'))).first();
-  if (!row) return json({ error: 'not found' }, 404);
-  return new Response(new Uint8Array(row.data), { headers: { ...cors, 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store' } });
+  if (!row || typeof row.data !== 'string') return json({ error: 'not found' }, 404);
+  return new Response(row.data, { headers: { ...cors, 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' } });
 }
 // drop pieces of abandoned uploads (3 h) and of anything older than 14 days
 async function cleanup(env) {

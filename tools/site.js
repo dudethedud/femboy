@@ -8,8 +8,9 @@
 const T = require('../dashboard/template.js');
 const { esc, safeSlug } = T;
 
-// highest first. A page's rank comes from "_role" in its profile.json, which only the site owner sets
-// (the submission system writes the role that belongs to the invite code, never one the staff member picked).
+// highest first. A page's rank comes from the person's Discord roles (mapped in the admin page). The API's /stats
+// gives the current rank of every page and the front page regroups itself live; "_role" in profile.json
+// (written at submission time) is the fallback used for the static html.
 const ROLES = [
   ['owner', 'owner', 'owner'],
   ['co-owner', 'co-owner', 'co-owners'],
@@ -17,9 +18,10 @@ const ROLES = [
   ['mod', 'mod', 'mods'],
   ['helper', 'helper', 'helpers'],
   ['staff', 'staff', 'staff'],
+  ['member', 'member', 'members'],
 ];
 const ROLE_IDS = ROLES.map(r => r[0]);
-function roleOf(r) { return ROLE_IDS.includes(r) ? r : 'staff'; }
+function roleOf(r) { return ROLE_IDS.includes(r) ? r : 'member'; }
 
 // slugs that can never be a page (they are folders or files of the site itself)
 const RESERVED = new Set(['dashboard', 'counter', 'tools', 'profiles', 'index', '404', 'favicon', 'icon-192', 'icon-512',
@@ -65,7 +67,7 @@ h1 span{color:var(--a)}
 .stat span{font-size:12px;color:var(--muted);letter-spacing:.04em}
 .stat.on b{color:#3BD671}
 .tier{position:relative;text-align:center;margin-bottom:38px}
-.tier+.tier:before{content:"";position:absolute;left:50%;top:-38px;height:38px;border-left:1px dashed rgba(255,179,207,.25)}
+.tier[hidden]{display:none}.tier~.tier:not([hidden]):before{content:"";position:absolute;left:50%;top:-38px;height:38px;border-left:1px dashed rgba(255,179,207,.25)}
 .tier h2{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--a2);
   padding:5px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(14,6,16,.7);margin-bottom:16px}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
@@ -99,10 +101,17 @@ var D=JSON.parse(document.getElementById('data').textContent);
 function $(id){return document.getElementById(id)}
 function fmt(n){return Number(n||0).toLocaleString('en-US')}
 fetch('/site-config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(s){
-  var api=String(s.counterApi||'').replace(/\/$/,'');if(!/^https:\/\/[a-z0-9.-]+$/i.test(api))return;
+  var api=String(s.counterApi||'').replace(/\/$/,'');if(!/^(https:\/\/[a-z0-9.-]+|http:\/\/localhost:\d+)$/i.test(api))return;
   return fetch(api+'/stats').then(function(r){return r.json()}).then(function(j){var v=(j&&j.views)||{},tot=0;
     D.pages.forEach(function(p){var n=Number(v[p.slug])||0;tot+=n;var el=$('v-'+p.slug);if(el){el.querySelector('span').textContent=fmt(n);el.style.display='inline-flex'}});
-    $('s-views').textContent=fmt(tot)})}).catch(function(){});
+    $('s-views').textContent=fmt(tot);regroup((j&&j.ranks)||{})})}).catch(function(){});
+// put each card under its current rank (ranks follow Discord roles, so they can change without a rebuild)
+function regroup(R){var ids=D.ranks.map(function(r){return r[0]}),moved=false;
+  D.pages.forEach(function(p){var r=R[p.slug];if(ids.indexOf(r)<0)return;var card=$('v-'+p.slug);card=card&&card.closest('.card');if(!card)return;
+    var row=$('t-'+r).querySelector('.row');if(card.parentNode===row)return;
+    var list=[].slice.call(row.children).concat(card).sort(function(a,b){return a.querySelector('.nm').textContent.localeCompare(b.querySelector('.nm').textContent)});
+    list.forEach(function(c){row.appendChild(c)});card.querySelector('[data-r]').textContent=D.ranks[ids.indexOf(r)][1];moved=true});
+  if(moved)ids.forEach(function(r){var t=$('t-'+r);t.hidden=!t.querySelector('.card')})}
 var on=0,left=0;
 D.pages.forEach(function(p){if(!p.discordId)return;left++;
   fetch('https://api.lanyard.rest/v1/users/'+p.discordId).then(function(r){return r.json()}).then(function(j){
@@ -117,17 +126,17 @@ function cardHtml(p) {
   const av = p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : `<span class="l">${esc((nm.trim()[0] || '?').toUpperCase())}</span>`;
   return `<a class="card" href="/${p.slug}"><div class="av">${av}<span class="dot" id="d-${p.slug}"></span></div>
 <div class="nm">${esc(nm)}</div>${un ? `<div class="un">${esc(un)}</div>` : ''}
-<div class="meta"><span class="pill">${esc(ROLES[ROLE_IDS.indexOf(p.role)][1])}</span><span class="vw" id="v-${p.slug}">${EYE}<span></span></span></div></a>`;
+<div class="meta"><span class="pill" data-r="1">${esc(ROLES[ROLE_IDS.indexOf(p.role)][1])}</span><span class="vw" id="v-${p.slug}">${EYE}<span></span></span></div></a>`;
 }
 
 function buildHome(pagesIn) {
   const pages = pagesIn.filter(p => safeSlug(p.slug) === p.slug).map(p => Object.assign({}, p, { role: roleOf(p.role) }));
   const tiers = ROLES.map(([id, , plural], i) => {
     const list = pages.filter(p => p.role === id).sort((a, b) => String(a.name).localeCompare(String(b.name)));
-    if (!list.length) return '';
-    return `<section class="tier${i === 0 ? ' top' : ''}"><h2>${esc(plural)}</h2><div class="row">${list.map(cardHtml).join('')}</div></section>`;
-  }).filter(Boolean).join('\n');
-  const data = { pages: pages.map(p => ({ slug: p.slug, discordId: /^\d{15,21}$/.test(p.discordId || '') ? p.discordId : '' })) };
+    return `<section class="tier${i === 0 ? ' top' : ''}" id="t-${id}"${list.length ? '' : ' hidden'}><h2>${esc(plural)}</h2><div class="row">${list.map(cardHtml).join('')}</div></section>`;
+  }).join('\n');
+  const data = { pages: pages.map(p => ({ slug: p.slug, name: String(p.name || p.slug), discordId: /^\d{15,21}$/.test(p.discordId || '') ? p.discordId : '' })),
+    ranks: ROLES.map(r => [r[0], r[1]]) };
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -149,8 +158,8 @@ ${HEAD('soft hearts · femboii.com', 'the staff of soft hearts, the discord serv
   <div class="stat"><b id="s-views">—</b><span>total views</span></div>
   <div class="stat on"><b id="s-on">—</b><span>online now</span></div>
 </div>
-${tiers || '<p class="empty">no profiles yet</p>'}
-<footer>on the staff team? ask sour for an invite code, then build your page at <a href="/dashboard/">femboii.com/dashboard</a></footer>
+${pages.length ? tiers : '<p class="empty">no profiles yet</p>'}
+<footer>in the server? <a href="/dashboard/">make your own page</a>: log in with Discord, pick a name, and sour approves it ♡</footer>
 </div>
 <script type="application/json" id="data">${jsData(data)}${SCRIPT_END}
 <script>${HOME_JS}${SCRIPT_END}

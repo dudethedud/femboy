@@ -13,15 +13,15 @@ site-config.json    API settings shared by every page (counterApi = the Worker U
 favicon.ico, apple-touch-icon.png, icon-192/512.png, site.webmanifest   site icon (manga girl with a straw, chosen by sour; small sizes are a face crop); pages with an avatar use it as their tab icon instead
 dashboard/          the profile builder at femboii.com/dashboard
   template.js         THE page generator: buildPage(cfg, media, opts) + all options (PRESETS, FONTS, CHOICES, DEFAULTS)
-  index.html          the builder UI (form is generated from the schema `S` inside it) + "Send for review"
-  admin.html          owner-only (needs ADMIN_KEY): make/revoke invite codes, see + preview submissions
+  index.html          the builder UI (form is generated from the schema `S` inside it) + "Put it online" (Discord login, name request, upload)
+  admin.html          owner-only (Discord login with an ADMIN_IDS id, or ADMIN_KEY): approve page names, ban, map Discord roles -> ranks, preview submissions
 tools/build.js      build every <slug>.html, index.html and 404.html from profiles/
 tools/site.js       front page + 404 generators, ROLES (rank order), RESERVED slugs
-tools/intake.js     run by the submissions workflow: submission -> checked files -> PR
+tools/intake.js     run by the submissions workflow: submission -> checked + ffmpeg-compressed files -> PR
 .github/workflows/  submissions.yml (every 10 min: new submissions -> PRs), build.yml (rebuild pages on push to main)
 counter/            Cloudflare Worker + D1: view counter AND submission API (worker.js, schema.sql, SETUP.md)
 profiles/<slug>/    one folder per profile page (source; no html in here)
-  profile.json        all settings for the page + "_media" map of its files + "_role" (rank, set by the owner only)
+  profile.json        all settings for the page + "_media" map of its files + "_role" (rank at submission time; the live rank comes from the API)
   media files         background.mp4/.jpg, poster.jpg, avatar.*, gallery/, music/, badges/, games/
 ```
 `profiles/sour/` is the owner's page (Death from *Puss in Boots: The Last Wish*, hot pink-red `#FF2D6F`, clean Inter type, liquid glass, full-screen pages with dot nav). Background = 30 s of the Puss vs Death fight (2:16–2:46 of the Movieclips upload), letterbox-cropped, video is muted; page music is `music/evil-j0rdan.mp3` (EVIL J0RDAN — Playboi Carti). Kept deliberately plain: no badges, trails, tilt or rotating text. Live Discord presence via Lanyard (`presence`, `discordId`, `discordAvatar`): status dot, Discord pfp, custom status, activity/Spotify card — data is fetched by visitors' browsers from api.lanyard.rest, nothing is stored in the repo. Link preview image is `profiles/sour/og.jpg` (1200×630 banner). sour chose to show his age (18) and country on his own page; that is his call and does not relax the rule for staff pages.
@@ -37,14 +37,15 @@ profiles/<slug>/    one folder per profile page (source; no html in here)
 - `profile.json` keys are the template's `DEFAULTS` (see template.js) plus lists: `badges[{text,tip}]`, `links[{type,url,label}]`, `tracks[{name}]`, `facts[{k,v}]`, `games[{name}]` (shown with square icons under the info facts), `gallery[{caption}]`, `bio[]`, `titles[]`.
 - `_media` (paths relative to the page folder): `avatar, background, bgType ('video'|'image'), poster, cursor, ogImage, badges[], tracks[], gallery[], games[]` (games = square icons, e.g. `games/hitman.jpg`). List entries line up by index with the matching list in the config (badges[i] ↔ _media.badges[i], etc.).
 - Dashboard exports (`<slug>.zip`) contain `<slug>/index.html`, `profile.json` (with `_media`) and media: put the folder at `profiles/<slug>/`, delete its index.html, add `"_role"`, then `node tools/build.js --all`.
-- Ranks (`_role`, highest first): owner, co-owner, admin, mod, helper, staff (`ROLES` in tools/site.js; the worker has the same list). Staff can't set their own: it comes from their invite code.
+- Ranks (highest first): owner, co-owner, admin, mod, helper, staff, member (`ROLES` in tools/site.js; `RANKS` in the worker is the same list). Nobody sets their own: it comes from their Discord roles, mapped in admin.html; ADMIN_IDS are always owner. The front page regroups cards live from `/stats` ranks; `_role` is only the fallback for the static html.
 
-## Adding a staff page
-Normal way (self-serve, the owner approves):
-1. sour makes an invite code at femboii.com/dashboard/admin.html (page name + rank) and DMs it to them. One code = one page; making a new code for the same page replaces the old one; revoke stops updates.
-2. They build their page at femboii.com/dashboard and hit **Send for review** with the code. Files upload in pieces to D1 (limits: 45 MB total, background 22 MB, songs 12 MB, pictures 4 MB; 6 sends a day per code).
-3. Within ~10 min the submissions workflow opens a PR `submission/<slug>` containing only `profiles/<slug>/` (files checked by magic bytes, JPEG EXIF/GPS stripped, settings limited to known options, rank from the code). The PR body lists every bit of text on the page.
-4. **Review before merging** (see Safety); preview it in admin.html. Merge = live (build.yml regenerates the html); close = rejected. A re-send updates the same PR.
+## Adding a page (anyone in the Soft Hearts server)
+1. They open femboii.com/dashboard, build their page, press **Put it online** and **log in with Discord** (via sour's bot's Discord app; the bot checks they're in the server).
+2. They ask for a page name. sour gets an alert in the review channel and approves/declines it in admin.html. One page per Discord account; banned accounts can't log in.
+3. Approved: they press **Send my page**. Files upload as base64 pieces into D1 (limits: 45 MB total, background 25 MB, songs 15 MB, pictures 4–5 MB; 6 sends a day).
+4. Within ~10 min the submissions workflow opens a PR `submission/<slug>` containing only `profiles/<slug>/`: files checked by magic bytes, then compressed with ffmpeg (video -> 720p H.264 ≤45 s, songs -> 160k mp3, pictures resized per use; this also strips EXIF/GPS), settings limited to known options, rank from their roles. The PR body lists every bit of text on the page; the alert channel gets the PR link.
+5. **Review before merging** (see Safety); preview it in admin.html. Merge = live (build.yml regenerates the html); close = rejected. A re-send updates the same PR.
+Media stays in the repo (GitHub Pages ~1 GB): D1 can't serve big files within the free Worker CPU limit, which is why only pending uploads live there. The intake refuses new pages past 900 MB.
 By hand: put `profile.json` + media in `profiles/<slug>/` (slug: lowercase `a-z 0-9 _ -`, max 32 chars, not in `RESERVED` in tools/site.js), set `_role`, run `node tools/build.js --all`, preview, PR.
 
 ## Changing the template / dashboard
@@ -60,7 +61,8 @@ By hand: put `profile.json` + media in `profiles/<slug>/` (slug: lowercase `a-z 
 
 ## API (view counter + submissions)
 `counter/worker.js`, deployed as Worker `femboii-views` at https://femboii-views.femboii.workers.dev with D1 database `femboii-views` (binding `DB`). Counts once per visitor per page per day, only after the enter click and a passed human check; stores no IPs (salted daily hash). `/stats` feeds the front page. Pages read `/site-config.json` at runtime. Setup and redeploy: `counter/SETUP.md`.
-**Secrets (`TURNSTILE_SECRET`, `SALT`, `ADMIN_KEY`, `ACTION_KEY`) live only in Cloudflare (and `ACTION_KEY` also as a GitHub Actions repo secret) — never commit them.** The repo is public. When redeploying the worker through the API, pass `keep_bindings: ["secret_text"]` so the secrets survive.
+Discord: vars `DISCORD_APP_ID`, `GUILD_ID`, `ALERT_CHANNEL_ID`, `ADMIN_IDS` (sour = 341125634682257409); OAuth redirect `https://femboii-views.femboii.workers.dev/auth/callback`. Sessions are random tokens kept in the visitor's localStorage (hashed in D1), not cookies, because the API is on another domain.
+**Secrets (`TURNSTILE_SECRET`, `SALT`, `ADMIN_KEY`, `ACTION_KEY`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN`) live only in Cloudflare (and `ACTION_KEY` also as a GitHub Actions repo secret) — never commit them.** The repo is public. When redeploying the worker through the API, pass `keep_bindings: ["secret_text","plain_text"]` so the secrets and Discord vars survive.
 
 ## Safety & content rules
 - The repo and every page are public. No real names, ages, schools, exact locations, face photos, phone numbers or emails on any page; no secrets/tokens anywhere in the repo.
