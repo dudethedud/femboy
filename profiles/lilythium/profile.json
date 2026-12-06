@@ -1,0 +1,129 @@
+{
+  "_v": 2,
+  "_role": "admin",
+  "preset": "Lavender",
+  "slug": "lilythium",
+  "displayName": "Lilythium",
+  "username": "Lithium_cell_battery",
+  "pronouns": "She/Her",
+  "location": "The Eternal Garden",
+  "footer": "Celestial Reaper",
+  "nameSize": 46,
+  "bodyFont": "Inter",
+  "textAlign": "center",
+  "cardPos": "center",
+  "layout": "classic",
+  "cardWidth": 560,
+  "cardRadius": 22,
+  "cardOpacity": 0.38,
+  "cardBlur": 27,
+  "cardBorder": true,
+  "glow": 0.7,
+  "tilt": true,
+  "entrance": "rise",
+  "avatarSize": 148,
+  "avatarShape": "circle",
+  "avatarRing": "spin",
+  "avatarFloat": true,
+  "bgBrightness": 0.75,
+  "bgBlur": 0,
+  "overlay": "old-tv",
+  "particleAmount": 2.6,
+  "cursor": "dot-ring",
+  "trail": "none",
+  "badgeShape": "rounded",
+  "badges": [],
+  "bio": [
+    "Your lovely goddess~",
+    "Guardian Angel~",
+    "Divine Protector"
+  ],
+  "typewriter": true,
+  "titles": [
+    "The Realm of an Angel"
+  ],
+  "links": [
+    {
+      "type": "discord",
+      "url": "discord.gg/femboii",
+      "label": "join the server"
+    }
+  ],
+  "linkStyle": "buttons",
+  "tracks": [
+    {
+      "name": "My Burden Is Light"
+    },
+    {
+      "name": "To Dream"
+    }
+  ],
+  "useVideoSound": false,
+  "player": "full",
+  "volume": 0.4,
+  "discordId": "939608638211911700",
+  "presence": true,
+  "discordAvatar": true,
+  "fadeIn": 0,
+  "crossfade": 1.5,
+  "showViews": true,
+  "viewsPos": "card",
+  "glass": "liquid",
+  "scrollStyle": "pages",
+  "enterOn": true,
+  "enterText": "ENTER THE REALM OF AN ANGEL",
+  "enterSub": "~click anywhere~",
+  "enterStyle": "black",
+  "aboutOn": true,
+  "aboutTitle": "BIOGRAPHY",
+  "aboutText": "Im Lily! Im an admin on the lovely server and im always happy to help!. Above all Im here to be a friendly face and bring joy to all!",
+  "facts": [
+    {
+      "k": "AGE",
+      "v": "IMMORTAL"
+    }
+  ],
+  "gallery": [],
+  "gamesTitle": "GAMES",
+  "games": [
+    {
+      "name": "Celeste"
+    },
+    {
+      "name": "Undertale"
+    },
+    {
+      "name": "OneShot"
+    }
+  ],
+  "showStaff": false,
+  "staffTitle": "staff",
+  "embedDesc": "AN ANGELS REALM",
+  "accent": "#261f7a",
+  "accent2": "#2f1047",
+  "bg": "#0e0b18",
+  "text": "#aca3ff",
+  "muted": "#8f87ff",
+  "card": "#120e20",
+  "nameFont": "Dancing Script",
+  "particles": "stars",
+  "fog": true,
+  "nameEffect": "shimmer",
+  "videoTrackName": "",
+  "factsTitle": "",
+  "galleryTitle": "",
+  "_media": {
+    "background": "background.gif",
+    "ogImage": "preview.gif",
+    "tracks": [
+      "music/track-1.mp3",
+      "music/track-2.mp3"
+    ],
+    "games": [
+      "games/game-1.jpg",
+      "games/game-2.png",
+      "games/game-3.png"
+    ],
+    "bgType": "image"
+  }
+}
