@@ -394,7 +394,7 @@ try{SESSION=localStorage.getItem('femboii-session')||''}catch(e){}
 (function(){var h=location.hash,m=/^#session=([0-9a-f]{64})$/.exec(h),e=/^#error=([a-z-]+)$/.exec(h);
   if(m){SESSION=m[1];try{localStorage.setItem('femboii-session',SESSION)}catch(x){}}
   if(m||e)history.replaceState(null,'',location.pathname+location.search);
-  if(e)setTimeout(function(){openSub({message:{'not-member':'You need to be in the Soft Hearts server (discord.gg/femboii) to make a page.',cancelled:'Login was cancelled.',expired:'That login took too long. Try again.','login-off':'Logging in isn\'t switched on yet.'}[e[1]]||'Discord login didn\'t work. Try again.'})},300);
+  if(e)setTimeout(function(){openSub({message:{'not-member':'You need to be in the Soft Hearts server (discord.gg/femboii) to make a page.',cancelled:'Login was cancelled.',expired:'That login took too long. Try again.','login-off':'Logging in isn\'t switched on yet.',bot:'The site\'s Discord bot couldn\'t check the server. Tell sour.'}[e[1]]||'Discord login didn\'t work. Try again.'})},300);
   else if(m)setTimeout(openSub,300)})();
 function getApi(){if(API)return Promise.resolve(API);return fetch('/site-config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(s){
   var a=String(s.counterApi||'').replace(/\/$/,'');if(!/^https?:\/\/[a-z0-9.:-]+$/i.test(a))throw new Error('Putting pages online isn\'t switched on yet. Use Download and send the zip to sour.');API=a;return a})}

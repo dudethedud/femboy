@@ -162,13 +162,16 @@ export default {
         const st = /^[0-9a-f]{32}$/.test(state) ? await DB.prepare('DELETE FROM oauth_states WHERE s = ? AND created > ? RETURNING dest').bind(state, Date.now() - 900_000).first() : null;
         if (!st) return back('dashboard', 'error=expired');
         if (!code) return back(st.dest, 'error=cancelled');
-        const tok = await fetch(`${dapi(env)}/oauth2/token`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams({ client_id: env.DISCORD_APP_ID, client_secret: env.DISCORD_CLIENT_SECRET, grant_type: 'authorization_code', code, redirect_uri: `${url.origin}/auth/callback` }) }).then(r => r.json());
-        if (!tok.access_token) return back(st.dest, 'error=discord');
-        const u = await fetch(`${dapi(env)}/users/@me`, { headers: { Authorization: `Bearer ${tok.access_token}` } }).then(r => r.json());
-        if (!u || !ID_RE.test(String(u.id || ''))) return back(st.dest, 'error=discord');
-        const member = await guildMember(env, u.id);
-        if (!member) return back(st.dest, 'error=not-member');
+        const tr = await fetch(`${dapi(env)}/oauth2/token`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'DiscordBot (https://femboii.com, 1.0)' },
+          body: new URLSearchParams({ client_id: env.DISCORD_APP_ID, client_secret: env.DISCORD_CLIENT_SECRET, grant_type: 'authorization_code', code, redirect_uri: `${url.origin}/auth/callback` }) });
+        const tok = await tr.json().catch(() => ({}));
+        if (!tok.access_token) { await logFail(env, `token ${tr.status} ${JSON.stringify(tok).slice(0, 200)}`); return back(st.dest, 'error=discord'); }
+        const ur = await fetch(`${dapi(env)}/users/@me`, { headers: { Authorization: `Bearer ${tok.access_token}`, 'User-Agent': 'DiscordBot (https://femboii.com, 1.0)' } });
+        const u = await ur.json().catch(() => ({}));
+        if (!u || !ID_RE.test(String(u.id || ''))) { await logFail(env, `user ${ur.status} ${JSON.stringify(u).slice(0, 200)}`); return back(st.dest, 'error=discord'); }
+        let member;
+        try { member = await guildMember(env, u.id); } catch (e) { await logFail(env, `member lookup: ${e.message}`); return back(st.dest, 'error=bot'); }
+        if (!member) { await logFail(env, `not a member (or bot not in server) ${u.id}`); return back(st.dest, 'error=not-member'); }
         const rank = await rankOf(env, u.id, member.roles);
         const name = String(u.global_name || u.username || '').slice(0, 40);
         const avatar = /^(a_)?[0-9a-f]{32}$/.test(String(u.avatar || '')) ? u.avatar : '';
@@ -401,8 +404,18 @@ async function discordApi(env, path, opts = {}) {
   if (!env.DISCORD_BOT_TOKEN) return null;
   const r = await fetch(dapi(env) + path, { ...opts, headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, 'Content-Type': 'application/json', 'User-Agent': 'DiscordBot (https://femboii.com, 1.0)' } });
   if (r.status === 404) return null;
-  if (!r.ok) throw new Error('discord ' + r.status);
+  if (!r.ok) throw new Error('discord ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 150));
   return r.json();
+}
+// last 50 login failures, for debugging (no tokens or secrets are stored)
+async function logFail(env, msg) {
+  try {
+    await env.DB.batch([
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS login_log (t INTEGER, msg TEXT)'),
+      env.DB.prepare('INSERT INTO login_log (t, msg) VALUES (?, ?)').bind(Date.now(), String(msg).slice(0, 400)),
+      env.DB.prepare('DELETE FROM login_log WHERE t < (SELECT MIN(t) FROM (SELECT t FROM login_log ORDER BY t DESC LIMIT 50))'),
+    ]);
+  } catch {}
 }
 async function guildMember(env, id) {
   if (!env.GUILD_ID || !ID_RE.test(String(id))) return null;
