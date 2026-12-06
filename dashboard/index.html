@@ -118,7 +118,7 @@
     <div class="mbtns"><button class="close">Cancel</button><button id="reqBtn" class="primary">Ask for this name</button></div>
   </div>
   <div class="st" id="stWait" hidden>
-    <p>You asked for <b>femboii.com/<span id="waitSlug"></span></b>. sour will approve it soon, then you can send your page here.</p>
+    <p>You asked for <b>femboii.com/<span id="waitSlug"></span></b>. sour will approve it soon. This box updates by itself when that happens (and the bot DMs you), then you can send your page here.</p>
     <p class="hint">You can keep building your page in the meantime. It's saved in this browser.</p>
     <div class="mbtns"><button class="close primary">OK</button></div>
   </div>
@@ -430,11 +430,14 @@ function subFail(e){$('subErr').textContent=(e&&e.message)||'Something went wron
 function loadMe(){if(!SESSION)return Promise.resolve(null);return call('/me').then(function(j){ME=j;showAcct();return j}).catch(function(){return null})}
 function route(){if(!ME){show('stLogin');getApi().then(function(a){$('loginBtn').href=a+'/auth/login?to=dashboard'}).catch(subFail);return}
   if(ME.status==='banned')return show('stBanned');
-  if(ME.status==='requested'){$('waitSlug').textContent=ME.requested;return show('stWait')}
+  if(ME.status==='requested'){$('waitSlug').textContent=ME.requested;show('stWait');return waitPoll()}
   if($('i_discordId')&&$('i_discordId').value!==ME.id){$('i_discordId').value=ME.id;update()}
   if(ME.status==='approved'){$('sendSlug').textContent=ME.slug;$('sendRank').textContent=ME.rank;if($('i_slug').value!==ME.slug){$('i_slug').value=ME.slug;update()}return show('stSend')}
   $('reqReason').textContent=ME.status==='declined'?'sour said no to femboii.com/'+ME.requested+(ME.reason?': '+ME.reason:'')+'. You can ask for a different name.':'';
   if(!$('reqSlug').value)$('reqSlug').value=safeSlug($('i_slug').value);$('reqPrev').textContent=$('reqSlug').value||'yourname';show('stRequest')}
+// while waiting for approval, check every 10 s so the send step appears by itself
+var waitT=0;function waitPoll(){clearTimeout(waitT);waitT=setTimeout(function(){if($('sub').hidden||$('stWait').hidden)return;
+  loadMe().then(function(j){if(!j)return;if(j.status==='requested')waitPoll();else{route();if(j.status==='approved')toast('Your page name was approved!')}})},10000)}
 function openSub(err){$('sub').hidden=false;show('stLogin');loadMe().then(route).then(function(){if(err&&err.message)subFail(err)})}
 $('submitBtn').onclick=function(){var c=readCfg();
   if(!String(c.displayName||'').trim()){toast('Add a display name first');$('i_displayName').focus();return}openSub(null)};
