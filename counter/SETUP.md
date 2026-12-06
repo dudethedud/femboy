@@ -76,6 +76,8 @@ Secrets (type **Secret**, only you):
 
 ## 3. GitHub
 - Settings → Secrets and variables → Actions → New repository secret: `ACTION_KEY`, same value as in Cloudflare.
+- Settings → Actions → General → tick "Allow GitHub Actions to create and approve pull requests".
+- Cloudflare secret `GITHUB_TOKEN`: a fine-grained personal access token, only for this repository, with Actions, Contents and Pull requests set to Read and write. The worker uses it to start the submissions workflow as soon as someone sends a page, and for the publish/reject buttons in admin.html.
 - Settings → Actions → General → Workflow permissions: **Read and write permissions** and tick
   **Allow GitHub Actions to create and approve pull requests**. Save.
 
