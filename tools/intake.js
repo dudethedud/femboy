@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+/* ============================================================
+   Turns staff submissions into pull requests. Run by .github/workflows/submissions.yml.
+   For each finished submission waiting in the API:
+     1. downloads the settings and files
+     2. checks every file really is the picture/video/song its name says (magic bytes),
+        strips hidden photo data (EXIF, which can hold GPS location) from JPEGs
+     3. cleans the settings: only known options, page name and rank come from the invite code
+     4. writes profiles/<slug>/ on branch submission/<slug> and opens (or updates) a pull request
+   Nothing goes live until the owner merges the pull request.
+   Env: API (worker URL), ACTION_KEY, GITHUB_TOKEN, GITHUB_REPOSITORY
+   ============================================================ */
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const ROOT = path.resolve(__dirname, '..');
+const T = require(path.join(ROOT, 'dashboard', 'template.js'));
+const S = require('./site.js');
+
+const API = String(process.env.API || '').replace(/\/$/, ''), KEY = process.env.ACTION_KEY || '';
+const GH = process.env.GITHUB_TOKEN || '', REPO = process.env.GITHUB_REPOSITORY || 'dudethedud/femboy';
+const DRY = process.argv.includes('--dry');   // local testing: no git, no GitHub
+
+const git = (...a) => execFileSync('git', a, { cwd: ROOT, stdio: ['ignore', 'pipe', 'inherit'] }).toString().trim();
+async function api(p, opts = {}) {
+  const r = await fetch(API + p, { ...opts, headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+  if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`);
+  return r;
+}
+async function gh(p, opts = {}) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}${p}`, { ...opts, headers: { Authorization: `Bearer ${GH}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`GitHub ${p}: ${r.status} ${j.message || ''}`);
+  return j;
+}
+
+/* ---------- file checks ---------- */
+const at = (b, o, s) => b.length >= o + s.length && b.slice(o, o + s.length).toString('latin1') === s;
+const SNIFF = {
+  png: b => at(b, 0, '\x89PNG\r\n\x1a\n'),
+  jpg: b => b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF,
+  gif: b => at(b, 0, 'GIF87a') || at(b, 0, 'GIF89a'),
+  webp: b => at(b, 0, 'RIFF') && at(b, 8, 'WEBP'),
+  mp4: b => at(b, 4, 'ftyp'),
+  m4a: b => at(b, 4, 'ftyp'),
+  webm: b => b[0] === 0x1A && b[1] === 0x45 && b[2] === 0xDF && b[3] === 0xA3,
+  mp3: b => at(b, 0, 'ID3') || (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0),
+  ogg: b => at(b, 0, 'OggS'),
+  wav: b => at(b, 0, 'RIFF') && at(b, 8, 'WAVE'),
+  aac: b => b[0] === 0xFF && (b[1] & 0xF6) === 0xF0,
+};
+// remove APP1 (EXIF/XMP: camera, GPS) and APP13 (IPTC) from a JPEG; keeps everything else as is
+function stripJpeg(b) {
+  const out = [b.slice(0, 2)]; let i = 2;
+  while (i + 4 <= b.length && b[i] === 0xFF) {
+    const m = b[i + 1];
+    if (m === 0xDA) break;                                  // start of scan: rest is image data
+    if (m === 0xD8 || m === 0x01 || (m >= 0xD0 && m <= 0xD7)) { out.push(b.slice(i, i + 2)); i += 2; continue; }
+    const len = b.readUInt16BE(i + 2);
+    if (m !== 0xE1 && m !== 0xED) out.push(b.slice(i, i + 2 + len));
+    i += 2 + len;
+  }
+  out.push(b.slice(i));
+  return Buffer.concat(out);
+}
+
+/* ---------- settings ---------- */
+const LISTS = ['badges', 'links', 'tracks', 'facts', 'games', 'gallery', 'bio', 'titles'];
+function cleanProfile(raw, sub, names) {
+  const o = JSON.parse(raw), c = {};
+  for (const k of Object.keys(T.DEFAULTS).concat(LISTS)) if (k in o && !k.startsWith('_')) c[k] = o[k];
+  for (const k of LISTS) if (k in c && !Array.isArray(c[k])) delete c[k];
+  for (const k of LISTS) if (c[k]) c[k] = c[k].slice(0, 40).map(v => (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).filter(([kk, vv]) => !kk.startsWith('_') && typeof vv !== 'object').map(([kk, vv]) => [kk, String(vv).slice(0, 2000)])) : String(v ?? '').slice(0, 300));
+  for (const [k, v] of Object.entries(c)) if (typeof v === 'string') c[k] = v.slice(0, 4000);
+  c.slug = sub.slug;
+  const have = new Set(names), M = (o._media && typeof o._media === 'object') ? o._media : {};
+  const one = v => (typeof v === 'string' && have.has(v)) ? v : '';
+  const list = (v, n) => (Array.isArray(v) ? v : []).slice(0, n).map(one);
+  const media = {
+    avatar: one(M.avatar), background: one(M.background), poster: one(M.poster), cursor: one(M.cursor), ogImage: one(M.ogImage),
+    badges: list(M.badges, (c.badges || []).length), tracks: list(M.tracks, (c.tracks || []).length),
+    gallery: list(M.gallery, (c.gallery || []).length), games: list(M.games, (c.games || []).length),
+  };
+  media.bgType = /\.(mp4|webm)$/.test(media.background) ? 'video' : 'image';
+  for (const k of Object.keys(media)) if (media[k] === '' || (Array.isArray(media[k]) && !media[k].some(Boolean))) delete media[k];
+  return Object.assign({ _v: 2, _role: S.roleOf(sub.role) }, c, { _media: media });
+}
+
+function summary(cfg, sub, files) {
+  const lines = [];
+  const show = (k, v) => { v = String(v ?? '').trim(); if (v && !/^#[0-9a-f]{6}$/i.test(v)) lines.push(`${k}: ${v.replace(/\n/g, ' / ')}`); };
+  for (const [k, v] of Object.entries(cfg)) {
+    if (k.startsWith('_') || typeof v === 'boolean' || typeof v === 'number' || k in T.CHOICES || ['preset', 'slug', 'nameFont', 'bodyFont'].includes(k)) continue;
+    if (v === T.DEFAULTS[k]) continue;
+    if (Array.isArray(v)) v.forEach((x, i) => typeof x === 'object' ? Object.entries(x).forEach(([kk, vv]) => show(`${k}[${i}].${kk}`, vv)) : show(`${k}[${i}]`, x));
+    else show(k, v);
+  }
+  const fence = '~~~~~~';
+  const text = lines.join('\n').replace(/~{3,}/g, '~~');
+  return `New page submission for **femboii.com/${sub.slug}** · rank **${S.roleOf(sub.role)}** (from the invite code).
+
+**Before merging, check:** nothing hateful or sexual, no real names, ages, schools, exact locations, face photos, phone numbers or emails. Pictures are in the *Files changed* tab.
+Preview it as it will look: femboii.com/dashboard/admin.html → Submissions → preview.
+
+#### Every bit of text on the page
+${fence}text
+${text || '(none)'}
+${fence}
+
+#### Files (${files.length})
+${files.map(f => `- \`${f.name}\` · ${(f.size / 1048576).toFixed(2)} MB`).join('\n') || '- none'}
+
+Merging puts it live within a couple of minutes. Closing this pull request rejects it.
+Submission id \`${sub.id}\`.`;
+}
+
+/* ---------- main ---------- */
+async function handle(sub) {
+  if (T.safeSlug(sub.slug) !== sub.slug || S.RESERVED.has(sub.slug)) throw new Error('bad page name');
+  const d = await (await api(`/queue/sub?id=${sub.id}`)).json();
+  const files = {};
+  for (const f of d.files) {
+    const parts = [];
+    for (let i = 0; i < f.n; i++) parts.push(Buffer.from(await (await api(`/queue/chunk?id=${sub.id}&name=${encodeURIComponent(f.name)}&i=${i}`)).arrayBuffer()));
+    let b = Buffer.concat(parts);
+    if (b.length !== f.size) throw new Error(`${f.name}: size mismatch`);
+    const ext = path.extname(f.name).slice(1);
+    if (!SNIFF[ext] || !SNIFF[ext](b)) throw new Error(`${f.name} is not really a .${ext} file`);
+    if (ext === 'jpg') b = stripJpeg(b);
+    files[f.name] = b;
+  }
+  const cfg = cleanProfile(d.profile, sub, Object.keys(files));
+  T.buildPage(cfg, cfg._media, { base: true });     // throws if something is badly broken
+  // only keep files the page actually uses
+  const used = new Set([cfg._media.avatar, cfg._media.background, cfg._media.poster, cfg._media.cursor, cfg._media.ogImage,
+    ...(cfg._media.badges || []), ...(cfg._media.tracks || []), ...(cfg._media.gallery || []), ...(cfg._media.games || [])].filter(Boolean));
+
+  const dir = path.join(ROOT, 'profiles', sub.slug);
+  if (!DRY) { git('fetch', '-q', 'origin', 'main'); git('checkout', '-q', '-B', `submission/${sub.slug}`, 'origin/main'); }
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  for (const [name, b] of Object.entries(files)) if (used.has(name)) { fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true }); fs.writeFileSync(path.join(dir, name), b); }
+  fs.writeFileSync(path.join(dir, 'profile.json'), JSON.stringify(cfg, null, 2) + '\n');
+  execFileSync('node', [path.join(ROOT, 'tools', 'build.js'), sub.slug, '--check'], { stdio: 'inherit' });
+  const body = summary(cfg, sub, d.files.filter(f => used.has(f.name)));
+  if (DRY) { console.log(body); return 'dry-run'; }
+
+  git('add', '-A', `profiles/${sub.slug}`);
+  git('-c', 'user.name=femboii submissions', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',
+    'commit', '-q', '--allow-empty', '-m', `Page submission: ${sub.slug}`);
+  git('push', '-q', '-f', 'origin', `submission/${sub.slug}`);
+  const owner = REPO.split('/')[0];
+  const open = await gh(`/pulls?state=open&head=${owner}:submission/${sub.slug}`);
+  let pr;
+  if (open.length) { pr = open[0]; await gh(`/pulls/${pr.number}`, { method: 'PATCH', body: JSON.stringify({ body }) }); await gh(`/issues/${pr.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'They sent an updated version. The changes above are the new one.' }) }); }
+  else pr = await gh('/pulls', { method: 'POST', body: JSON.stringify({ title: `New page: femboii.com/${sub.slug}`, head: `submission/${sub.slug}`, base: 'main', body }) });
+  git('checkout', '-q', 'main');
+  return pr.html_url;
+}
+
+(async () => {
+  if (!API || !KEY) { console.log('API or ACTION_KEY not set, nothing to do'); return; }
+  const { subs } = await (await api('/queue')).json();
+  if (!subs.length) { console.log('no submissions waiting'); return; }
+  for (const sub of subs) {
+    try { await api('/queue/take', { method: 'POST', body: JSON.stringify({ id: sub.id }) }); } catch { continue; }
+    try {
+      const pr = await handle(sub);
+      console.log(`✓ ${sub.slug}: ${pr}`);
+      if (!DRY) await api('/queue/done', { method: 'POST', body: JSON.stringify({ id: sub.id, ok: true, pr }) });
+    } catch (e) {
+      console.error(`✗ ${sub.slug}: ${e.message}`);
+      try { if (!DRY) git('checkout', '-q', '-f', 'main'); } catch {}
+      await api('/queue/done', { method: 'POST', body: JSON.stringify({ id: sub.id, ok: false, msg: e.message }) }).catch(() => {});
+    }
+  }
+})().catch(e => { console.error(e.message); process.exit(1); });

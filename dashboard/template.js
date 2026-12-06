@@ -189,7 +189,7 @@ function buildPage(cfgIn, mediaIn = {}, opts = {}) {
   const staff = cfg.showStaff ? (opts.staff || []).slice(0, 30).map(p => {
     const sl = safeSlug(p && p.slug); if (!sl) return '';
     const av = safeMediaPath(p.avatar), nm = txt(p.name || sl, 40), un = txt(p.username, 32);
-    return `<a class="mate" href="/${sl}/">${av ? `<img src="${esc(av)}" alt="" loading="lazy">` : `<span class="ml">${esc((nm.trim()[0] || '?').toUpperCase())}</span>`}<span class="mn">${esc(nm)}</span>${un ? `<span class="mu">${esc(un)}</span>` : ''}</a>`;
+    return `<a class="mate" href="/${sl}">${av ? `<img src="${esc(av)}" alt="" loading="lazy">` : `<span class="ml">${esc((nm.trim()[0] || '?').toUpperCase())}</span>`}<span class="mn">${esc(nm)}</span>${un ? `<span class="mu">${esc(un)}</span>` : ''}</a>`;
   }).filter(Boolean).join('') : '';
   const hasMore = cfg.aboutOn && (paras || facts || games || gallery || staff);
 
@@ -197,7 +197,8 @@ function buildPage(cfgIn, mediaIn = {}, opts = {}) {
   const viewsHtml = views ? `<div class="views v-${viewsPos}" id="vw"${opts.preview ? '' : ' style="display:none"'}><svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.4 9.4 1.2 12c1.2 2.6 5.3 7 10.8 7s9.6-4.4 10.8-7C21.6 9.4 17.5 5 12 5Zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z"/></svg><span id="vc">${opts.preview ? '1,234' : '—'}</span></div>` : '';
 
   const presence = !!(cfg.presence && /^\d{15,21}$/.test(String(cfg.discordId || '')));
-  const ogImage = opts.ogImage && slug ? `${SITE_SETTINGS.siteUrl.replace(/\/$/, '')}/${slug}/${opts.ogImage}` : '';
+  const ogPath = safeMediaPath(opts.ogImage), ogImage = ogPath && slug ? `${SITE_SETTINGS.siteUrl.replace(/\/$/, '')}/profiles/${slug}/${ogPath}` : '';
+  const base = slug && opts.base ? `<base href="/profiles/${slug}/">` : '';
   const embedDesc = txt(cfg.embedDesc || (cfg.bio || [])[0] || '', 140);
   const titles = (cfg.titles || []).map(s => txt(s, 40)).filter(Boolean).slice(0, 6);
   const bio = (cfg.bio || []).map(s => txt(s, 100)).filter(Boolean).slice(0, 8);
@@ -228,12 +229,13 @@ function buildPage(cfgIn, mediaIn = {}, opts = {}) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+${base}
 <title>${esc(displayName)}</title>
 <meta property="og:title" content="${esc(displayName)}${username ? ' — ' + esc(username) : ''}">
 <meta property="og:description" content="${esc(embedDesc)}">
 <meta name="theme-color" content="${accent}">
 ${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">\n<meta name="twitter:card" content="summary_large_image">` : ''}
-${slug ? `<meta property="og:url" content="${esc(SITE_SETTINGS.siteUrl.replace(/\/$/, '') + '/' + slug + '/')}">` : ''}
+${slug ? `<meta property="og:url" content="${esc(SITE_SETTINGS.siteUrl.replace(/\/$/, '') + '/' + slug)}">\n<link rel="canonical" href="${esc(SITE_SETTINGS.siteUrl.replace(/\/$/, '') + '/' + slug)}">` : ''}
 ${m.avatar ? `<link rel="icon" href="${esc(m.avatar)}">` : '<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">'}
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
@@ -596,4 +598,4 @@ if(C.showViews&&!C.preview&&vc){if(C.counterApi)initViews();else fetch('/site-co
  if(j&&/^https:\/\//.test(j.counterApi||'')){C.counterApi=String(j.counterApi).replace(/\/$/,'');C.siteKey=String(j.turnstileSiteKey||'');initViews()}}).catch(function(){})}
 })();`;
 
-if (typeof module !== 'undefined') module.exports = { buildPage, PRESETS, FONTS, BODY_FONTS, LINK_TYPES, CHOICES, DEFAULTS, SITE_SETTINGS, esc, safeUrl, safeSlug };
+if (typeof module !== 'undefined') module.exports = { buildPage, PRESETS, FONTS, BODY_FONTS, LINK_TYPES, CHOICES, DEFAULTS, SITE_SETTINGS, esc, safeUrl, safeSlug, safeMediaPath };

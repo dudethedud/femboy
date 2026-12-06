@@ -198,5 +198,6 @@
     }
   ],
   "showStaff": true,
-  "staffTitle": "the staff"
+  "staffTitle": "the staff",
+  "_role": "owner"
 }

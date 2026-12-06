@@ -1,0 +1,35 @@
+# Checks for new page submissions every 10 minutes and opens a pull request for each one.
+# Needs the repo secret ACTION_KEY (same value as the Worker's ACTION_KEY) and the setting
+# Settings -> Actions -> General -> "Allow GitHub Actions to create and approve pull requests".
+name: page submissions
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: submissions
+  cancel-in-progress: false
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the API address
+        id: cfg
+        run: echo "api=$(node -p "require('./site-config.json').counterApi")" >> "$GITHUB_OUTPUT"
+      - name: Turn submissions into pull requests
+        env:
+          API: ${{ steps.cfg.outputs.api }}
+          ACTION_KEY: ${{ secrets.ACTION_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node tools/intake.js

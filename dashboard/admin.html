@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>femboii · admin</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<style>
+  :root{--bg:#0E0610;--panel:#170a15;--panel2:#1f0e1c;--line:rgba(255,179,207,.14);--text:#FBEFF5;--muted:#C9A3BC;--accent:#FF2D6F;--ok:#3BD671;--danger:#FF6B7A}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif;padding:28px 18px 60px}
+  .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+  h1{font-size:22px}h1 span{color:var(--muted);font-weight:500}h2{font-size:16px;margin-bottom:10px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  input,select,button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 11px}
+  button{cursor:pointer;background:var(--panel2)}button.primary{background:var(--accent);border-color:var(--accent);font-weight:600}button:disabled{opacity:.5}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:140px}
+  table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:500}
+  td button{padding:4px 9px;font-size:12px}
+  .muted{color:var(--muted)}.err{color:var(--danger);min-height:1em}.st-pr,.st-ready{color:var(--ok)}.st-failed,.st-expired{color:var(--danger)}
+  .code{font:600 22px/1.2 ui-monospace,monospace;letter-spacing:.08em;color:var(--accent)}
+  textarea{width:100%;min-height:90px;font:13px/1.5 ui-monospace,monospace;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px}
+  #pv{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;flex-direction:column;z-index:9;padding:14px}#pv[hidden]{display:none}
+  #pv .bar{display:flex;gap:10px;align-items:center;margin-bottom:10px}#pv iframe{flex:1;border:1px solid var(--line);border-radius:12px;background:#000;width:100%}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>femboii.com <span>· admin</span></h1>
+
+  <div class="card">
+    <h2>Admin key</h2>
+    <div class="row"><input id="key" type="password" placeholder="the ADMIN_KEY you set in Cloudflare" autocomplete="off"><button id="saveKey" class="primary">Use</button><button id="forget">Forget</button></div>
+    <p class="muted" style="margin-top:8px">Kept only in this browser. Never share it.</p>
+    <p class="err" id="err"></p>
+  </div>
+
+  <div class="card">
+    <h2>New invite code</h2>
+    <div class="row">
+      <input id="slug" placeholder="page name, e.g. luna" maxlength="32">
+      <select id="role"><option>staff</option><option>helper</option><option>mod</option><option>admin</option><option>co-owner</option><option>owner</option></select>
+      <input id="note" placeholder="note for you, e.g. their discord name" maxlength="80">
+      <button id="make" class="primary">Make code</button>
+    </div>
+    <div id="made" hidden style="margin-top:14px">
+      <p>Code for <b id="madeSlug"></b>. It's shown only once:</p>
+      <p class="code" id="madeCode"></p>
+      <p class="muted" style="margin:8px 0 6px">Message to send them in a DM:</p>
+      <textarea id="madeMsg" readonly></textarea>
+      <div class="row" style="margin-top:6px"><button id="copy">Copy message</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Invite codes</h2>
+    <table><thead><tr><th>page</th><th>rank</th><th>note</th><th>made</th><th></th></tr></thead><tbody id="inv"><tr><td colspan="5" class="muted">enter your admin key</td></tr></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>Submissions <button id="reload" style="margin-left:8px;padding:3px 9px;font-size:12px">refresh</button></h2>
+    <p class="muted" style="margin-bottom:8px">Within about 10 minutes of a submission, a pull request appears on GitHub. Preview it here, then merge it on GitHub to put it live (or close it to reject).</p>
+    <table><thead><tr><th>page</th><th>rank</th><th>status</th><th>sent</th><th>size</th><th></th></tr></thead><tbody id="subs"></tbody></table>
+  </div>
+</div>
+
+<div id="pv" hidden><div class="bar"><b id="pvTitle"></b><span class="muted" id="pvNote"></span><span style="flex:1"></span><button id="pvClose">Close</button></div>
+  <iframe id="pvFrame" sandbox="allow-scripts allow-same-origin" allow="autoplay" title="preview"></iframe></div>
+
+<script src="template.js"></script>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)},API=null,KEY='';
+try{KEY=localStorage.getItem('femboii-admin')||''}catch(e){}
+$('key').value=KEY;
+function err(m){$('err').textContent=m||''}
+function api(){if(API)return Promise.resolve(API);return fetch('/site-config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(s){API=String(s.counterApi||'').replace(/\/$/,'');if(!API)throw new Error('No API set in site-config.json');return API})}
+function req(path,data,raw){return api().then(function(a){return fetch(a+path,{method:data?'POST':'GET',headers:{'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined})})
+  .then(function(r){if(raw){if(!r.ok)throw new Error('download failed');return r.blob()}return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j})})}
+function td(t,cls){var d=document.createElement('td');d.textContent=t==null?'':String(t);if(cls)d.className=cls;return d}
+function when(ms){var s=(Date.now()-ms)/1000;return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<129600?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'}
+function btn(t,f){var b=document.createElement('button');b.textContent=t;b.onclick=f;return b}
+
+function load(){err('');if(!KEY)return;
+  req('/admin/invites').then(function(j){var tb=$('inv');tb.innerHTML='';if(!j.invites.length){tb.appendChild(document.createElement('tr')).appendChild(td('no codes yet','muted')).colSpan=5}
+    j.invites.forEach(function(v){var tr=document.createElement('tr');tr.appendChild(td(v.slug));tr.appendChild(td(v.role));tr.appendChild(td(v.note,'muted'));
+      tr.appendChild(td(v.revoked?'revoked':when(v.created),v.revoked?'st-failed':'muted'));var c=document.createElement('td');
+      c.appendChild(btn('new code',function(){$('slug').value=v.slug;$('role').value=v.role;$('note').value=v.note||'';$('make').click()}));c.appendChild(document.createTextNode(' '));
+      if(!v.revoked)c.appendChild(btn('revoke',function(){if(!confirm('Revoke the code for '+v.slug+'? They won\'t be able to send updates. Their page stays up.'))return;req('/admin/revoke',{slug:v.slug}).then(load).catch(function(e){err(e.message)})}));
+      tr.appendChild(c);tb.appendChild(tr)})}).catch(function(e){err(e.message)});
+  req('/admin/subs').then(function(j){var tb=$('subs');tb.innerHTML='';if(!j.subs.length){tb.appendChild(document.createElement('tr')).appendChild(td('nothing yet','muted')).colSpan=6}
+    j.subs.forEach(function(s){var tr=document.createElement('tr');tr.appendChild(td(s.slug));tr.appendChild(td(s.role));
+      var label={uploading:'uploading…',ready:'waiting for GitHub',taken:'making pull request',pr:'pull request open',failed:'failed',replaced:'replaced by newer',expired:'upload abandoned'}[s.status]||s.status;
+      var st=td(label,'st-'+s.status);if(s.msg)st.title=s.msg;if(s.status==='failed'&&s.msg)st.textContent+=': '+s.msg;tr.appendChild(st);
+      tr.appendChild(td(when(s.created),'muted'));tr.appendChild(td((s.bytes/1048576).toFixed(1)+' MB','muted'));
+      var c=document.createElement('td');if(['ready','taken','pr','failed'].indexOf(s.status)>=0)c.appendChild(btn('preview',function(){preview(s)}));
+      if(s.pr&&/^https:\/\/github\.com\//.test(s.pr)){var a=document.createElement('a');a.href=s.pr;a.target='_blank';a.rel='noopener';a.textContent=' pull request';c.appendChild(a)}
+      tr.appendChild(c);tb.appendChild(tr)})}).catch(function(e){err(e.message)})}
+
+$('saveKey').onclick=function(){KEY=$('key').value.trim();try{localStorage.setItem('femboii-admin',KEY)}catch(e){}load()};
+$('forget').onclick=function(){KEY='';$('key').value='';try{localStorage.removeItem('femboii-admin')}catch(e){}};
+$('reload').onclick=load;
+$('make').onclick=function(){var b=this;b.disabled=true;err('');
+  req('/admin/invite',{slug:$('slug').value.trim().toLowerCase(),role:$('role').value,note:$('note').value.trim()}).then(function(j){
+    $('made').hidden=false;$('madeSlug').textContent='femboii.com/'+j.slug+' ('+j.role+')';$('madeCode').textContent=j.code;
+    $('madeMsg').value='hey! here\'s your code for your staff page on femboii.com:\n\n'+j.code+'\n\n1. go to https://femboii.com/dashboard\n2. build your page (the preview shows how it looks)\n3. hit "Send for review" and paste the code\n\nonce i approve it, it\'ll be live at https://femboii.com/'+j.slug+' ♡\ndon\'t share the code, it only works for your page.';
+    load()}).catch(function(e){err(e.message)}).then(function(){b.disabled=false})};
+$('copy').onclick=function(){$('madeMsg').select();try{navigator.clipboard.writeText($('madeMsg').value)}catch(e){document.execCommand('copy')}this.textContent='Copied!'};
+
+var urls=[];
+function preview(s){err('');$('pv').hidden=false;$('pvTitle').textContent='femboii.com/'+s.slug;$('pvNote').textContent=' loading…';$('pvFrame').srcdoc='';
+  urls.forEach(URL.revokeObjectURL);urls=[];
+  req('/admin/sub?id='+s.id).then(function(d){var map={},jobs=d.files.map(function(f){var parts=[],p=Promise.resolve();
+      for(var i=0;i<f.n;i++)(function(i){p=p.then(function(){return req('/admin/chunk?id='+s.id+'&name='+encodeURIComponent(f.name)+'&i='+i,null,true).then(function(b){parts[i]=b})})})(i);
+      return p.then(function(){var ext=f.name.split('.').pop(),type={png:'image/png',jpg:'image/jpeg',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',webm:'video/webm',mp3:'audio/mpeg',m4a:'audio/mp4',ogg:'audio/ogg',wav:'audio/wav',aac:'audio/aac'}[ext]||'';
+        var u=URL.createObjectURL(new Blob(parts,{type:type}));urls.push(u);map[f.name]=u})});
+    return Promise.all(jobs).then(function(){var c=JSON.parse(d.profile),M=c._media||{},u=function(v){return typeof v==='string'&&map[v]?map[v]:''},L=function(v){return (Array.isArray(v)?v:[]).map(u)};
+      var m={avatar:u(M.avatar),background:u(M.background),bgType:/\.(mp4|webm)$/.test(M.background||'')?'video':'image',poster:u(M.poster),cursor:u(M.cursor),badges:L(M.badges),tracks:L(M.tracks),gallery:L(M.gallery),games:L(M.games)};
+      c.slug=s.slug;$('pvFrame').srcdoc=buildPage(c,m,{preview:true,autostart:true});$('pvNote').textContent=' · rank '+s.role+' · preview only, nothing is live until you merge the pull request'})})
+  .catch(function(e){$('pvNote').textContent=' '+e.message})}
+$('pvClose').onclick=function(){$('pv').hidden=true;$('pvFrame').srcdoc=''};
+load();
+})();
+</script>
+</body>
+</html>

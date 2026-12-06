@@ -64,6 +64,10 @@
   .note{background:rgba(63,227,230,.07);border:1px solid rgba(63,227,230,.25);border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.55;color:#CDEFF0;margin-bottom:10px}.note b{color:var(--accent)}
   .note.warnbox{background:rgba(255,107,122,.07);border-color:rgba(255,107,122,.3);color:#F6D3D7}.note.warnbox b{color:var(--danger)}
   #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--panel2);border:1px solid var(--accent);padding:11px 16px;border-radius:12px;opacity:0;transition:.3s;z-index:50;font-weight:600;pointer-events:none;max-width:90vw;text-align:center}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:60;padding:16px}.modal[hidden]{display:none}
+  .modal .box{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(440px,100%);display:flex;flex-direction:column;gap:12px}
+  .modal h2{font-size:18px}.modal p{line-height:1.5}.modal input{width:100%;font-size:18px;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+  .mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}.bar{height:8px;border-radius:9px;background:var(--bg);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   @media (max-width:900px){.layout{grid-template-columns:1fr}.form{max-height:none;border-right:none;order:2}.preview{position:relative;top:0;height:58vh;order:1;border-bottom:1px solid var(--line)}}
 </style>
@@ -74,12 +78,13 @@
   <div class="hbtns">
     <label class="btn">Load save file<input id="importFile" type="file" accept=".json,application/json" hidden></label>
     <button id="resetBtn">Start over</button>
-    <button id="exportBtn" class="primary">Download my page</button>
+    <button id="exportBtn">Download</button>
+    <button id="submitBtn" class="primary">Send for review</button>
   </div>
 </header>
 <div class="layout">
   <div class="form" id="form">
-    <div class="note">Build your page and watch the preview. When you're done, hit <b>Download my page</b> and send the <b>.zip</b> to the server owner to put it online. The zip includes <b>profile.json</b>. Load it here later to edit your page.</div>
+    <div class="note">Build your page and watch the preview. When you're done, hit <b>Send for review</b> and enter the invite code sour gave you. sour checks it, and once it's approved it goes live at femboii.com/yourname. <b>Download</b> keeps a copy for yourself; load its <b>profile.json</b> here later to edit your page.</div>
     <div class="note warnbox"><b>Stay safe:</b> everything on your page is public. Don't put your real name, age, school, exact location or photos of your face on it.</div>
     <div id="sections"></div>
   </div>
@@ -94,6 +99,25 @@
   </div>
 </div>
 <div id="toast"></div>
+<div id="sub" class="modal" hidden><div class="box">
+  <h2>Send your page for review</h2>
+  <div id="subStep1">
+    <p class="hint">Enter the invite code sour gave you. Each code is for one page.</p>
+    <input id="subCode" type="text" placeholder="XXXX-XXXX-XXXX" maxlength="20" autocomplete="off" spellcheck="false">
+    <div class="mbtns"><button id="subCancel">Cancel</button><button id="subCheck" class="primary">Next</button></div>
+  </div>
+  <div id="subStep2" hidden>
+    <p>This code is for <b id="subSlug"></b> (<span id="subRole"></span>). Your page link was set to match it.</p>
+    <p class="hint">Make sure the preview looks right. Everything on your page is public, so no real names, ages, schools, exact locations or face photos.</p>
+    <div class="mbtns"><button id="subBack">Back</button><button id="subSend" class="primary">Send my page</button></div>
+  </div>
+  <div id="subStep3" hidden>
+    <p id="subMsg">Uploading…</p>
+    <div class="bar"><i id="subBar"></i></div>
+    <div class="mbtns"><button id="subDone" hidden class="primary">Done</button></div>
+  </div>
+  <div class="warn" id="subErr"></div>
+</div></div>
 
 <script src="template.js"></script>
 <script>
@@ -327,11 +351,7 @@ $('vPhone').onclick=function(){$('frameWrap').classList.add('phone');this.classL
 /* ---------- export ---------- */
 function dl(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
 function loadZip(){return new Promise(function(res,rej){if(window.JSZip)return res(window.JSZip);var s=document.createElement('script');s.src='jszip.min.js';s.onload=function(){window.JSZip?res(window.JSZip):rej()};s.onerror=rej;document.head.appendChild(s)})}
-$('exportBtn').onclick=function(){
-  var c=readCfg();
-  if(!c.slug){toast('Pick your page link first (Basics)');$('i_slug').focus();return}
-  if(!String(c.displayName||'').trim()){toast('Add a display name first');$('i_displayName').focus();return}
-  function bundle(sep){var files={},n={badges:0,tracks:0,gallery:0,games:0};
+function bundle(c,sep){var files={},n={badges:0,tracks:0,gallery:0,games:0};
     function namer(k){var m=media[k],p=k.split(':')[0],name;
       if(p==='badges')name='badges'+sep+'badge-'+(++n.badges)+'.'+m.ext;else if(p==='tracks')name='music'+sep+'track-'+(++n.tracks)+'.'+m.ext;
       else if(p==='gallery')name='gallery'+sep+'pic-'+(++n.gallery)+'.'+m.ext;else if(p==='games')name='games'+sep+'game-'+(++n.games)+'.'+m.ext;else name={avatar:'avatar',background:'background',cursorImg:'cursor',embed:'preview'}[p]+'.'+m.ext;
@@ -339,10 +359,47 @@ $('exportBtn').onclick=function(){
     var m=mediaFor(c,namer);
     var og=media.embed?(m.poster||namer('embed')):(m.bgType==='image'&&m.background?m.background:(m.avatar||''));
     return {files:files,html:buildPage(c,m,{ogImage:og}),save:JSON.stringify(Object.assign({},c,{_v:2,_files:K(files),_media:Object.assign({},m,{ogImage:og})}),null,2)}}
-  loadZip().then(function(JSZip){var B=bundle('/'),z=new JSZip(),d=z.folder(c.slug);d.file('index.html',B.html);d.file('profile.json',B.save);K(B.files).forEach(function(f){d.file(f,B.files[f])});return z.generateAsync({type:'blob'})})
+$('exportBtn').onclick=function(){
+  var c=readCfg();
+  if(!c.slug){toast('Pick your page link first (Basics)');$('i_slug').focus();return}
+  if(!String(c.displayName||'').trim()){toast('Add a display name first');$('i_displayName').focus();return}
+  function bundle_(sep){return bundle(c,sep)}
+  loadZip().then(function(JSZip){var B=bundle_('/'),z=new JSZip(),d=z.folder(c.slug);d.file('index.html',B.html);d.file('profile.json',B.save);K(B.files).forEach(function(f){d.file(f,B.files[f])});return z.generateAsync({type:'blob'})})
   .then(function(b){dl(b,c.slug+'.zip');toast('Downloaded '+c.slug+'.zip. Send it to the server owner.')})
-  .catch(function(){var B=bundle('-');dl(new Blob([B.html],{type:'text/html'}),'index.html');dl(new Blob([B.save],{type:'application/json'}),'profile.json');
+  .catch(function(){var B=bundle_('-');dl(new Blob([B.html],{type:'text/html'}),'index.html');dl(new Blob([B.save],{type:'application/json'}),'profile.json');
     K(B.files).forEach(function(f,i){setTimeout(function(){dl(B.files[f],f)},400*(i+1))});toast('Downloaded your files separately. Send them all to the server owner.')})};
+
+/* ---------- send for review ---------- */
+var API=null,subInfo=null;
+function getApi(){if(API)return Promise.resolve(API);return fetch('/site-config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(s){
+  var a=String(s.counterApi||'').replace(/\/$/,'');if(!/^https?:\/\/[a-z0-9.:-]+$/i.test(a))throw new Error('Sending pages isn\'t switched on yet. Use Download and send the zip to sour.');API=a;return a})}
+function call(path,data){return getApi().then(function(a){return fetch(a+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})})
+  .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||('Something went wrong ('+r.status+')'));return j})})}
+function subStep(n){[1,2,3].forEach(function(i){$('subStep'+i).hidden=i!==n});$('subErr').textContent=''}
+function subFail(e){$('subErr').textContent=(e&&e.message)||'Something went wrong. Try again.'}
+$('submitBtn').onclick=function(){var c=readCfg();
+  if(!String(c.displayName||'').trim()){toast('Add a display name first');$('i_displayName').focus();return}
+  $('sub').hidden=false;subStep(1);try{$('subCode').value=localStorage.getItem('femboii-invite')||''}catch(e){}$('subCode').focus()};
+$('subCancel').onclick=$('subBack').onclick=function(){if(this.id==='subBack')subStep(1);else $('sub').hidden=true};
+$('subCode').addEventListener('keydown',function(e){if(e.key==='Enter')$('subCheck').click()});
+$('subCheck').onclick=function(){var code=$('subCode').value.trim();if(!code){subFail({message:'Enter your code first.'});return}
+  this.disabled=true;var b=this;call('/submit/check',{code:code}).then(function(j){subInfo={code:code,slug:j.slug,role:j.role};
+    try{localStorage.setItem('femboii-invite',code)}catch(e){}
+    $('subSlug').textContent='femboii.com/'+j.slug;$('subRole').textContent=j.role;$('i_slug').value=j.slug;update();subStep(2)}).catch(subFail).then(function(){b.disabled=false})};
+$('subSend').onclick=function(){var c=readCfg();c.slug=subInfo.slug;var B=bundle(c,'/'),names=K(B.files);
+  var list=names.map(function(n){return {name:n,size:B.files[n].size}}),total=list.reduce(function(s,f){return s+f.size},0)||1,done=0;
+  subStep(3);$('subMsg').textContent='Uploading…';$('subBar').style.width='0';$('subDone').hidden=true;
+  call('/submit/start',{code:subInfo.code,profile:B.save,files:list}).then(function(j){var id=j.id,size=j.chunk,q=[];
+    names.forEach(function(n){var f=B.files[n];for(var i=0;i*size<f.size;i++)q.push({n:n,i:i,blob:f.slice(i*size,Math.min(f.size,(i+1)*size))})});
+    function next(k,tries){if(k>=q.length)return call('/submit/finish',{id:id});var p=q[k];
+      return fetch(API+'/submit/chunk?id='+id+'&name='+encodeURIComponent(p.n)+'&i='+p.i,{method:'PUT',body:p.blob}).then(function(r){
+        if(!r.ok)return r.json().catch(function(){return {}}).then(function(e){throw new Error(e.error||'Upload failed')});
+        done+=p.blob.size;$('subBar').style.width=Math.round(done/total*100)+'%';$('subMsg').textContent='Uploading… '+Math.round(done/total*100)+'%';return next(k+1,0)})
+      .catch(function(e){if(tries<3&&!/expired|bad/.test(e.message))return new Promise(function(r){setTimeout(r,1500*(tries+1))}).then(function(){return next(k,tries+1)});throw e})}
+    return next(0,0)}).then(function(){$('subBar').style.width='100%';
+    $('subMsg').textContent='Sent! sour will look at it soon. Once it\'s approved, it goes live at femboii.com/'+subInfo.slug+'. Want to change something? Edit it and send it again with the same code.';
+    $('subDone').hidden=false}).catch(function(e){subStep(2);subFail(e)})};
+$('subDone').onclick=function(){$('sub').hidden=true};
 
 /* ---------- import / reset ---------- */
 $('importFile').addEventListener('change',function(){var f=this.files[0];if(!f)return;if(f.size>300000){toast('That doesn\'t look like a profile.json');return}
