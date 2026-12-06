@@ -290,7 +290,8 @@ export default {
             if (!g || g.c !== f.n || g.s !== want) return json({ error: `${f.name} didn't upload completely. Please try again.` }, 400);
           }
           await DB.prepare("UPDATE subs SET status = 'ready', updated = ? WHERE id = ?").bind(Date.now(), sub.id).run();
-          alert(`📬 New version of **femboii.com/${sub.slug}** sent for review. A pull request appears in about 10 minutes.\nPreview: ${site}/dashboard/admin.html`);
+          ctx.waitUntil(startIntake(env));   // don't wait for the 10-minute schedule
+          alert(`📬 New version of **femboii.com/${sub.slug}** sent for review. A pull request appears in a minute or two.\nPreview: ${site}/dashboard/admin.html`);
           return json({ ok: true, slug: sub.slug });
         }
         return json({ error: 'not found' }, 404);
@@ -316,7 +317,7 @@ export default {
           const pr = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/.test(String(b.pr || '')) ? b.pr : null;
           const s = await DB.prepare("UPDATE subs SET status = ?, pr = ?, msg = ?, updated = ? WHERE id = ? AND status = 'taken' RETURNING slug")
             .bind(b.ok ? 'pr' : 'failed', pr, String(b.msg || '').slice(0, 500), Date.now(), String(b.id || '')).first();
-          if (s) alert(b.ok ? `✅ Pull request ready for **femboii.com/${s.slug}**: ${pr}` : `⚠️ The page for **femboii.com/${s.slug}** couldn't be processed: ${md(String(b.msg || '').slice(0, 200))}`);
+          if (s) alert(b.ok ? `✅ **femboii.com/${s.slug}** is ready for review: ${site}/dashboard/admin.html (preview, then Publish or Reject) · ${pr}` : `⚠️ The page for **femboii.com/${s.slug}** couldn't be processed: ${md(String(b.msg || '').slice(0, 200))}`);
           return json({ ok: true });
         }
         return json({ error: 'not found' }, 404);
@@ -384,6 +385,34 @@ export default {
           const { results } = await DB.prepare("SELECT id, slug, role, status, created, updated, bytes, pr, msg FROM subs WHERE status != 'uploading' OR updated > ? ORDER BY created DESC LIMIT 60").bind(Date.now() - 3 * 3600_000).all();
           return json({ subs: results });
         }
+        if (req.method === 'POST' && (p === '/admin/publish' || p === '/admin/reject')) {
+          if (!env.GITHUB_TOKEN) return json({ error: 'No GITHUB_TOKEN saved in Cloudflare yet.' }, 500);
+          const b = await body(), publish = p === '/admin/publish';
+          const sub = await DB.prepare("SELECT id, slug, pr FROM subs WHERE id = ? AND status = 'pr'").bind(String(b.id || '')).first();
+          if (!sub) return json({ error: 'That submission has no open pull request.' }, 404);
+          const m = new RegExp(`^https://github\\.com/${REPO.replace('.', '\\.')}/pull/(\\d+)$`).exec(sub.pr || '');
+          if (!m) return json({ error: 'Unknown pull request link.' }, 400);
+          const pr = await github(env, `/pulls/${m[1]}`);
+          // only ever touch the robot's own pull request for this page
+          if (!pr || pr.head.ref !== `submission/${sub.slug}` || pr.head.repo?.full_name !== REPO || pr.base.ref !== 'main') return json({ error: 'That pull request doesn\'t match this submission.' }, 409);
+          const done = st => DB.prepare("UPDATE subs SET status = ?, updated = ? WHERE id = ?").bind(st, Date.now(), sub.id).run();
+          if (pr.merged) { await done('merged'); return json({ ok: true, already: true }); }
+          if (pr.state !== 'open') { await done('rejected'); return json({ ok: true, already: true }); }
+          const acct = await DB.prepare('SELECT id FROM accounts WHERE slug = ?').bind(sub.slug).first();
+          if (publish) {
+            await github(env, `/pulls/${m[1]}/merge`, { method: 'PUT', body: JSON.stringify({ merge_method: 'squash', sha: pr.head.sha }) });
+            await done('merged');
+            alert(`🚀 **femboii.com/${sub.slug}** was published. It's live in 1–2 minutes.`);
+            if (acct) ctx.waitUntil(discordDM(env, acct.id, `Your page is approved! ♡ It goes live at ${site}/${sub.slug} in a minute or two.`));
+          } else {
+            const why = String(b.reason || '').slice(0, 200);
+            if (why) await github(env, `/issues/${m[1]}/comments`, { method: 'POST', body: JSON.stringify({ body: `Rejected: ${why}` }) });
+            await github(env, `/pulls/${m[1]}`, { method: 'PATCH', body: JSON.stringify({ state: 'closed' }) });
+            await done('rejected');
+            if (acct) ctx.waitUntil(discordDM(env, acct.id, `Your page for femboii.com/${sub.slug} wasn't approved${why ? ': ' + why : ''}. You can change it and send it again from ${site}/dashboard.`));
+          }
+          return json({ ok: true });
+        }
         if (req.method === 'GET' && p === '/admin/sub') return subDetails(env, json, url.searchParams.get('id'));
         if (req.method === 'GET' && p === '/admin/chunk') return chunkResponse(env, json, url.searchParams, cors);
         return json({ error: 'not found' }, 404);
@@ -444,6 +473,18 @@ async function rankOf(env, id, roles) {
 async function discordAlert(env, content) {
   if (!env.ALERT_CHANNEL_ID) return;
   await discordApi(env, `/channels/${env.ALERT_CHANNEL_ID}/messages`, { method: 'POST', body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
+}
+// GitHub (token in the GITHUB_TOKEN secret: fine-grained, this repo only)
+const REPO = 'dudethedud/femboy';
+async function github(env, path, opts = {}) {
+  const r = await fetch((env.GITHUB_API || 'https://api.github.com') + `/repos/${REPO}` + path, { ...opts, headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'femboii-views', 'Content-Type': 'application/json' } });
+  if (!r.ok) throw new Error('GitHub said ' + r.status + ': ' + (await r.text().catch(() => '')).slice(0, 150));
+  return r.status === 204 ? {} : r.json().catch(() => ({}));
+}
+async function startIntake(env) {
+  if (!env.GITHUB_TOKEN) return;
+  try { await github(env, '/actions/workflows/submissions.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main' }) }); }
+  catch (e) { await logFail(env, 'intake start ' + e.message); }
 }
 // direct message from the bot (fails quietly if they have DMs from server members turned off)
 async function discordDM(env, id, content) {

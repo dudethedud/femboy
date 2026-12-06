@@ -18,7 +18,7 @@
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:140px}
   table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:500}
   td button{padding:4px 9px;font-size:12px}
-  .muted{color:var(--muted)}.err{color:var(--danger);min-height:1em}.st-pr,.st-ready{color:var(--ok)}.st-failed,.st-expired{color:var(--danger)}
+  .muted{color:var(--muted)}.err{color:var(--danger);min-height:1em}.st-pr,.st-ready,.st-merged{color:var(--ok)}.st-rejected{color:var(--muted)}.st-failed,.st-expired{color:var(--danger)}
   .code{font:600 22px/1.2 ui-monospace,monospace;letter-spacing:.08em;color:var(--accent)}
   textarea{width:100%;min-height:90px;font:13px/1.5 ui-monospace,monospace;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px}
   #pv{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;flex-direction:column;z-index:9;padding:14px}#pv[hidden]{display:none}
@@ -109,10 +109,12 @@ function load(){if(!KEY)return;
       sel.value=MAP[r.id]||'';c.appendChild(sel);tr.appendChild(c);tb.appendChild(tr)})}).catch(function(e){err(e.message)});
   req('/admin/subs').then(function(j){var tb=$('subs');if(!j.subs.length)empty(tb,6,'nothing yet');else tb.innerHTML='';
     j.subs.forEach(function(s){var tr=document.createElement('tr');tr.appendChild(td(s.slug));tr.appendChild(td(s.role));
-      var label={uploading:'uploading…',ready:'waiting for GitHub',taken:'making pull request',pr:'pull request open',failed:'failed',replaced:'replaced by newer',expired:'upload abandoned'}[s.status]||s.status;
+      var label={uploading:'uploading…',ready:'waiting for GitHub',taken:'making pull request',pr:'ready to publish',merged:'published',rejected:'rejected',failed:'failed',replaced:'replaced by newer',expired:'upload abandoned'}[s.status]||s.status;
       var st=td(label,'st-'+s.status);if(s.status==='failed'&&s.msg)st.textContent+=': '+s.msg;tr.appendChild(st);
       tr.appendChild(td(when(s.created),'muted'));tr.appendChild(td((s.bytes/1048576).toFixed(1)+' MB','muted'));
       var c=document.createElement('td');if(['ready','taken','pr','failed'].indexOf(s.status)>=0)c.appendChild(btn('preview',function(){preview(s)}));
+      if(s.status==='pr'){c.appendChild(btn('publish',function(){if(confirm('Publish femboii.com/'+s.slug+'? It goes live for everyone in 1–2 minutes.'))act('/admin/publish',{id:s.id})},'primary'));
+        c.appendChild(btn('reject',function(){var r=prompt('Reject femboii.com/'+s.slug+'? Reason (optional, they get it in a DM):');if(r!==null)act('/admin/reject',{id:s.id,reason:r})}))}
       if(s.pr&&/^https:\/\/github\.com\//.test(s.pr)){var a=document.createElement('a');a.href=s.pr;a.target='_blank';a.rel='noopener';a.textContent=' pull request';c.appendChild(a)}
       tr.appendChild(c);tb.appendChild(tr)})}).catch(function(e){err(e.message)})}
 
@@ -134,7 +136,7 @@ function preview(s){err('');$('pv').hidden=false;$('pvTitle').textContent='fembo
         var u=URL.createObjectURL(new Blob(parts,{type:type}));urls.push(u);map[f.name]=u})});
     return Promise.all(jobs).then(function(){var c=JSON.parse(d.profile),M=c._media||{},u=function(v){return typeof v==='string'&&map[v]?map[v]:''},L=function(v){return (Array.isArray(v)?v:[]).map(u)};
       var m={avatar:u(M.avatar),background:u(M.background),bgType:/\.(mp4|webm)$/.test(M.background||'')?'video':'image',poster:u(M.poster),cursor:u(M.cursor),badges:L(M.badges),tracks:L(M.tracks),gallery:L(M.gallery),games:L(M.games)};
-      c.slug=s.slug;$('pvFrame').srcdoc=buildPage(c,m,{preview:true,autostart:true});$('pvNote').textContent=' · rank '+s.role+' · preview only, nothing is live until you merge the pull request'})})
+      c.slug=s.slug;$('pvFrame').srcdoc=buildPage(c,m,{preview:true,autostart:true});$('pvNote').textContent=' · rank '+s.role+' · preview only, nothing is live until you press publish'})})
   .catch(function(e){$('pvNote').textContent=' '+e.message})}
 $('pvClose').onclick=function(){$('pv').hidden=true;$('pvFrame').srcdoc=''};
 load();
