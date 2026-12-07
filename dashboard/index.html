@@ -449,14 +449,21 @@ $('reqBtn').onclick=function(){var b=this,v=$('reqSlug').value;if(!v){subFail({m
   call('/me/request',{slug:v}).then(function(j){ME=j;route()}).catch(subFail).then(function(){b.disabled=false})};
 function b64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).slice(String(r.result).indexOf(',')+1))};r.onerror=rej;r.readAsDataURL(blob)})}
 $('loadLive').onclick=function(){var b=this;b.disabled=true;loadLive(ME.slug).then(function(){toast('Loaded your live page. Change what you want, then send it.');$('sub').hidden=true}).catch(subFail).then(function(){b.disabled=false})};
-$('subSend').onclick=function(){var c=readCfg();c.slug=ME.slug;var B=bundle(c,'/'),names=K(B.files);
-  var list=names.map(function(n){return {name:n,size:B.files[n].size}}),total=list.reduce(function(s,f){return s+f.size},0)||1,done=0;
-  show('stUpload');$('subMsg').textContent='Uploading…';$('subBar').style.width='0';$('subDone').hidden=true;
-  call('/submit/start',{profile:B.save,files:list}).then(function(j){var id=j.id,size=j.chunk,q=[];
+// read a picked file fully first: phones can report a size that doesn't match the real data (e.g. photos still in iCloud)
+function readAll(blob,label){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(new Blob([r.result],{type:blob.type||''}))};
+  r.onerror=function(){rej(new Error('Couldn\'t read '+label+'. Pick it again (if it\'s in iCloud or Google Drive, download it to your device first).'))};r.readAsArrayBuffer(blob)})}
+$('subSend').onclick=function(){var c=readCfg();c.slug=ME.slug;var B=bundle(c,'/'),names=K(B.files),M={};try{M=JSON.parse(B.save)._media||{}}catch(e){}
+  var hasMedia=K(M).some(function(k){return k!=='bgType'&&(Array.isArray(M[k])?M[k].some(Boolean):!!M[k])});
+  if(!hasMedia&&!confirm('Your page has no pictures, background or music.\n\nIf you reloaded this page, the dashboard only remembers your text and settings: add your files again first (or press "Load my live page").\n\nSend it without any pictures?'))return;
+  var list=[],total=1,done=0;
+  show('stUpload');$('subMsg').textContent='Getting your files ready…';$('subBar').style.width='0';$('subDone').hidden=true;
+  Promise.all(names.map(function(n){var f=B.files[n];return readAll(f,(f.name&&!/^blob$/.test(f.name)?f.name:n)).then(function(b){B.files[n]=b})})).then(function(){
+    list=names.map(function(n){return {name:n,size:B.files[n].size}});total=list.reduce(function(s,f){return s+f.size},0)||1;$('subMsg').textContent='Uploading…';
+    return call('/submit/start',{profile:B.save,files:list})}).then(function(j){var id=j.id,size=j.chunk,q=[];
     names.forEach(function(n){var f=B.files[n];for(var i=0;i*size<f.size;i++)q.push({n:n,i:i,blob:f.slice(i*size,Math.min(f.size,(i+1)*size))})});
     function next(k,tries){if(k>=q.length)return call('/submit/finish',{id:id});var p=q[k];
       return b64(p.blob).then(function(text){return fetch(API+'/submit/chunk?id='+id+'&name='+encodeURIComponent(p.n)+'&i='+p.i,{method:'PUT',headers:{'Content-Type':'text/plain'},body:text})}).then(function(r){
-        if(!r.ok)return r.json().catch(function(){return {}}).then(function(e){throw new Error(e.error||'Upload failed')});
+        if(!r.ok)return r.json().catch(function(){return {}}).then(function(e){throw new Error(e.error==='bad size'?'Part of '+p.n+' didn\'t arrive right. Please press Send again.':(e.error||'Upload failed'))});
         done+=p.blob.size;var pc=Math.round(done/total*100);$('subBar').style.width=pc+'%';$('subMsg').textContent='Uploading… '+pc+'%';return next(k+1,0)})
       .catch(function(e){if(tries<3&&!/expired|bad/.test(e.message))return new Promise(function(r){setTimeout(r,1500*(tries+1))}).then(function(){return next(k,tries+1)});throw e})}
     return next(0,0)}).then(function(){$('subBar').style.width='100%';

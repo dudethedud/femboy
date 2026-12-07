@@ -272,9 +272,9 @@ export default {
           if (!f || !Number.isInteger(i) || i < 0 || i >= f.n) return json({ error: 'bad piece' }, 400);
           const expect = b64len(i < f.n - 1 ? CHUNK : f.size - CHUNK * (f.n - 1));
           const len = Number(req.headers.get('Content-Length') || 0);
-          if (len && len !== expect) return json({ error: 'bad size' }, 400);
+          if (len && len !== expect) { ctx.waitUntil(logFail(env, `chunk ${sub.slug} ${name} #${i}: length ${len}, want ${expect}`)); return json({ error: 'bad size' }, 400); }
           const text = await req.text();
-          if (text.length !== expect) return json({ error: 'bad size' }, 400);
+          if (text.length !== expect) { ctx.waitUntil(logFail(env, `chunk ${sub.slug} ${name} #${i}: got ${text.length}, want ${expect}`)); return json({ error: 'bad size' }, 400); }
           await DB.prepare('INSERT OR REPLACE INTO chunks (sub, name, i, data) VALUES (?, ?, ?, ?)').bind(sub.id, name, i, text).run();
           return json({ ok: true });
         }
