@@ -47,7 +47,7 @@ for (const slug of slugs) {
   const missing = [...new Set(listed)].filter(f => !T.safeMediaPath(f) || !fs.existsSync(path.join(dir, f)));
   if (missing.length) { console.error(`✗ ${slug}: missing files: ${missing.join(', ')}`); failed = true; continue; }
   if (check) { console.log(`✓ ${slug}: ${listed.length} media files OK`); continue; }
-  const staff = ALL.filter(p => p.slug !== slug).sort((a, b) => order(a) - order(b) || String(a.name).localeCompare(String(b.name)));
+  const staff = ALL.filter(p => p.slug !== slug && p.role !== 'member')   // members get a page but aren't staff.sort((a, b) => order(a) - order(b) || String(a.name).localeCompare(String(b.name)));
   const html = T.buildPage(cfg, media, { ogImage: media.ogImage || '', staff, base: true });
   fs.writeFileSync(path.join(ROOT, `${slug}.html`), html);
   console.log(`✓ built ${slug}.html (${(html.length / 1024).toFixed(1)} KB)`);

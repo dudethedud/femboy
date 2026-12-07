@@ -189,7 +189,7 @@ function buildPage(cfgIn, mediaIn = {}, opts = {}) {
   const staff = cfg.showStaff ? (opts.staff || []).slice(0, 30).map(p => {
     const sl = safeSlug(p && p.slug); if (!sl) return '';
     const av = safeMediaPath(p.avatar), nm = txt(p.name || sl, 40), un = txt(p.username, 32);
-    return `<a class="mate" href="/${sl}">${av ? `<img src="${esc(av)}" alt="" loading="lazy">` : `<span class="ml">${esc((nm.trim()[0] || '?').toUpperCase())}</span>`}<span class="mn">${esc(nm)}</span>${un ? `<span class="mu">${esc(un)}</span>` : ''}</a>`;
+    return `<a class="mate" data-s="${sl}" href="/${sl}">${av ? `<img src="${esc(av)}" alt="" loading="lazy">` : `<span class="ml">${esc((nm.trim()[0] || '?').toUpperCase())}</span>`}<span class="mn">${esc(nm)}</span>${un ? `<span class="mu">${esc(un)}</span>` : ''}</a>`;
   }).filter(Boolean).join('') : '';
   const hasMore = cfg.aboutOn && (paras || facts || games || gallery || staff);
 
@@ -598,6 +598,14 @@ function initViews(){if(!C.counterApi||!vc||!C.slug)return;$('vw').style.display
  if(wantCount)countView()}
 if(C.showViews&&!C.preview&&vc){if(C.counterApi)initViews();else fetch('/site-config.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){
  if(j&&/^https:\/\//.test(j.counterApi||'')){C.counterApi=String(j.counterApi).replace(/\/$/,'');C.siteKey=String(j.turnstileSiteKey||'');initViews()}}).catch(function(){})}
+// staff list: hide anyone whose live rank (from their Discord roles) is just "member"
+var mates=document.querySelectorAll('.mate[data-s]');
+if(mates.length&&!C.preview)fetch('/site-config.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+ var api=j&&/^https:\/\//.test(j.counterApi||'')?String(j.counterApi).replace(/\/$/,''):'';if(!api)return;
+ return fetch(api+'/stats').then(function(r){return r.json()}).then(function(s){var rk=(s&&s.ranks)||{},left=0;
+  [].forEach.call(mates,function(m){if(rk[m.getAttribute('data-s')]==='member')m.style.display='none';else left++});
+  if(left)return;var sec=document.querySelector('.sec-staff');if(!sec)return;var wrap=sec.closest('.page')||sec,pi=[].indexOf.call(document.querySelectorAll('.page'),wrap);
+  wrap.style.display='none';var d=pi>=0&&document.querySelector('#dots button[data-i="'+(pi+1)+'"]');if(d)d.style.display='none'})}).catch(function(){})
 })();`;
 
 if (typeof module !== 'undefined') module.exports = { buildPage, PRESETS, FONTS, BODY_FONTS, LINK_TYPES, CHOICES, DEFAULTS, SITE_SETTINGS, esc, safeUrl, safeSlug, safeMediaPath };
