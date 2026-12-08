@@ -44,6 +44,11 @@
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:2px 0 12px}
+  .themes button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px;border-radius:12px;border:1px solid;text-align:left;font-size:12px;font-weight:600;min-height:62px;transition:transform .15s,box-shadow .15s}
+  .themes button:hover{transform:translateY(-2px)}.themes button.on{box-shadow:0 0 0 2px var(--accent)}
+  .themes i{display:flex;gap:4px}.themes b{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+  .matchbg{margin:10px 0 4px;width:100%}
   .colorf{align-items:center;text-align:center}
   input[type=color]{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:3px;cursor:pointer}
   .check{flex-direction:row;align-items:center;gap:8px;color:var(--text);font-size:13px;cursor:pointer}.check input{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0}
@@ -186,7 +191,7 @@ var S=[
  {t:'Profile picture',f:[
   {id:'avatar',type:'file',kind:'image',label:'Profile picture'},
   {id:'avatarSize',type:'range',label:'Size',min:60,max:180,step:2,unit:'px'},
-  {grid:2,f:[{id:'avatarShape',type:'select',label:'Shape',options:function(){return opts(CHOICES.avatarShape)}},{id:'avatarRing',type:'select',label:'Ring',options:function(){return opts(CHOICES.avatarRing)}}]},
+  {grid:2,f:[{id:'avatarShape',type:'select',label:'Shape',options:function(){return opts(CHOICES.avatarShape)}},{id:'avatarRing',type:'select',label:'Frame',options:function(){return opts(CHOICES.avatarRing)}}]},
   {id:'avatarFloat',type:'check',label:'Gently float up and down'}]},
  {t:'Background & effects',f:[
   {id:'background',type:'file',kind:'bg',label:'Background (video or image)'},
@@ -469,6 +474,39 @@ $('subSend').onclick=function(){var c=readCfg();c.slug=ME.slug;var B=bundle(c,'/
     return next(0,0)}).then(function(){$('subBar').style.width='100%';
     $('subMsg').textContent='Sent! sour will look at it soon. Once it\'s approved, it goes live at femboii.com/'+ME.slug+'. Want to change something? Edit it and press Put it online again.';
     $('subDone').hidden=false}).catch(function(e){show('stSend');subFail(e)})};
+/* ---------- theme gallery + match my background ---------- */
+(function(){var sel=$('i_preset');if(!sel)return;var lab=sel.closest('label');
+  var g=document.createElement('div');g.className='themes';g.setAttribute('aria-label','themes');
+  function mark(){[].forEach.call(g.children,function(b){b.classList.toggle('on',b.dataset.p===sel.value)})}
+  K(PRESETS).forEach(function(name){var p=PRESETS[name],b=document.createElement('button');b.type='button';b.dataset.p=name;
+    b.style.background='radial-gradient(circle at 30% 25%,'+p.accent+'55,transparent 60%),'+p.bg;b.style.color=p.text;b.style.borderColor=p.accent+'66';
+    var dots=document.createElement('i');[p.accent,p.accent2,p.muted].forEach(function(c){var d=document.createElement('b');d.style.background=c;dots.appendChild(d)});
+    var t=document.createElement('span');t.textContent=name;b.appendChild(dots);b.appendChild(t);
+    b.onclick=function(){sel.value=name;applyPreset(name);mark()};g.appendChild(b)});
+  lab.after(g);sel.addEventListener('change',mark);setTimeout(mark,0);
+  // pick colours that suit the background picture/video
+  var grid=$('i_accent').closest('.grid3'),mb=document.createElement('button');mb.type='button';mb.className='matchbg';mb.textContent='🎨 Match my background';
+  var mh=document.createElement('div');mh.className='hint';mh.textContent='Picks colours from your background picture or video. Press it again after changing the background.';
+  grid.after(mb);mb.after(mh);
+  function frameOf(m){return new Promise(function(res,rej){
+    if(isVideo(m)){var v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=m.url;v.onerror=rej;
+      v.addEventListener('loadeddata',function(){v.currentTime=Math.min(1.5,(v.duration||3)/3)},{once:true});v.addEventListener('seeked',function(){res(v)},{once:true})}
+    else{var i=new Image();i.onload=function(){res(i)};i.onerror=rej;i.src=m.url}})}
+  function hsl(r,g2,b){r/=255;g2/=255;b/=255;var mx=Math.max(r,g2,b),mn=Math.min(r,g2,b),l=(mx+mn)/2,h=0,s=0;
+    if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g2-b)/d+(g2<b?6:0):mx===g2?(b-r)/d+2:(r-g2)/d+4;h/=6}return [h,s,l]}
+  function hex(h,s,l){function f(n){var k=(n+h*12)%12,a=s*Math.min(l,1-l),c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return ('0'+Math.round(c*255).toString(16)).slice(-2)}return '#'+f(0)+f(8)+f(4)}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+  mb.onclick=function(){var m=media.background;if(!m){toast('Add a background picture or video first');return}mb.disabled=true;
+    frameOf(m).then(function(src){var cv=document.createElement('canvas');cv.width=cv.height=56;var x=cv.getContext('2d');x.drawImage(src,0,0,56,56);
+      var d=x.getImageData(0,0,56,56).data,B=[];for(var k=0;k<24;k++)B.push({w:0,h:0,s:0});
+      for(var i=0;i<d.length;i+=4){var q=hsl(d[i],d[i+1],d[i+2]);if(q[1]<.2||q[2]<.1||q[2]>.93)continue;var bi=Math.floor(q[0]*24)%24,w=q[1]*(1-Math.abs(q[2]-.55));B[bi].w+=w;B[bi].h+=q[0]*w;B[bi].s+=q[1]*w}
+      var order=B.map(function(b,i){return i}).sort(function(a,b){return B[b].w-B[a].w}),a=order[0],colourful=B[a].w>.5;
+      var b2=order.filter(function(i){var dd=Math.abs(i-a);return Math.min(dd,24-dd)>=3&&B[i].w>B[a].w*.12})[0];
+      var h1=colourful?B[a].h/B[a].w:0,s1=colourful?B[a].s/B[a].w:0,h2=b2!=null?B[b2].h/B[b2].w:(h1+.11)%1,s2=b2!=null?B[b2].s/B[b2].w:s1,k2=colourful?1:0;
+      var set={accent:hex(h1,colourful?clamp(s1,.55,.95):0,colourful?.64:.88),accent2:hex(h2,colourful?clamp(s2,.45,.9):0,colourful?.74:.7),
+        bg:hex(h1,.35*k2,.05),card:hex(h1,.3*k2,.08),text:hex(h1,.25*k2,.94),muted:hex(h1,.22*k2,.68)};
+      K(set).forEach(function(id){$('i_'+id).value=set[id]});update();toast(colourful?'Colours matched to your background ♡':'Your background is mostly black and white, so you got a clean grey look')})
+    .catch(function(){toast('Couldn\'t read your background. Try another file.')}).then(function(){mb.disabled=false})}})();
 loadMe().then(function(){showAcct()});
 
 /* ---------- import / reset ---------- */

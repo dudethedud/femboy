@@ -316,8 +316,13 @@ export default {
           const b = await body();
           const pr = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/.test(String(b.pr || '')) ? b.pr : null;
           const s = await DB.prepare("UPDATE subs SET status = ?, pr = ?, msg = ?, updated = ? WHERE id = ? AND status = 'taken' RETURNING slug")
-            .bind(b.ok ? 'pr' : 'failed', pr, String(b.msg || '').slice(0, 500), Date.now(), String(b.id || '')).first();
-          if (s) alert(b.ok ? `✅ **femboii.com/${s.slug}** is ready for review: ${site}/dashboard/admin.html (preview, then Publish or Reject) · ${pr}` : `⚠️ The page for **femboii.com/${s.slug}** couldn't be processed: ${md(String(b.msg || '').slice(0, 200))}`);
+            .bind(!b.ok ? 'failed' : b.auto ? 'merged' : 'pr', pr, String(b.msg || '').slice(0, 500), Date.now(), String(b.id || '')).first();
+          const flags = b.ok && b.msg ? `\n🚩 **Check:** ${String(b.msg).split(' · ').slice(0, 5).map(md).join(' · ')}` : '';
+          if (s && b.ok && b.auto) {
+            alert(`🎨 **femboii.com/${s.slug}** restyled their page (only colours/fonts/effects changed), published automatically · ${pr}`);
+            const acct = await DB.prepare('SELECT id FROM accounts WHERE slug = ?').bind(s.slug).first();
+            if (acct) ctx.waitUntil(discordDM(env, acct.id, `Your new look is live at ${site}/${s.slug} in a minute or two ♡ (only style changes, so it didn't need approval)`));
+          } else if (s) alert(b.ok ? `✅ **femboii.com/${s.slug}** is ready for review: ${site}/dashboard/admin.html (preview, then Publish or Reject) · ${pr}${flags}` : `⚠️ The page for **femboii.com/${s.slug}** couldn't be processed: ${md(String(b.msg || '').slice(0, 200))}`);
           return json({ ok: true });
         }
         return json({ error: 'not found' }, 404);

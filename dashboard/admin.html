@@ -18,7 +18,7 @@
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:140px}
   table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:500}
   td button{padding:4px 9px;font-size:12px}
-  .muted{color:var(--muted)}.err{color:var(--danger);min-height:1em}.st-pr,.st-ready,.st-merged{color:var(--ok)}.st-rejected{color:var(--muted)}.st-failed,.st-expired{color:var(--danger)}
+  .muted{color:var(--muted)}.err{color:var(--danger);min-height:1em}.st-pr,.st-ready,.st-merged{color:var(--ok)}.st-rejected{color:var(--muted)}.flag{color:var(--danger);font-size:12px;margin-top:4px;white-space:normal;max-width:420px}.st-failed,.st-expired{color:var(--danger)}
   .code{font:600 22px/1.2 ui-monospace,monospace;letter-spacing:.08em;color:var(--accent)}
   textarea{width:100%;min-height:90px;font:13px/1.5 ui-monospace,monospace;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px}
   #pv{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;flex-direction:column;z-index:9;padding:14px}#pv[hidden]{display:none}
@@ -110,7 +110,8 @@ function load(){if(!KEY)return;
   req('/admin/subs').then(function(j){var tb=$('subs');if(!j.subs.length)empty(tb,6,'nothing yet');else tb.innerHTML='';
     j.subs.forEach(function(s){var tr=document.createElement('tr');tr.appendChild(td(s.slug));tr.appendChild(td(s.role));
       var label={uploading:'uploading…',ready:'waiting for GitHub',taken:'making pull request',pr:'ready to publish',merged:'published',rejected:'rejected',failed:'failed',replaced:'replaced by newer',expired:'upload abandoned'}[s.status]||s.status;
-      var st=td(label,'st-'+s.status);if(s.status==='failed'&&s.msg)st.textContent+=': '+s.msg;tr.appendChild(st);
+      var st=td(label,'st-'+s.status);if(s.status==='failed'&&s.msg)st.textContent+=': '+s.msg;
+      if(s.status==='pr'&&s.msg){var fl=document.createElement('div');fl.className='flag';fl.textContent='🚩 '+s.msg;st.appendChild(fl)}tr.appendChild(st);
       tr.appendChild(td(when(s.created),'muted'));tr.appendChild(td((s.bytes/1048576).toFixed(1)+' MB','muted'));
       var c=document.createElement('td');if(['ready','taken','pr','failed'].indexOf(s.status)>=0)c.appendChild(btn('preview',function(){preview(s)}));
       if(s.status==='pr'){c.appendChild(btn('publish',function(){if(confirm('Publish femboii.com/'+s.slug+'? It goes live for everyone in 1–2 minutes.'))act('/admin/publish',{id:s.id})},'primary'));

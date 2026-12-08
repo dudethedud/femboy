@@ -55,6 +55,17 @@ body.cur-dot-ring,body.cur-dot-ring *{cursor:none!important}
 .avatar-wrap{position:relative;width:var(--av);height:var(--av);margin:0 auto 16px;border-radius:50%;padding:3px;flex-shrink:0}
 .ring-spin,.ring-static{background:conic-gradient(var(--a),transparent 40%,var(--a2) 70%,transparent)} .ring-spin{animation:spin 8s linear infinite}
 .ring-static{background:linear-gradient(135deg,var(--a),var(--a2))} .ring-none{padding:0}
+.ring-glow,.ring-pulse,.ring-sparkle{background:linear-gradient(135deg,var(--a),var(--a2))}
+.ring-glow{box-shadow:0 0 18px rgba(var(--rgb),.75),0 0 46px rgba(var(--rgb),.35);animation:avglow 3s ease-in-out infinite}
+@keyframes avglow{50%{box-shadow:0 0 26px rgba(var(--rgb),.95),0 0 70px rgba(var(--rgb),.5)}}
+.ring-rainbow{padding:4px;background:linear-gradient(90deg,#ff4d6d,#ffb84d,#fff35c,#4dff91,#4dd2ff,#9b6bff,#ff4dd8,#ff4d6d);background-size:300% 100%;animation:avrb 4s linear infinite;box-shadow:0 0 22px rgba(255,255,255,.18)}
+@keyframes avrb{to{background-position:300% 0}}
+.ring-pulse::before{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--a);animation:avpulse 2.2s ease-out infinite;pointer-events:none}
+@keyframes avpulse{from{transform:scale(1);opacity:.9}to{transform:scale(1.35);opacity:0}}
+.ring-sparkle::after{content:"";position:absolute;inset:-14%;border-radius:50%;pointer-events:none;animation:spin 9s linear infinite;
+ background:radial-gradient(circle at 50% 3%,#fff 0 2px,transparent 3px),radial-gradient(circle at 93% 40%,var(--a2) 0 2px,transparent 3px),radial-gradient(circle at 70% 94%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 8% 70%,var(--a) 0 2px,transparent 3px),radial-gradient(circle at 20% 12%,#fff 0 1px,transparent 2px);filter:drop-shadow(0 0 4px #fff)}
+.ring-sparkle{box-shadow:0 0 14px rgba(var(--rgb),.5)}
+@media (prefers-reduced-motion:reduce){.ring-glow,.ring-rainbow,.ring-pulse::before,.ring-sparkle::after{animation:none}}
 .avatar-inner{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#111;display:flex;align-items:center;justify-content:center}
 .ring-spin .avatar-inner{animation:spin 8s linear infinite reverse}
 .avatar-inner img{width:100%;height:100%;object-fit:cover}
