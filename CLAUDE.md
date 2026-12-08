@@ -35,8 +35,8 @@ profiles/<slug>/    one folder per profile page (source; no html in here)
   node tools/build.js --all       # every page (do this after any template.js change)
   node tools/build.js --all --check   # just verify media files exist
   ```
-- `profile.json` keys are the template's `DEFAULTS` (see template.js) plus lists: `badges[{text,tip}]`, `links[{type,url,label}]`, `tracks[{name}]`, `facts[{k,v}]`, `games[{name}]` (shown with square icons under the info facts), `gallery[{caption}]`, `bio[]`, `titles[]`.
-- `_media` (paths relative to the page folder): `avatar, background, bgType ('video'|'image'), poster, cursor, ogImage, badges[], tracks[], gallery[], games[]` (games = square icons, e.g. `games/hitman.jpg`). List entries line up by index with the matching list in the config (badges[i] ↔ _media.badges[i], etc.).
+- `profile.json` keys are the template's `DEFAULTS` (see template.js) plus lists: `badges[{text,tip}]`, `links[{type,url,label}]`, `tracks[{name}]`, `facts[{k,v}]`, `games[{name}]` (shown with square icons under the info facts), `gallery[{caption}]`, `favs[{name,cat}]`, `bio[]`, `titles[]`.
+- `_media` (paths relative to the page folder): `avatar, background, bgType ('video'|'image'), poster, cursor, ogImage, badges[], tracks[], gallery[], games[], favs[]` (games = square icons, e.g. `games/hitman.jpg`). List entries line up by index with the matching list in the config (badges[i] ↔ _media.badges[i], etc.).
 - Dashboard exports (`<slug>.zip`) contain `<slug>/index.html`, `profile.json` (with `_media`) and media: put the folder at `profiles/<slug>/`, delete its index.html, add `"_role"`, then `node tools/build.js --all`.
 - Ranks (highest first): owner, co-owner, admin, mod, helper, staff, member (`ROLES` in tools/site.js; `RANKS` in the worker is the same list). Nobody sets their own: it comes from their Discord roles, mapped in admin.html; ADMIN_IDS are always owner. The front page regroups cards live from `/stats` ranks; `_role` is only the fallback for the static html. Staff lists on profile pages (`showStaff`) leave out members: build.js skips `_role` member, and the page hides anyone whose live `/stats` rank is member (hiding the whole staff screen + its dot if nobody is left).
 
@@ -52,6 +52,7 @@ Media stays in the repo (GitHub Pages ~1 GB): D1 can't serve big files within th
 By hand: put `profile.json` + media in `profiles/<slug>/` (slug: lowercase `a-z 0-9 _ -`, max 32 chars, not in `RESERVED` in tools/site.js), set `_role`, run `node tools/build.js --all`, preview, PR.
 
 Dashboard extras: theme gallery (cards for every `PRESETS` entry), **Match my background** (samples the background picture/video frame in a canvas and sets the six colours), avatar frames (`avatarRing`: spin, static, glow, rainbow, pulse, sparkle, none).
+More options: `animBg` (aurora, gradient, lava, starfield, matrix, grid; only used when there's no background file; starfield/matrix draw on `#abg` canvas), `cardBorderStyle` (subtle, none, gradient = `.cbd` element, neon, double, dashed, retro), `clickFx` (hearts, stars, sparkles, confetti, ripple; pointerdown so phones too; drawn on `#tr` together with the trail), trails hearts/stars/bubbles, **favourites** section (`favs[{name,cat}]` + `_media.favs[]` = `favs/fav-N.*`, grouped by category, title `favsTitle`) and a free **custom section** (`customTitle`, `customText`).
 
 ## Changing the template / dashboard
 - Every new option needs: a value list in `CHOICES` (if it's a choice), a default in `DEFAULTS`, handling in `buildPage`, and a field in the dashboard schema `S` in `dashboard/index.html`.

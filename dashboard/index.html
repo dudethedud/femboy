@@ -186,7 +186,8 @@ var S=[
   {id:'cardBlur',type:'range',label:'Card blur',min:0,max:30,step:1,unit:'px'},
   {id:'glow',type:'range',label:'Glow strength',min:0,max:1,step:.05,pct:true},
   {id:'glass',type:'select',label:'Glass style',options:function(){return opts(CHOICES.glass,{classic:'classic (dark frosted)',liquid:'liquid glass (Apple-style)'})}},
-  {grid:2,f:[{id:'cardBorder',type:'check',label:'Card border'},{id:'tilt',type:'check',label:'3D tilt on hover'}]},
+  {id:'cardBorderStyle',type:'select',label:'Card border',options:function(){return opts(CHOICES.cardBorderStyle,{subtle:'subtle line',none:'none',gradient:'animated gradient',neon:'neon glow',double:'double line',dashed:'dashed',retro:'retro (shadow offset)'})}},
+  {grid:2,f:[{id:'cardBorder',type:'check',label:'Show border'},{id:'tilt',type:'check',label:'3D tilt on hover'}]},
   {id:'entrance',type:'select',label:'Entrance animation',options:function(){return opts(CHOICES.entrance)}}]},
  {t:'Profile picture',f:[
   {id:'avatar',type:'file',kind:'image',label:'Profile picture'},
@@ -195,6 +196,7 @@ var S=[
   {id:'avatarFloat',type:'check',label:'Gently float up and down'}]},
  {t:'Background & effects',f:[
   {id:'background',type:'file',kind:'bg',label:'Background (video or image)'},
+  {id:'animBg',type:'select',label:'No file? Animated background',options:function(){return opts(CHOICES.animBg,{none:'none (plain colour)',aurora:'aurora',gradient:'moving gradient',lava:'lava lamp',starfield:'starfield',matrix:'matrix rain',grid:'synthwave grid'})},show:function(){return !media.background}},
   {id:'bgBrightness',type:'range',label:'Background brightness',min:.15,max:1,step:.05,pct:true},
   {id:'bgBlur',type:'range',label:'Background blur',min:0,max:20,step:1,unit:'px'},
   {grid:2,f:[{id:'overlay',type:'select',label:'Overlay',options:function(){return opts(CHOICES.overlay)}},{id:'particles',type:'select',label:'Particles',options:function(){return opts(CHOICES.particles)}}]},
@@ -202,6 +204,7 @@ var S=[
   {id:'fog',type:'check',label:'Drifting fog'}]},
  {t:'Cursor',f:[
   {grid:2,f:[{id:'cursor',type:'select',label:'Cursor',options:function(){return opts(CHOICES.cursor,{'dot-ring':'dot + ring','system':'normal','image':'my own image'})}},{id:'trail',type:'select',label:'Trail',options:function(){return opts(CHOICES.trail)}}]},
+  {id:'clickFx',type:'select',label:'Click effect (also on phones)',options:function(){return opts(CHOICES.clickFx,{none:'none',hearts:'hearts',stars:'stars',sparkles:'sparkles',confetti:'confetti',ripple:'ripple'})}},
   {id:'cursorImg',type:'file',kind:'small',label:'Cursor image (small PNG, 32×32 works best)',show:function(c){return c.cursor==='image'}}]},
  {t:'Badges',f:[
   {id:'badges',type:'list',max:10,add:'+ add badge',hint:'1–3 characters (letters or emoji), or upload a tiny image instead. The tooltip shows on hover.',
@@ -246,6 +249,10 @@ var S=[
   {id:'facts',type:'list',max:12,add:'+ add info',cols:'1fr 1.4fr 36px',show:function(c){return c.aboutOn},sub:[{id:'k',type:'text',max:30,ph:'favourite game'},{id:'v',type:'text',max:60,ph:'Hollow Knight'}]},
   {id:'gamesTitle',type:'text',label:'Games title',max:40,ph:'favourite games',show:function(c){return c.aboutOn}},
   {id:'games',type:'list',max:8,add:'+ add game',cols:'1fr 36px',show:function(c){return c.aboutOn},sub:[{id:'name',type:'text',max:40,ph:'game name'},{id:'file',type:'file',kind:'image',label:'game icon (square)'}]},
+  {id:'favsTitle',type:'text',label:'Favourites title',max:40,ph:'favourites',show:function(c){return c.aboutOn}},
+  {id:'favs',type:'list',max:12,add:'+ add favourite',cols:'1fr 0.8fr 36px',hint:'Anything you love: anime, songs, characters, artists… Same category = shown together.',show:function(c){return c.aboutOn},sub:[{id:'name',type:'text',max:40,ph:'name (e.g. Frieren)'},{id:'cat',type:'text',max:30,ph:'category (anime)'},{id:'file',type:'file',kind:'image',label:'picture (square looks best)'}]},
+  {id:'customTitle',type:'text',label:'Extra section title (anything you want)',max:40,ph:'my lore / quotes / rules',show:function(c){return c.aboutOn}},
+  {id:'customText',type:'textarea',label:'Extra section text (blank line between paragraphs)',max:3000,ph:'',show:function(c){return c.aboutOn}},
   {id:'showStaff',type:'check',label:'List the other staff pages (owner page; filled in when the site is built)',show:function(c){return c.aboutOn}},
   {id:'staffTitle',type:'text',label:'Staff title',max:40,ph:'staff',show:function(c){return c.aboutOn&&c.showStaff}},
   {id:'galleryTitle',type:'text',label:'Gallery title',max:40,ph:'gallery',show:function(c){return c.aboutOn}},
@@ -370,14 +377,14 @@ function loadLive(slug){return fetch('/profiles/'+slug+'/profile.json',{cache:'n
   put('avatar',M.avatar);put('background',M.background);put('cursorImg',M.cursor);
   if(M.poster)put('embed',M.poster);
   liveOg=ok(M.ogImage)&&[M.avatar,M.background,M.poster].indexOf(M.ogImage)<0?M.ogImage:'';
-  ['badges','tracks','gallery','games'].forEach(function(l){var rows=$('l_'+l)?$('l_'+l).children:[];(M[l]||[]).forEach(function(p,i){if(!rows[i])return;var key=l+':'+rows[i].dataset.uid;put(key,p);
+  ['badges','tracks','gallery','games','favs'].forEach(function(l){var rows=$('l_'+l)?$('l_'+l).children:[];(M[l]||[]).forEach(function(p,i){if(!rows[i])return;var key=l+':'+rows[i].dataset.uid;put(key,p);
     var sp=rows[i].querySelector('.fbox span');if(sp&&media[key])sp.textContent=media[key].file.name})});
   render();return c})}
 function mediaFor(c,namer){
   var u=function(k){return media[k]?(namer?namer(k):media[k].url):''};
   var m={avatar:u('avatar'),background:u('background'),bgType:isVideo(media.background)?'video':'image',cursor:u('cursorImg'),
     badges:(c.badges||[]).map(function(b){return u('badges:'+b._id)}),tracks:(c.tracks||[]).map(function(t){return u('tracks:'+t._id)}),
-    gallery:(c.gallery||[]).map(function(g){return u('gallery:'+g._id)}),games:(c.games||[]).map(function(g){return u('games:'+g._id)})};
+    gallery:(c.gallery||[]).map(function(g){return u('gallery:'+g._id)}),games:(c.games||[]).map(function(g){return u('games:'+g._id)}),favs:(c.favs||[]).map(function(g){return u('favs:'+g._id)})};
   if(m.bgType==='video'&&media.embed)m.poster=u('embed');return m}
 function visibility(c){allFields.forEach(function(a){if(a.fd.show)a.wrap.classList.toggle('hide',!a.fd.show(c))})}
 var timer=null;
@@ -393,14 +400,14 @@ $('vPhone').onclick=function(){$('frameWrap').classList.add('phone');this.classL
 /* ---------- export ---------- */
 function dl(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
 function loadZip(){return new Promise(function(res,rej){if(window.JSZip)return res(window.JSZip);var s=document.createElement('script');s.src='jszip.min.js';s.onload=function(){window.JSZip?res(window.JSZip):rej()};s.onerror=rej;document.head.appendChild(s)})}
-function bundle(c,sep){var files={},n={badges:0,tracks:0,gallery:0,games:0},kept={};
+function bundle(c,sep){var files={},n={badges:0,tracks:0,gallery:0,games:0,favs:0},kept={};
     // files already on the live page are referenced by their path and not uploaded again
     K(media).forEach(function(k){if(media[k].remote)kept[media[k].remote.replace(/\.[a-z0-9]+$/,'')]=1});
     function next(p,dir,base){var nm;do{nm=dir+sep+base+'-'+(++n[p])}while(kept[nm.replace(sep,'/')]);return nm}
     function namer(k){var m=media[k],p=k.split(':')[0],name;
       if(m.remote)return m.remote;
       if(p==='badges')name=next(p,'badges','badge')+'.'+m.ext;else if(p==='tracks')name=next(p,'music','track')+'.'+m.ext;
-      else if(p==='gallery')name=next(p,'gallery','pic')+'.'+m.ext;else if(p==='games')name=next(p,'games','game')+'.'+m.ext;else name={avatar:'avatar',background:'background',cursorImg:'cursor',embed:'preview'}[p]+'.'+m.ext;
+      else if(p==='gallery')name=next(p,'gallery','pic')+'.'+m.ext;else if(p==='games')name=next(p,'games','game')+'.'+m.ext;else if(p==='favs')name=next(p,'favs','fav')+'.'+m.ext;else name={avatar:'avatar',background:'background',cursorImg:'cursor',embed:'preview'}[p]+'.'+m.ext;
       files[name]=m.file;return name}
     var m=mediaFor(c,namer);
     var newEmbed=media.embed&&!media.embed.remote,og=liveOg&&!newEmbed?liveOg:(media.embed?(m.poster||namer('embed')):((m.bgType==='image'&&m.background?m.background:(m.avatar||''))));

@@ -79,7 +79,7 @@ function jpegOrientation(b) {
   return 1;
 }
 const ORIENT = { 2: 'hflip', 3: 'hflip,vflip', 4: 'vflip', 5: 'transpose=0', 6: 'transpose=1', 7: 'transpose=3', 8: 'transpose=2' };
-const MAXW = { avatar: 512, background: 1920, preview: 1200, cursor: 64, badges: 128, gallery: 1600, games: 384 };
+const MAXW = { avatar: 512, background: 1920, preview: 1200, cursor: 64, badges: 128, gallery: 1600, games: 384, favs: 512 };
 // untrusted files: force the input format, allow only local files, and give ffmpeg no secrets in its environment
 const IN_FMT = { mp4: 'mov', webm: 'matroska', jpg: 'image2', png: 'image2', webp: 'image2', mp3: 'mp3', m4a: 'mov', ogg: 'ogg', wav: 'wav', aac: 'aac' };
 function ffmpeg(input, ext, args, outExt, inArgs = []) {
@@ -117,7 +117,7 @@ const SITE_BUDGET = 900 * 1048576;                                   // GitHub P
 function dirSize(d) { let n = 0; if (!fs.existsSync(d)) return 0; for (const e of fs.readdirSync(d, { withFileTypes: true })) n += e.isDirectory() ? dirSize(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).size; return n; }
 
 /* ---------- settings ---------- */
-const LISTS = ['badges', 'links', 'tracks', 'facts', 'games', 'gallery', 'bio', 'titles'];
+const LISTS = ['badges', 'links', 'tracks', 'facts', 'games', 'favs', 'gallery', 'bio', 'titles'];
 function cleanProfile(raw, sub, names) {
   const o = JSON.parse(raw), c = {};
   // every setting the template reads: DEFAULTS, the per-preset colours/fonts/effects, and a few titles with built-in fallbacks
@@ -133,7 +133,7 @@ function cleanProfile(raw, sub, names) {
   const media = {
     avatar: one(M.avatar), background: one(M.background), poster: one(M.poster), cursor: one(M.cursor), ogImage: one(M.ogImage),
     badges: list(M.badges, (c.badges || []).length), tracks: list(M.tracks, (c.tracks || []).length),
-    gallery: list(M.gallery, (c.gallery || []).length), games: list(M.games, (c.games || []).length),
+    gallery: list(M.gallery, (c.gallery || []).length), games: list(M.games, (c.games || []).length), favs: list(M.favs, (c.favs || []).length),
   };
   media.bgType = /\.(mp4|webm)$/.test(media.background) ? 'video' : 'image';
   for (const k of Object.keys(media)) if (media[k] === '' || (Array.isArray(media[k]) && !media[k].some(Boolean))) delete media[k];
@@ -175,7 +175,7 @@ function checkText(cfg) {
 
 /* ---------- restyle only? then it can go live without review ---------- */
 const STYLE_KEYS = new Set([...Object.keys(T.CHOICES), ...Object.values(T.PRESETS).flatMap(Object.keys), 'preset', 'nameFont', 'bodyFont']);
-const mediaPaths = M => M && typeof M === 'object' ? [M.avatar, M.background, M.poster, M.cursor, M.ogImage, ...['badges', 'tracks', 'gallery', 'games'].flatMap(k => Array.isArray(M[k]) ? M[k] : [])].filter(Boolean) : [];
+const mediaPaths = M => M && typeof M === 'object' ? [M.avatar, M.background, M.poster, M.cursor, M.ogImage, ...['badges', 'tracks', 'gallery', 'games', 'favs'].flatMap(k => Array.isArray(M[k]) ? M[k] : [])].filter(Boolean) : [];
 // '' = only looks changed (colours, fonts, effects, layout, switches, removing/reordering things); otherwise why not
 function notStyleOnly(live, cfg, newFiles) {
   if (!live) return 'new page';
@@ -252,7 +252,7 @@ async function handle(sub) {
   const dir = path.join(ROOT, 'profiles', sub.slug);
   if (!DRY) { git('fetch', '-q', 'origin', 'main'); git('checkout', '-q', '-B', `submission/${sub.slug}`, 'origin/main'); }
   const kept = {}, M = (raw._media && typeof raw._media === 'object') ? raw._media : {};
-  const refs = [M.avatar, M.background, M.poster, M.cursor, M.ogImage, ...['badges', 'tracks', 'gallery', 'games'].flatMap(k => Array.isArray(M[k]) ? M[k] : [])];
+  const refs = [M.avatar, M.background, M.poster, M.cursor, M.ogImage, ...['badges', 'tracks', 'gallery', 'games', 'favs'].flatMap(k => Array.isArray(M[k]) ? M[k] : [])];
   for (const p of refs) {
     if (typeof p !== 'string' || !p || out[p] || kept[p] || !/^[a-z0-9_\-/.]+$/i.test(p) || p.includes('..') || p.startsWith('/')) continue;
     const f = path.join(dir, p);
@@ -262,7 +262,7 @@ async function handle(sub) {
   T.buildPage(cfg, cfg._media, { base: true });     // throws if something is badly broken
   // only keep files the page actually uses
   const used = new Set([cfg._media.avatar, cfg._media.background, cfg._media.poster, cfg._media.cursor, cfg._media.ogImage,
-    ...(cfg._media.badges || []), ...(cfg._media.tracks || []), ...(cfg._media.gallery || []), ...(cfg._media.games || [])].filter(Boolean));
+    ...(cfg._media.badges || []), ...(cfg._media.tracks || []), ...(cfg._media.gallery || []), ...(cfg._media.games || []), ...(cfg._media.favs || [])].filter(Boolean));
 
   let live = null; try { live = JSON.parse(fs.readFileSync(path.join(dir, 'profile.json'), 'utf8')); } catch {}
   const newFiles = Object.keys(out).filter(n => used.has(n)), flags = checkText(cfg);

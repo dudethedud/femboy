@@ -136,7 +136,7 @@ function preview(s){err('');$('pv').hidden=false;$('pvTitle').textContent='fembo
       return p.then(function(){var ext=f.name.split('.').pop(),type={png:'image/png',jpg:'image/jpeg',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',webm:'video/webm',mp3:'audio/mpeg',m4a:'audio/mp4',ogg:'audio/ogg',wav:'audio/wav',aac:'audio/aac'}[ext]||'';
         var u=URL.createObjectURL(new Blob(parts,{type:type}));urls.push(u);map[f.name]=u})});
     return Promise.all(jobs).then(function(){var c=JSON.parse(d.profile),M=c._media||{},u=function(v){return typeof v==='string'&&map[v]?map[v]:''},L=function(v){return (Array.isArray(v)?v:[]).map(u)};
-      var m={avatar:u(M.avatar),background:u(M.background),bgType:/\.(mp4|webm)$/.test(M.background||'')?'video':'image',poster:u(M.poster),cursor:u(M.cursor),badges:L(M.badges),tracks:L(M.tracks),gallery:L(M.gallery),games:L(M.games)};
+      var m={avatar:u(M.avatar),background:u(M.background),bgType:/\.(mp4|webm)$/.test(M.background||'')?'video':'image',poster:u(M.poster),cursor:u(M.cursor),badges:L(M.badges),tracks:L(M.tracks),gallery:L(M.gallery),games:L(M.games),favs:L(M.favs)};
       c.slug=s.slug;$('pvFrame').srcdoc=buildPage(c,m,{preview:true,autostart:true});$('pvNote').textContent=' · rank '+s.role+' · preview only, nothing is live until you press publish'})})
   .catch(function(e){$('pvNote').textContent=' '+e.message})}
 $('pvClose').onclick=function(){$('pv').hidden=true;$('pvFrame').srcdoc=''};
