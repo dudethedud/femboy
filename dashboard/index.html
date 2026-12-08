@@ -74,6 +74,13 @@
   .modal h2{font-size:18px}.modal p{line-height:1.5}.modal input{width:100%;font-size:18px;letter-spacing:.12em;text-transform:uppercase;text-align:center}
   .acct[hidden],#loginTop[hidden]{display:none!important}#loginTop{display:inline-flex;align-items:center;text-decoration:none;color:var(--text)}.acct{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}.acct img{width:24px;height:24px;border-radius:50%}.acct img[src=""]{display:none}.acct button{padding:4px 9px;font-size:12px}
   .modal a.btn{display:inline-flex;align-items:center;text-decoration:none;padding:9px 14px;border-radius:10px}.modal .warn:empty{display:none}
+  .dsave{display:flex;gap:8px}.modal .dsave input{font-size:14px;letter-spacing:0;text-transform:none;text-align:left;flex:1}
+  .dlist{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto}.dlist:empty::after{content:"No saved designs yet. Save one above.";color:var(--muted);font-size:13px}
+  .dcard{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .dcard .dt{display:flex;align-items:center;gap:10px}.dcard .dt b{font-size:14px}.dcard .dt small{color:var(--muted);font-size:11px;margin-left:auto;white-space:nowrap}
+  .dcard i{display:flex;gap:3px;flex:none}.dcard i u{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+  .dcard .db{display:flex;gap:6px;flex-wrap:wrap}.dcard .db button{font-size:12px;padding:6px 10px}
+  .modal .box.wide{width:min(520px,100%)}
   .mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}.bar{height:8px;border-radius:9px;background:var(--bg);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   @media (max-width:900px){.layout{grid-template-columns:1fr}.form{max-height:none;border-right:none;order:2}.preview{position:relative;top:0;height:58vh;order:1;border-bottom:1px solid var(--line)}}
@@ -84,6 +91,7 @@
   <h1>femboii.com <span>· profile builder</span></h1>
   <div class="hbtns">
     <label class="btn">Load save file<input id="importFile" type="file" accept=".json,application/json" hidden></label>
+    <button id="designsBtn" title="Save this design and go back to older ones">My designs</button>
     <button id="resetBtn">Start over</button>
     <a id="loginTop" class="btn" href="#" hidden>Log in with Discord</a>
     <span id="acct" class="acct" hidden><img id="acctImg" alt=""><span id="acctName"></span><button id="logoutBtn" title="Log out">log out</button></span>
@@ -108,6 +116,13 @@
   </div>
 </div>
 <div id="toast"></div>
+<div id="designs" class="modal" hidden><div class="box wide">
+  <h2>My designs</h2>
+  <p class="hint">Save your page as it is now (settings, pictures, background and music) and switch back to it any time. Designs are kept in this browser only.</p>
+  <div class="dsave"><input id="dName" type="text" maxlength="40" placeholder="name this design (e.g. winter pink)" autocomplete="off"><button id="dSave" class="primary">Save</button></div>
+  <div class="dlist" id="dList"></div>
+  <div class="mbtns"><button class="dclose">Close</button></div>
+</div></div>
 <div id="sub" class="modal" hidden><div class="box">
   <h2>Put your page online</h2>
   <div class="st" id="stLogin">
@@ -514,6 +529,61 @@ $('subSend').onclick=function(){var c=readCfg();c.slug=ME.slug;var B=bundle(c,'/
         bg:hex(h1,.35*k2,.05),card:hex(h1,.3*k2,.08),text:hex(h1,.25*k2,.94),muted:hex(h1,.22*k2,.68)};
       K(set).forEach(function(id){$('i_'+id).value=set[id]});update();toast(colourful?'Colours matched to your background ♡':'Your background is mostly black and white, so you got a clean grey look')})
     .catch(function(){toast('Couldn\'t read your background. Try another file.')}).then(function(){mb.disabled=false})}})();
+/* ---------- my designs (saved in this browser with IndexedDB, files included) ---------- */
+(function(){
+  var DB=null,LOOK_SKIP={aboutOn:1,showStaff:1,presence:1,discordAvatar:1,useVideoSound:1,enterOn:1,slug:1},LOOK_FILES={background:1,embed:1,cursorImg:1};
+  function db(){if(DB)return DB;DB=new Promise(function(res,rej){if(!window.indexedDB)return rej(new Error('no storage'));var r=indexedDB.open('femboii-designs',1);
+    r.onupgradeneeded=function(){r.result.createObjectStore('designs',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}});
+    DB.catch(function(){DB=null});return DB}
+  function tx(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('designs',mode),st=t.objectStore('designs'),out=fn(st);
+    t.oncomplete=function(){res(out&&out.result!==undefined?out.result:out)};t.onerror=t.onabort=function(){rej(t.error||new Error('failed'))}})})}
+  // media keys of list rows use random row ids, so files are stored by list name + position
+  function snapshot(){var c=readCfg(),files={};
+    K(media).forEach(function(k){var m=media[k],key=k,ix=k.indexOf(':');
+      if(ix>0){var l=k.slice(0,ix),pos=(c[l]||[]).findIndex(function(r){return r._id===k.slice(ix+1)});if(pos<0)return;key=l+'#'+pos}
+      files[key]=m.remote?{remote:m.remote,url:m.url,ext:m.ext}:{blob:m.file,name:m.file.name,type:m.type||m.file.type,ext:m.ext}});
+    K(listDefs).forEach(function(l){(c[l]||[]).forEach(function(r){delete r._id})});return {cfg:c,files:files,liveOg:liveOg}}
+  function putFile(key,f){var m=f.remote?{remote:f.remote,url:f.url,ext:f.ext,type:'',file:{name:f.remote+' (already on your page)',size:0}}
+      :{file:new File([f.blob],f.name||'file',{type:f.type||''}),url:URL.createObjectURL(f.blob),ext:f.ext,type:f.type||''};
+    if(media[key]&&media[key].url&&!media[key].remote)URL.revokeObjectURL(media[key].url);media[key]=m;
+    var label=m.remote?m.file.name:m.file.name+' · '+(m.file.size/1048576).toFixed(1)+' MB';
+    var box=document.querySelector('.file[data-key="'+key+'"] .info');if(box)box.textContent=label;
+    var ix=key.indexOf(':');if(ix>0){var row=document.querySelector('.row[data-uid="'+key.slice(ix+1)+'"] .fbox span');if(row)row.textContent=m.file.name}}
+  function clearAll(only){K(media).forEach(function(k){if(!only||only[k])clearFile(k,null)});
+    document.querySelectorAll('.file').forEach(function(b){if(only&&!only[b.dataset.key])return;b.querySelector('input').value='';b.querySelector('.info').textContent='';b.querySelector('.warn').textContent=''})}
+  function openDesign(d){clearAll();var cur=readCfg(),c=Object.assign({},d.cfg);if(cur.slug)c.slug=cur.slug;writeCfg(c);
+    K(d.files||{}).forEach(function(k){var key=k,h=k.indexOf('#');
+      if(h>0){var rows=$('l_'+k.slice(0,h));var row=rows&&rows.children[+k.slice(h+1)];if(!row)return;key=k.slice(0,h)+':'+row.dataset.uid}putFile(key,d.files[k])});
+    liveOg=d.liveOg||'';render();toast('Opened "'+d.name+'"')}
+  function useLook(d){var c=readCfg();allFields.forEach(function(a){var fd=a.fd;if(!a.el||LOOK_SKIP[fd.id])return;
+      if(['color','select','range','check'].indexOf(fd.type)>=0&&d.cfg[fd.id]!==undefined)c[fd.id]=d.cfg[fd.id]});
+    writeCfgKeep(c);clearAll(LOOK_FILES);K(LOOK_FILES).forEach(function(k){if(d.files&&d.files[k])putFile(k,d.files[k])});render();toast('Used the look of "'+d.name+'". Your text stayed the same.')}
+  function when(t){var s=(Date.now()-t)/1000;return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<129600?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString()}
+  function list(){return tx('readonly',function(st){return st.getAll()}).then(function(all){var L=$('dList');L.innerHTML='';
+    all.sort(function(a,b){return b.saved-a.saved}).forEach(function(d){var card=document.createElement('div');card.className='dcard';
+      var top=document.createElement('div');top.className='dt';var dots=document.createElement('i');
+      ['bg','accent','accent2','text'].forEach(function(k){var u=document.createElement('u');u.style.background=/^#[0-9a-f]{6}$/i.test(d.cfg[k]||'')?d.cfg[k]:'#888';dots.appendChild(u)});
+      var nm=document.createElement('b');nm.textContent=d.name;var sm=document.createElement('small');var n=K(d.files||{}).length;sm.textContent=when(d.saved)+(n?' · '+n+' file'+(n>1?'s':''):'');
+      top.appendChild(dots);top.appendChild(nm);top.appendChild(sm);
+      var bs=document.createElement('div');bs.className='db';
+      function b(t,cls,fn){var x=document.createElement('button');x.type='button';x.textContent=t;if(cls)x.className=cls;x.onclick=fn;bs.appendChild(x);return x}
+      b('Open','primary',function(){openDesign(d);close()});
+      b('Use look only',null,function(){useLook(d);close()}).title='Colours, fonts, effects and background. Keeps your text, links and pictures.';
+      b('Save over it',null,function(){var s=snapshot();save(Object.assign(d,s,{saved:Date.now()}),'Updated "'+d.name+'"')});
+      var armed=false,del=b('Delete',null,function(){if(!armed){armed=true;del.textContent='Tap again';setTimeout(function(){armed=false;del.textContent='Delete'},3000);return}
+        tx('readwrite',function(st){st.delete(d.id)}).then(list)});
+      card.appendChild(top);card.appendChild(bs);L.appendChild(card)})})}
+  function save(d,msg){return tx('readwrite',function(st){st.put(d)}).then(function(){toast(msg);return list()})
+    .catch(function(e){toast(/quota/i.test(String(e&&e.name||e))?'Not enough space in this browser. Delete an old design first.':'Couldn\'t save here (private window?)')})}
+  function close(){$('designs').hidden=true}
+  $('designsBtn').onclick=function(){$('designs').hidden=false;list().catch(function(){$('dList').textContent='Saving designs doesn\'t work in this browser (private window?). Use Download instead.'})};
+  document.querySelector('#designs .dclose').onclick=close;$('designs').addEventListener('click',function(e){if(e.target===this)close()});
+  $('dSave').onclick=function(){var name=$('dName').value.trim()||('design '+new Date().toLocaleDateString());
+    tx('readonly',function(st){return st.count()}).then(function(n){if(n>=12){toast('You have 12 saved designs. Delete one first.');return}
+      var s=snapshot();return save(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name.slice(0,40),saved:Date.now()},s),'Saved "'+name+'" ♡').then(function(){$('dName').value=''})})
+    .catch(function(){toast('Couldn\'t save here (private window?)')})};
+  $('dName').addEventListener('keydown',function(e){if(e.key==='Enter')$('dSave').click()});
+})();
 loadMe().then(function(){showAcct()});
 
 /* ---------- import / reset ---------- */
