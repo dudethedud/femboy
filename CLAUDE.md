@@ -15,7 +15,7 @@ favicon.ico, apple-touch-icon.png, icon-192/512.png, site.webmanifest   site ico
 dashboard/          the profile builder at femboii.com/dashboard
   template.js         THE page generator: buildPage(cfg, media, opts) + all options (PRESETS, FONTS, CHOICES, DEFAULTS)
   index.html          the builder UI (form is generated from the schema `S` inside it) + "Put it online" (Discord login, name request, upload)
-  admin.html          owner-only (Discord login with an ADMIN_IDS id, or ADMIN_KEY): approve page names, ban, map Discord roles -> ranks, preview submissions
+  admin.html          owner-only (Discord login with an ADMIN_IDS id, or ADMIN_KEY): publish/reject held submissions, take pages down, ban, map Discord roles -> ranks, preview submissions
 tools/build.js      build every <slug>.html, index.html and 404.html from profiles/
 tools/site.js       front page + 404 generators, ROLES (rank order), RESERVED slugs
 tools/intake.js     run by the submissions workflow: submission -> checked + ffmpeg-compressed files -> PR
@@ -42,12 +42,12 @@ profiles/<slug>/    one folder per profile page (source; no html in here)
 
 ## Adding a page (anyone in the Soft Hearts server)
 1. They open femboii.com/dashboard, build their page, press **Put it online** and **log in with Discord** (via sour's bot's Discord app; the bot checks they're in the server).
-2. They ask for a page name. sour gets an alert in the review channel and approves/declines it in admin.html. One page per Discord account; banned accounts can't log in.
-3. Approved: they press **Send my page**. Files upload as base64 pieces into D1 (limits: 45 MB total, background 25 MB, songs 15 MB, pictures 4–5 MB; 6 sends a day).
-4. Pressing Send makes the worker start the submissions workflow right away (workflow_dispatch via `GITHUB_TOKEN`; the 10-min cron is only a fallback). It opens a PR `submission/<slug>` containing only `profiles/<slug>/`: files checked by magic bytes, then compressed with ffmpeg (video -> 720p H.264 ≤45 s, songs -> 160k mp3, pictures resized per use; this also strips EXIF/GPS), settings limited to known options, rank from their roles. The PR body lists every bit of text on the page; the alert channel gets the PR link.
-5. **Review before publishing** (see Safety): preview it in admin.html, then press **publish** (the worker squash-merges the PR; build.yml regenerates the html; the bot DMs them) or **reject** (closes the PR, optional reason DM'd to them). Merging/closing on GitHub works too. A re-send updates the same PR.
-6. **Restyles publish themselves**: if a re-send of a live page changes only looks (choices, colours, fonts, numbers, switches, removing/reordering list items, reusing files already on the page) — `notStyleOnly()` in intake.js — the intake builds the html into the PR and squash-merges it; the alert says 🎨 and the bot DMs them. New/changed text, links or files always wait for review.
-7. **Text check** (`checkText()` in intake.js) flags ages under 13, emails, phone numbers, sexual words, slurs, name/school/address phrases and links outside `LINK_HOSTS`; flags go in the PR body (warning box), the Discord alert and admin.html (🚩). Flags are hints, not blocks.
+2. They pick a page name and get it **straight away** (no approval). `badName()` in worker.js refuses slurs, sexual words and hate terms (leetspeak-aware, e.g. n1gg4); the bot logs every refused try (🚫, masked) and every taken name (🆕) in the alert channel. One page per Discord account; banned accounts can't log in.
+3. They press **Send my page**. Files upload as base64 pieces into D1 (limits: 45 MB total, background 25 MB, songs 15 MB, pictures 4–5 MB; 6 sends a day).
+4. Pressing Send makes the worker start the submissions workflow right away (workflow_dispatch via `GITHUB_TOKEN`; the 10-min cron is only a fallback). It opens a PR `submission/<slug>` containing only `profiles/<slug>/`: files checked by magic bytes, then compressed with ffmpeg (video -> 720p H.264 ≤45 s, songs -> 160k mp3, pictures resized per use; this also strips EXIF/GPS), settings limited to known options, rank from their roles. The PR body lists every bit of text on the page.
+5. **Publishing is automatic**: if the text check finds nothing (or the send only changes looks — `notStyleOnly()` in intake.js), the intake builds the html into the PR and squash-merges it; the alert says 🆕 new / ✅ update / 🎨 restyle and the bot DMs them that it's live.
+6. **Flagged sends are held**: `checkText()` in intake.js flags ages under 13, emails, phone numbers, sexual words, slurs (leetspeak-aware), name/school/address phrases and links outside `LINK_HOSTS`. The PR stays open, the alert says 🚩 with the flags, the person is DM'd that sour will check it. sour reviews in admin.html and presses **publish** (worker squash-merges; build.yml regenerates html) or **reject** (closes the PR, optional reason DM'd). A re-send updates the same PR.
+7. **Pictures are not checked automatically.** If a bad page gets through, admin.html → **take down** (`/admin/takedown`): one commit on main deletes `profiles/<slug>/` and `<slug>.html`, closes open PRs for it, optionally bans the owner; the bot logs 🗑️.
 Media stays in the repo (GitHub Pages ~1 GB): D1 can't serve big files within the free Worker CPU limit, which is why only pending uploads live there. The intake refuses new pages past 900 MB.
 By hand: put `profile.json` + media in `profiles/<slug>/` (slug: lowercase `a-z 0-9 _ -`, max 32 chars, not in `RESERVED` in tools/site.js), set `_role`, run `node tools/build.js --all`, preview, PR.
 

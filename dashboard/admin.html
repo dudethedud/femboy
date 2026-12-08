@@ -14,7 +14,7 @@
   h1{font-size:22px}h1 span{color:var(--muted);font-weight:500}h2{font-size:16px;margin-bottom:10px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
   input,select,button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 11px}
-  button{cursor:pointer;background:var(--panel2)}button.primary{background:var(--accent);border-color:var(--accent);font-weight:600}button:disabled{opacity:.5}
+  button{cursor:pointer;background:var(--panel2)}button.primary{background:var(--accent);border-color:var(--accent);font-weight:600}button:disabled{opacity:.5}button.danger{color:var(--danger);border-color:rgba(255,107,122,.45)}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:140px}
   table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:500}
   td button{padding:4px 9px;font-size:12px}
@@ -41,7 +41,7 @@
   </div>
 
   <div class="card">
-    <h2>Page requests</h2>
+    <h2>Old page requests <span class="muted" style="font-size:12px;font-weight:400">(names are approved automatically now; offensive ones are blocked and logged in Discord)</span></h2>
     <table><thead><tr><th>person</th><th>wants</th><th>rank</th><th>asked</th><th></th></tr></thead><tbody id="reqs"><tr><td colspan="5" class="muted">log in first</td></tr></tbody></table>
   </div>
 
@@ -99,7 +99,9 @@ function load(){if(!KEY)return;
     j.accounts.forEach(function(a){var tr=document.createElement('tr');tr.appendChild(person(a));tr.appendChild(td(a.slug?'femboii.com/'+a.slug:(a.requested?'(asked for '+a.requested+')':'—')));
       tr.appendChild(td(a.rank));tr.appendChild(td(a.status,'st-'+a.status));var c=document.createElement('td');
       if(a.status==='banned')c.appendChild(btn('unban',function(){act('/admin/unban',{id:a.id})}));
-      else if(a.rank!=='owner')c.appendChild(btn('ban',function(){if(confirm('Ban '+(a.name||a.id)+'? They can\'t log in or send pages anymore. A page that\'s already live stays up until you remove it from GitHub.'))act('/admin/ban',{id:a.id})}));
+      if(a.slug&&a.rank!=='owner'){c.appendChild(btn('take down',function(){if(!confirm('Take femboii.com/'+a.slug+' off the site? It disappears in 1–2 minutes.'))return;
+        var ban=confirm('Also ban '+(a.name||a.id)+' so they can\'t put it back?\n\nOK = take down AND ban\nCancel = only take down');act('/admin/takedown',{slug:a.slug,ban:ban})},'danger'));c.appendChild(document.createTextNode(' '))}
+      if(a.status==='banned'){}else if(a.rank!=='owner')c.appendChild(btn('ban',function(){if(confirm('Ban '+(a.name||a.id)+'? They can\'t log in or send pages anymore. A page that\'s already live stays up until you remove it from GitHub.'))act('/admin/ban',{id:a.id})}));
       tr.appendChild(c);ac.appendChild(tr)})}).catch(function(e){err(e.message)});
   req('/admin/roles').then(function(j){ROLES=j.roles;MAP=j.map||{};RANKS=j.ranks;var tb=$('roles');
     if(!ROLES.length){empty(tb,2,'Couldn\'t read the server roles. Check the bot token and server id in Cloudflare.');return}tb.innerHTML='';

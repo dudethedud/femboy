@@ -162,9 +162,14 @@ const FLAGS = [
   ['slur', /\b(?:n[i1!]gg(?:a|er|uh)s?|f[a@]gg?(?:ot)?s?|tr[a@]nn(?:y|ies)|ret[a@]rd(?:ed|s)?|k[i1]kes?|sp[i1]cs?|ch[i1]nks?|dykes?)\b/i],
   ['real name / school / address', /\b(?:my (?:real )?name is|i go to|my school|\w+ (?:high|middle|elementary) school|\d+\s+\w+\s+(?:street|st|avenue|ave|road|rd)\b)/i],
 ];
+const LEET = { '0': 'o', '1': 'i', '!': 'i', '3': 'e', '4': 'a', '@': 'a', '5': 's', '$': 's', '7': 't', '8': 'b' };
+const deleet = t => t.toLowerCase().replace(/[01!34@57$8]/g, c => LEET[c]).replace(/(\w)[.\-_*]+(?=\w\b|\w[.\-_*])/g, '$1');   // n1gg4, n.i.g.g.a
 function checkText(cfg) {
   const flags = [];
-  for (const [label, t] of texts(cfg)) for (const [what, re] of FLAGS) { const m = re.exec(t); if (m) flags.push(`${what}? ${label}: "${m[0].trim().slice(0, 40)}"`); }
+  for (const [label, t] of texts(cfg)) for (const [what, re] of FLAGS) {
+    const m = re.exec(t) || ((what === 'slur' || what === 'sexual') && re.exec(deleet(t)));
+    if (m) flags.push(`${what}? ${label}: "${m[0].trim().slice(0, 40)}"`);
+  }
   for (const l of Array.isArray(cfg.links) ? cfg.links : []) {
     let host = ''; try { host = new URL(/^https?:\/\//i.test(l.url) ? l.url : 'https://' + l.url).hostname; } catch {}
     if (host && !LINK_HOSTS.test(host)) flags.push(`unknown website: ${host}`);
@@ -266,7 +271,9 @@ async function handle(sub) {
 
   let live = null; try { live = JSON.parse(fs.readFileSync(path.join(dir, 'profile.json'), 'utf8')); } catch {}
   const newFiles = Object.keys(out).filter(n => used.has(n)), flags = checkText(cfg);
-  const why = notStyleOnly(live, cfg, newFiles), auto = !why;   // a restyle adds no text, so any flag is on text that was already reviewed
+  const why = notStyleOnly(live, cfg, newFiles), change = !live ? 'new' : why ? 'update' : 'restyle';
+  // everything goes live by itself unless the text check found something; a restyle adds no text, so its flags were already live
+  const auto = !flags.length || !why;
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
   for (const [name, b] of Object.entries({ ...kept, ...out })) if (used.has(name)) { fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true }); fs.writeFileSync(path.join(dir, name), b); }
@@ -275,8 +282,8 @@ async function handle(sub) {
   if (dirSize(path.join(ROOT, 'profiles')) > SITE_BUDGET) throw new Error('the site is full (GitHub Pages limit). Ask sour to make room.');
   const body = summary(cfg, sub, Object.keys(out).filter(n => used.has(n)).map(n => ({ name: n, size: out[n].length }))
     .concat(Object.keys(kept).filter(n => used.has(n) && !out[n]).map(n => ({ name: n, size: kept[n].length, kept: true }))), flags)
-    + (auto ? '\n\n🎨 Only the look changed (no new text or pictures), so this was published automatically.' : '');
-  if (DRY) { console.log(body); console.log(auto ? 'AUTO-PUBLISH' : 'needs review: ' + why); return { pr: 'dry-run', auto, flags }; }
+    + (auto ? '\n\n✅ Nothing was flagged, so this was published automatically. Look through it anyway: pictures are not checked.' : '\n\n🚩 The text check flagged something, so this waits for you: publish or reject it in admin.html.');
+  if (DRY) { console.log(body); console.log(auto ? 'AUTO-PUBLISH (' + change + ')' : 'HELD: ' + flags.join(' | ')); return { pr: 'dry-run', auto, flags, change }; }
 
   git('add', '-A', `profiles/${sub.slug}`);
   git('-c', 'user.name=femboii submissions', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',
@@ -286,18 +293,18 @@ async function handle(sub) {
   const open = await gh(`/pulls?state=open&head=${owner}:submission/${sub.slug}`);
   let pr;
   if (open.length) { pr = open[0]; await gh(`/pulls/${pr.number}`, { method: 'PATCH', body: JSON.stringify({ body }) }); await gh(`/issues/${pr.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'They sent an updated version. The changes above are the new one.' }) }); }
-  else pr = await gh('/pulls', { method: 'POST', body: JSON.stringify({ title: `${live ? 'Update' : 'New page'}: femboii.com/${sub.slug}`, head: `submission/${sub.slug}`, base: 'main', body }) });
+  else pr = await gh('/pulls', { method: 'POST', body: JSON.stringify({ title: `${{ new: 'New page', update: 'Update', restyle: 'Restyle' }[change]}: femboii.com/${sub.slug}`, head: `submission/${sub.slug}`, base: 'main', body }) });
   if (auto) {
     // a merge made with the Actions token doesn't start build.yml, so the built html goes in with it
     execFileSync('node', [path.join(ROOT, 'tools', 'build.js'), '--all'], { cwd: ROOT, stdio: 'inherit' });
     git('add', '-A', '--', '*.html');
     try { git('-c', 'user.name=femboii build', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit', '-q', '-m', 'Rebuild pages'); } catch {}
     git('push', '-q', '-f', 'origin', `submission/${sub.slug}`);
-    await gh(`/pulls/${pr.number}/merge`, { method: 'PUT', body: JSON.stringify({ merge_method: 'squash', commit_title: `Restyle: femboii.com/${sub.slug} (published automatically)` }) });
+    await gh(`/pulls/${pr.number}/merge`, { method: 'PUT', body: JSON.stringify({ merge_method: 'squash', commit_title: `${{ new: 'New page', update: 'Update', restyle: 'Restyle' }[change]}: femboii.com/${sub.slug} (published automatically)` }) });
     await gh(`/git/refs/heads/submission/${sub.slug}`, { method: 'DELETE' }).catch(() => {});
   }
   git('checkout', '-q', 'main');
-  return { pr: pr.html_url, auto, flags };
+  return { pr: pr.html_url, auto, flags, change };
 }
 
 module.exports = { compress, cleanProfile, stripJpeg, SNIFF, checkText, notStyleOnly };
@@ -312,7 +319,7 @@ if (require.main === module) (async () => {
     try {
       const r = await handle(sub);
       console.log(`✓ ${sub.slug}: ${r.pr}${r.auto ? ' (published automatically)' : ''}${r.flags.length ? ' flags: ' + r.flags.join(' | ') : ''}`);
-      if (!DRY) await api('/queue/done', { method: 'POST', body: JSON.stringify({ id: sub.id, ok: true, pr: r.pr, auto: r.auto, msg: r.flags.join(' · ') }) });
+      if (!DRY) await api('/queue/done', { method: 'POST', body: JSON.stringify({ id: sub.id, ok: true, pr: r.pr, auto: r.auto, change: r.change, msg: r.flags.join(' · ') }) });
     } catch (e) {
       console.error(`✗ ${sub.slug}: ${e.message}`);
       try { if (!DRY) git('checkout', '-q', '-f', 'main'); } catch {}

@@ -93,7 +93,7 @@
 </header>
 <div class="layout">
   <div class="form" id="form">
-    <div class="note">Build your page and watch the preview. When you're done, hit <b>Put it online</b>: log in with Discord, pick your page name, and send it. sour checks every page before it goes live at femboii.com/yourname. <b>Download</b> keeps a copy for yourself; load its <b>profile.json</b> here later to edit your page.</div>
+    <div class="note">Build your page and watch the preview. When you're done, hit <b>Put it online</b>: log in with Discord, pick your page name, and send it. It goes live at femboii.com/yourname within a couple of minutes. <b>Download</b> keeps a copy for yourself; load its <b>profile.json</b> here later to edit your page.</div>
     <div class="note warnbox"><b>Stay safe:</b> everything on your page is public. Don't put your real name, age, school, exact location or photos of your face on it.</div>
     <div id="sections"></div>
   </div>
@@ -119,8 +119,8 @@
     <p>Pick your page name. Your page will be at <b>femboii.com/<span id="reqPrev">yourname</span></b>.</p>
     <p class="warn" id="reqReason"></p>
     <div class="slug"><span>femboii.com/</span><input id="reqSlug" type="text" maxlength="32" placeholder="yourname" autocomplete="off" spellcheck="false"></div>
-    <p class="hint">sour approves every name first. One page per person.</p>
-    <div class="mbtns"><button class="close">Cancel</button><button id="reqBtn" class="primary">Ask for this name</button></div>
+    <p class="hint">One page per person. You get the name straight away (as long as it's not offensive).</p>
+    <div class="mbtns"><button class="close">Cancel</button><button id="reqBtn" class="primary">Take this name</button></div>
   </div>
   <div class="st" id="stWait" hidden>
     <p>You asked for <b>femboii.com/<span id="waitSlug"></span></b>. sour will approve it soon. This box updates by itself when that happens (and the bot DMs you), then you can send your page here.</p>
@@ -134,7 +134,7 @@
   <div class="st" id="stSend" hidden>
     <p class="hint" id="liveHint">Editing your page? Press <b>Load my live page</b> first: it loads your current page, and pictures and songs you don't change stay as they are.</p>
     <p>Your page: <b>femboii.com/<span id="sendSlug"></span></b> · rank <b id="sendRank"></b>. Your page link was set to match.</p>
-    <p class="hint">Check the preview first. Everything on your page is public, so no real names, schools, exact locations or face photos. sour looks at every version before it goes live.</p>
+    <p class="hint">Check the preview first. Everything on your page is public, so no real names, schools, exact locations or face photos. It goes live automatically, but anything offensive gets flagged and held, and sour sees every change.</p>
     <div class="mbtns"><button id="loadLive">Load my live page</button><button class="close">Cancel</button><button id="subSend" class="primary">Send my page</button></div>
   </div>
   <div class="st" id="stUpload" hidden>
@@ -479,7 +479,7 @@ $('subSend').onclick=function(){var c=readCfg();c.slug=ME.slug;var B=bundle(c,'/
         done+=p.blob.size;var pc=Math.round(done/total*100);$('subBar').style.width=pc+'%';$('subMsg').textContent='Uploading… '+pc+'%';return next(k+1,0)})
       .catch(function(e){if(tries<3&&!/expired|bad/.test(e.message))return new Promise(function(r){setTimeout(r,1500*(tries+1))}).then(function(){return next(k,tries+1)});throw e})}
     return next(0,0)}).then(function(){$('subBar').style.width='100%';
-    $('subMsg').textContent='Sent! sour will look at it soon. Once it\'s approved, it goes live at femboii.com/'+ME.slug+'. Want to change something? Edit it and press Put it online again.';
+    $('subMsg').textContent='Sent! It goes live at femboii.com/'+ME.slug+' in a couple of minutes (you get a DM). If something gets flagged, sour checks it first. Want to change something? Edit it and press Put it online again.';
     $('subDone').hidden=false}).catch(function(e){show('stSend');subFail(e)})};
 /* ---------- theme gallery + match my background ---------- */
 (function(){var sel=$('i_preset');if(!sel)return;var lab=sel.closest('label');
