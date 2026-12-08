@@ -1,0 +1,115 @@
+{
+  "_v": 2,
+  "_role": "admin",
+  "preset": "Death (teal)",
+  "slug": "yisangjeogin",
+  "displayName": "YI SANG",
+  "username": "yisangjeogin.",
+  "pronouns": "ideal/guy",
+  "location": "",
+  "footer": "the NO.1 sinner.",
+  "nameSize": 42,
+  "bodyFont": "Poppins",
+  "textAlign": "center",
+  "cardPos": "center",
+  "layout": "classic",
+  "cardWidth": 400,
+  "cardRadius": 40,
+  "cardOpacity": 0.22,
+  "cardBlur": 0,
+  "cardBorder": true,
+  "glow": 0.6,
+  "tilt": true,
+  "entrance": "fade",
+  "avatarSize": 94,
+  "avatarShape": "circle",
+  "avatarRing": "static",
+  "avatarFloat": false,
+  "bgBrightness": 1,
+  "bgBlur": 0,
+  "overlay": "none",
+  "particleAmount": 1.9,
+  "cursor": "dot-ring",
+  "trail": "none",
+  "badgeShape": "rounded",
+  "badges": [
+    {
+      "text": "",
+      "tip": "THE NO.1 SINNER"
+    }
+  ],
+  "bio": [
+    "\"Have you heard of the taxidermied genius?\""
+  ],
+  "typewriter": true,
+  "titles": [],
+  "links": [
+    {
+      "type": "discord",
+      "url": "discord.gg/femboii",
+      "label": "participate. i'll guide you on."
+    }
+  ],
+  "linkStyle": "buttons",
+  "tracks": [
+    {
+      "name": ""
+    }
+  ],
+  "useVideoSound": false,
+  "player": "hidden",
+  "volume": 1,
+  "discordId": "1511587940990718095",
+  "presence": true,
+  "discordAvatar": true,
+  "fadeIn": 4.5,
+  "crossfade": 0,
+  "showViews": true,
+  "viewsPos": "card",
+  "glass": "classic",
+  "scrollStyle": "flow",
+  "enterOn": true,
+  "enterText": "I'm Yi Sang.",
+  "enterSub": "My name is all I have to say.",
+  "enterStyle": "black",
+  "aboutOn": true,
+  "aboutTitle": "Name yi sang. call me Yi.",
+  "aboutText": "",
+  "facts": [],
+  "gallery": [],
+  "gamesTitle": "favourite games",
+  "games": [],
+  "showStaff": false,
+  "staffTitle": "staff",
+  "embedDesc": "",
+  "animBg": "none",
+  "cardBorderStyle": "none",
+  "clickFx": "ripple",
+  "favsTitle": "favourites",
+  "favs": [],
+  "customTitle": "",
+  "customText": "",
+  "accent": "#5f95ec",
+  "accent2": "#89abfb",
+  "bg": "#000000",
+  "text": "#eceff4",
+  "muted": "#f0f6ff",
+  "card": "#a5c3e4",
+  "nameFont": "Cinzel",
+  "particles": "rain",
+  "fog": true,
+  "nameEffect": "glitch",
+  "videoTrackName": "",
+  "factsTitle": "",
+  "galleryTitle": "",
+  "_media": {
+    "background": "background.mp4",
+    "badges": [
+      "badges/badge-1.webp"
+    ],
+    "tracks": [
+      "music/track-1.mp3"
+    ],
+    "bgType": "video"
+  }
+}
