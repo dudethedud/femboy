@@ -153,8 +153,9 @@ function texts(cfg) {
 }
 const LINK_HOSTS = /(^|\.)(discord\.gg|discord\.com|discordapp\.com|youtube\.com|youtu\.be|tiktok\.com|instagram\.com|twitter\.com|x\.com|twitch\.tv|kick\.com|spotify\.com|soundcloud\.com|github\.com|steamcommunity\.com|roblox\.com|reddit\.com|pinterest\.com|tumblr\.com|bsky\.app|threads\.net|last\.fm|music\.apple\.com|guns\.lol|femboii\.com|ko-fi\.com|linktr\.ee|carrd\.co|throne\.com|letterboxd\.com|myanimelist\.net|anilist\.co|osu\.ppy\.sh|vrchat\.com|deviantart\.com|artstation\.com|bandcamp\.com)$/i;
 const FLAGS = [
-  ['age', /\b(?:i'?m|im|i am|who'?s|whos|age(?:d)?\s*[:=-]?)\s*(?:1[0-9]|[1-9])\b(?!\s*(?:k|%|cm|ft|kg|lb|m\b))/i],
-  ['age', /\b(?:1[0-9]|[2-9][0-9])\s*(?:y\/?o\b|yrs?\b|years?\s*old)/i],
+  // ages are allowed (sour's call); under 13 is flagged because Discord itself requires 13+
+  ['under 13', /\b(?:i'?m|im|i am|who'?s|whos|age(?:d)?\s*[:=-]?)\s*(?:1[0-2]|[1-9])\b(?!\s*(?:k|%|cm|ft|kg|lb|m\b|\d))/i],
+  ['under 13', /\b(?:1[0-2]|[1-9])\s*(?:y\/?o\b|yrs?\b|years?\s*old)/i],
   ['email', /[\w.+-]+@[\w-]+\.[a-z]{2,}/i],
   ['phone number', /(?:\+?\d[\s().-]*){9,}/],
   ['sexual', /\b(?:nsfw|porn\w*|onlyfans|nudes?|horny|sexy|18\+|lewd|hentai|kinky?)\b/i],
@@ -168,7 +169,7 @@ function checkText(cfg) {
     let host = ''; try { host = new URL(/^https?:\/\//i.test(l.url) ? l.url : 'https://' + l.url).hostname; } catch {}
     if (host && !LINK_HOSTS.test(host)) flags.push(`unknown website: ${host}`);
   }
-  for (const k of ['facts']) for (const f of Array.isArray(cfg[k]) ? cfg[k] : []) if (/\bage\b/i.test(f.k || '') && /\d/.test(f.v || '')) flags.push(`age? facts: "${String(f.k).slice(0, 20)}: ${String(f.v).slice(0, 20)}"`);
+  for (const k of ['facts']) for (const f of Array.isArray(cfg[k]) ? cfg[k] : []) if (/\bage\b/i.test(f.k || '') && /^\D*(?:1[0-2]|[1-9])\D*$/.test(f.v || '')) flags.push(`under 13? facts: "${String(f.k).slice(0, 20)}: ${String(f.v).slice(0, 20)}"`);
   return [...new Set(flags)].slice(0, 12);
 }
 
@@ -206,7 +207,7 @@ function summary(cfg, sub, files, flags = []) {
   const text = lines.join('\n').replace(/~{3,}/g, '~~');
   return `New page submission for **femboii.com/${sub.slug}** · rank **${S.roleOf(sub.role)}** (from their Discord roles).
 ${flags.length ? `\n> [!WARNING]\n> **Check these before publishing:**\n${flags.map(f => `> - ${f.replace(/[\r\n]/g, ' ')}`).join('\n')}\n` : ''}
-**Before merging, check:** nothing hateful or sexual, no real names, ages, schools, exact locations, face photos, phone numbers or emails. Pictures are in the *Files changed* tab.
+**Before merging, check:** nothing hateful or sexual, no real names, schools, exact locations, face photos, phone numbers or emails. Pictures are in the *Files changed* tab.
 Preview it as it will look: femboii.com/dashboard/admin.html → Submissions → preview.
 
 #### Every bit of text on the page
