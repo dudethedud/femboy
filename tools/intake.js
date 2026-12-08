@@ -79,7 +79,7 @@ function jpegOrientation(b) {
   return 1;
 }
 const ORIENT = { 2: 'hflip', 3: 'hflip,vflip', 4: 'vflip', 5: 'transpose=0', 6: 'transpose=1', 7: 'transpose=3', 8: 'transpose=2' };
-const MAXW = { avatar: 512, background: 1920, preview: 1200, cursor: 64, badges: 128, gallery: 1600, games: 384 };
+const MAXW = { avatar: 512, background: 1920, preview: 1200, cursor: 64, badges: 128, gallery: 1600, games: 384, favs: 512 };
 // untrusted files: force the input format, allow only local files, and give ffmpeg no secrets in its environment
 const IN_FMT = { mp4: 'mov', webm: 'matroska', jpg: 'image2', png: 'image2', webp: 'image2', mp3: 'mp3', m4a: 'mov', ogg: 'ogg', wav: 'wav', aac: 'aac' };
 function ffmpeg(input, ext, args, outExt, inArgs = []) {
@@ -117,7 +117,7 @@ const SITE_BUDGET = 900 * 1048576;                                   // GitHub P
 function dirSize(d) { let n = 0; if (!fs.existsSync(d)) return 0; for (const e of fs.readdirSync(d, { withFileTypes: true })) n += e.isDirectory() ? dirSize(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).size; return n; }
 
 /* ---------- settings ---------- */
-const LISTS = ['badges', 'links', 'tracks', 'facts', 'games', 'gallery', 'bio', 'titles'];
+const LISTS = ['badges', 'links', 'tracks', 'facts', 'games', 'favs', 'gallery', 'bio', 'titles'];
 function cleanProfile(raw, sub, names) {
   const o = JSON.parse(raw), c = {};
   // every setting the template reads: DEFAULTS, the per-preset colours/fonts/effects, and a few titles with built-in fallbacks
@@ -133,14 +133,73 @@ function cleanProfile(raw, sub, names) {
   const media = {
     avatar: one(M.avatar), background: one(M.background), poster: one(M.poster), cursor: one(M.cursor), ogImage: one(M.ogImage),
     badges: list(M.badges, (c.badges || []).length), tracks: list(M.tracks, (c.tracks || []).length),
-    gallery: list(M.gallery, (c.gallery || []).length), games: list(M.games, (c.games || []).length),
+    gallery: list(M.gallery, (c.gallery || []).length), games: list(M.games, (c.games || []).length), favs: list(M.favs, (c.favs || []).length),
   };
   media.bgType = /\.(mp4|webm)$/.test(media.background) ? 'video' : 'image';
   for (const k of Object.keys(media)) if (media[k] === '' || (Array.isArray(media[k]) && !media[k].some(Boolean))) delete media[k];
   return Object.assign({ _v: 2, _role: S.roleOf(sub.role) }, c, { _media: media });
 }
 
-function summary(cfg, sub, files) {
+/* ---------- text check: things sour should look at before publishing ---------- */
+// every piece of visible text on the page, as [label, text]
+function texts(cfg) {
+  const out = [];
+  for (const [k, v] of Object.entries(cfg)) {
+    if (k.startsWith('_') || typeof v === 'boolean' || typeof v === 'number' || k in T.CHOICES || ['preset', 'slug', 'nameFont', 'bodyFont', 'discordId'].includes(k)) continue;
+    if (Array.isArray(v)) v.forEach((x, i) => x && typeof x === 'object' ? Object.entries(x).forEach(([kk, vv]) => out.push([`${k}[${i}].${kk}`, String(vv ?? '')])) : out.push([`${k}[${i}]`, String(x ?? '')]));
+    else if (typeof v === 'string' && !/^#[0-9a-f]{6}$/i.test(v)) out.push([k, v]);
+  }
+  return out.filter(([, t]) => t.trim());
+}
+const LINK_HOSTS = /(^|\.)(discord\.gg|discord\.com|discordapp\.com|youtube\.com|youtu\.be|tiktok\.com|instagram\.com|twitter\.com|x\.com|twitch\.tv|kick\.com|spotify\.com|soundcloud\.com|github\.com|steamcommunity\.com|roblox\.com|reddit\.com|pinterest\.com|tumblr\.com|bsky\.app|threads\.net|last\.fm|music\.apple\.com|guns\.lol|femboii\.com|ko-fi\.com|linktr\.ee|carrd\.co|throne\.com|letterboxd\.com|myanimelist\.net|anilist\.co|osu\.ppy\.sh|vrchat\.com|deviantart\.com|artstation\.com|bandcamp\.com)$/i;
+const FLAGS = [
+  // ages are allowed (sour's call); under 13 is flagged because Discord itself requires 13+
+  ['under 13', /\b(?:i'?m|im|i am|who'?s|whos|age(?:d)?\s*[:=-]?)\s*(?:1[0-2]|[1-9])\b(?!\s*(?:k|%|cm|ft|kg|lb|m\b|\d))/i],
+  ['under 13', /\b(?:1[0-2]|[1-9])\s*(?:y\/?o\b|yrs?\b|years?\s*old)/i],
+  ['email', /[\w.+-]+@[\w-]+\.[a-z]{2,}/i],
+  ['phone number', /(?:\+?\d[\s().-]*){9,}/],
+  ['sexual', /\b(?:nsfw|porn\w*|onlyfans|nudes?|horny|sexy|18\+|lewd|hentai|kinky?)\b/i],
+  ['slur', /\b(?:n[i1!]gg(?:a|er|uh)s?|f[a@]gg?(?:ot)?s?|tr[a@]nn(?:y|ies)|ret[a@]rd(?:ed|s)?|k[i1]kes?|sp[i1]cs?|ch[i1]nks?|dykes?)\b/i],
+  ['real name / school / address', /\b(?:my (?:real )?name is|i go to|my school|\w+ (?:high|middle|elementary) school|\d+\s+\w+\s+(?:street|st|avenue|ave|road|rd)\b)/i],
+];
+const LEET = { '0': 'o', '1': 'i', '!': 'i', '3': 'e', '4': 'a', '@': 'a', '5': 's', '$': 's', '7': 't', '8': 'b' };
+const deleet = t => t.toLowerCase().replace(/[01!34@57$8]/g, c => LEET[c]).replace(/(\w)[.\-_*]+(?=\w\b|\w[.\-_*])/g, '$1');   // n1gg4, n.i.g.g.a
+function checkText(cfg) {
+  const flags = [];
+  for (const [label, t] of texts(cfg)) for (const [what, re] of FLAGS) {
+    const m = re.exec(t) || ((what === 'slur' || what === 'sexual') && re.exec(deleet(t)));
+    if (m) flags.push(`${what}? ${label}: "${m[0].trim().slice(0, 40)}"`);
+  }
+  for (const l of Array.isArray(cfg.links) ? cfg.links : []) {
+    let host = ''; try { host = new URL(/^https?:\/\//i.test(l.url) ? l.url : 'https://' + l.url).hostname; } catch {}
+    if (host && !LINK_HOSTS.test(host)) flags.push(`unknown website: ${host}`);
+  }
+  for (const k of ['facts']) for (const f of Array.isArray(cfg[k]) ? cfg[k] : []) if (/\bage\b/i.test(f.k || '') && /^\D*(?:1[0-2]|[1-9])\D*$/.test(f.v || '')) flags.push(`under 13? facts: "${String(f.k).slice(0, 20)}: ${String(f.v).slice(0, 20)}"`);
+  return [...new Set(flags)].slice(0, 12);
+}
+
+/* ---------- restyle only? then it can go live without review ---------- */
+const STYLE_KEYS = new Set([...Object.keys(T.CHOICES), ...Object.values(T.PRESETS).flatMap(Object.keys), 'preset', 'nameFont', 'bodyFont']);
+const mediaPaths = M => M && typeof M === 'object' ? [M.avatar, M.background, M.poster, M.cursor, M.ogImage, ...['badges', 'tracks', 'gallery', 'games', 'favs'].flatMap(k => Array.isArray(M[k]) ? M[k] : [])].filter(Boolean) : [];
+// '' = only looks changed (colours, fonts, effects, layout, switches, removing/reordering things); otherwise why not
+function notStyleOnly(live, cfg, newFiles) {
+  if (!live) return 'new page';
+  if (newFiles.length) return 'new files';
+  const J = JSON.stringify, skip = new Set(['_media', '_role', '_v', '_files', 'slug', 'discordId']);
+  for (const k of new Set([...Object.keys(live), ...Object.keys(cfg)])) {
+    if (skip.has(k)) continue;
+    const a = k in live ? live[k] : T.DEFAULTS[k], b = k in cfg ? cfg[k] : T.DEFAULTS[k];
+    if (J(a) === J(b) || b === '' || b == null) continue;
+    if (Array.isArray(b)) { const pool = (Array.isArray(a) ? a : []).map(x => J(x)); if (b.every(x => pool.includes(J(x)))) continue; return `changed ${k}`; }
+    if (typeof b === 'boolean' || typeof b === 'number' || STYLE_KEYS.has(k) || /^#[0-9a-f]{6}$/i.test(String(b))) continue;
+    return `changed ${k}`;
+  }
+  const had = new Set(mediaPaths(live._media));
+  for (const p of mediaPaths(cfg._media)) if (!had.has(p)) return 'new picture';
+  return '';
+}
+
+function summary(cfg, sub, files, flags = []) {
   const lines = [];
   const show = (k, v) => { v = String(v ?? '').trim(); if (v && !/^#[0-9a-f]{6}$/i.test(v)) lines.push(`${k}: ${v.replace(/\n/g, ' / ')}`); };
   for (const [k, v] of Object.entries(cfg)) {
@@ -152,8 +211,8 @@ function summary(cfg, sub, files) {
   const fence = '~~~~~~';
   const text = lines.join('\n').replace(/~{3,}/g, '~~');
   return `New page submission for **femboii.com/${sub.slug}** · rank **${S.roleOf(sub.role)}** (from their Discord roles).
-
-**Before merging, check:** nothing hateful or sexual, no real names, ages, schools, exact locations, face photos, phone numbers or emails. Pictures are in the *Files changed* tab.
+${flags.length ? `\n> [!WARNING]\n> **Check these before publishing:**\n${flags.map(f => `> - ${f.replace(/[\r\n]/g, ' ')}`).join('\n')}\n` : ''}
+**Before merging, check:** nothing hateful or sexual, no real names, schools, exact locations, face photos, phone numbers or emails. Pictures are in the *Files changed* tab.
 Preview it as it will look: femboii.com/dashboard/admin.html → Submissions → preview.
 
 #### Every bit of text on the page
@@ -198,7 +257,7 @@ async function handle(sub) {
   const dir = path.join(ROOT, 'profiles', sub.slug);
   if (!DRY) { git('fetch', '-q', 'origin', 'main'); git('checkout', '-q', '-B', `submission/${sub.slug}`, 'origin/main'); }
   const kept = {}, M = (raw._media && typeof raw._media === 'object') ? raw._media : {};
-  const refs = [M.avatar, M.background, M.poster, M.cursor, M.ogImage, ...['badges', 'tracks', 'gallery', 'games'].flatMap(k => Array.isArray(M[k]) ? M[k] : [])];
+  const refs = [M.avatar, M.background, M.poster, M.cursor, M.ogImage, ...['badges', 'tracks', 'gallery', 'games', 'favs'].flatMap(k => Array.isArray(M[k]) ? M[k] : [])];
   for (const p of refs) {
     if (typeof p !== 'string' || !p || out[p] || kept[p] || !/^[a-z0-9_\-/.]+$/i.test(p) || p.includes('..') || p.startsWith('/')) continue;
     const f = path.join(dir, p);
@@ -208,8 +267,13 @@ async function handle(sub) {
   T.buildPage(cfg, cfg._media, { base: true });     // throws if something is badly broken
   // only keep files the page actually uses
   const used = new Set([cfg._media.avatar, cfg._media.background, cfg._media.poster, cfg._media.cursor, cfg._media.ogImage,
-    ...(cfg._media.badges || []), ...(cfg._media.tracks || []), ...(cfg._media.gallery || []), ...(cfg._media.games || [])].filter(Boolean));
+    ...(cfg._media.badges || []), ...(cfg._media.tracks || []), ...(cfg._media.gallery || []), ...(cfg._media.games || []), ...(cfg._media.favs || [])].filter(Boolean));
 
+  let live = null; try { live = JSON.parse(fs.readFileSync(path.join(dir, 'profile.json'), 'utf8')); } catch {}
+  const newFiles = Object.keys(out).filter(n => used.has(n)), flags = checkText(cfg);
+  const why = notStyleOnly(live, cfg, newFiles), change = !live ? 'new' : why ? 'update' : 'restyle';
+  // everything goes live by itself unless the text check found something; a restyle adds no text, so its flags were already live
+  const auto = !flags.length || !why;
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
   for (const [name, b] of Object.entries({ ...kept, ...out })) if (used.has(name)) { fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true }); fs.writeFileSync(path.join(dir, name), b); }
@@ -217,8 +281,9 @@ async function handle(sub) {
   execFileSync('node', [path.join(ROOT, 'tools', 'build.js'), sub.slug, '--check'], { stdio: 'inherit' });
   if (dirSize(path.join(ROOT, 'profiles')) > SITE_BUDGET) throw new Error('the site is full (GitHub Pages limit). Ask sour to make room.');
   const body = summary(cfg, sub, Object.keys(out).filter(n => used.has(n)).map(n => ({ name: n, size: out[n].length }))
-    .concat(Object.keys(kept).filter(n => used.has(n) && !out[n]).map(n => ({ name: n, size: kept[n].length, kept: true }))));
-  if (DRY) { console.log(body); return 'dry-run'; }
+    .concat(Object.keys(kept).filter(n => used.has(n) && !out[n]).map(n => ({ name: n, size: kept[n].length, kept: true }))), flags)
+    + (auto ? '\n\n✅ Nothing was flagged, so this was published automatically. Look through it anyway: pictures are not checked.' : '\n\n🚩 The text check flagged something, so this waits for you: publish or reject it in admin.html.');
+  if (DRY) { console.log(body); console.log(auto ? 'AUTO-PUBLISH (' + change + ')' : 'HELD: ' + flags.join(' | ')); return { pr: 'dry-run', auto, flags, change }; }
 
   git('add', '-A', `profiles/${sub.slug}`);
   git('-c', 'user.name=femboii submissions', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',
@@ -228,12 +293,21 @@ async function handle(sub) {
   const open = await gh(`/pulls?state=open&head=${owner}:submission/${sub.slug}`);
   let pr;
   if (open.length) { pr = open[0]; await gh(`/pulls/${pr.number}`, { method: 'PATCH', body: JSON.stringify({ body }) }); await gh(`/issues/${pr.number}/comments`, { method: 'POST', body: JSON.stringify({ body: 'They sent an updated version. The changes above are the new one.' }) }); }
-  else pr = await gh('/pulls', { method: 'POST', body: JSON.stringify({ title: `New page: femboii.com/${sub.slug}`, head: `submission/${sub.slug}`, base: 'main', body }) });
+  else pr = await gh('/pulls', { method: 'POST', body: JSON.stringify({ title: `${{ new: 'New page', update: 'Update', restyle: 'Restyle' }[change]}: femboii.com/${sub.slug}`, head: `submission/${sub.slug}`, base: 'main', body }) });
+  if (auto) {
+    // a merge made with the Actions token doesn't start build.yml, so the built html goes in with it
+    execFileSync('node', [path.join(ROOT, 'tools', 'build.js'), '--all'], { cwd: ROOT, stdio: 'inherit' });
+    git('add', '-A', '--', '*.html');
+    try { git('-c', 'user.name=femboii build', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit', '-q', '-m', 'Rebuild pages'); } catch {}
+    git('push', '-q', '-f', 'origin', `submission/${sub.slug}`);
+    await gh(`/pulls/${pr.number}/merge`, { method: 'PUT', body: JSON.stringify({ merge_method: 'squash', commit_title: `${{ new: 'New page', update: 'Update', restyle: 'Restyle' }[change]}: femboii.com/${sub.slug} (published automatically)` }) });
+    await gh(`/git/refs/heads/submission/${sub.slug}`, { method: 'DELETE' }).catch(() => {});
+  }
   git('checkout', '-q', 'main');
-  return pr.html_url;
+  return { pr: pr.html_url, auto, flags, change };
 }
 
-module.exports = { compress, cleanProfile, stripJpeg, SNIFF };
+module.exports = { compress, cleanProfile, stripJpeg, SNIFF, checkText, notStyleOnly };
 if (require.main === module) (async () => {
   if (!API || !KEY) { console.log('API or ACTION_KEY not set, nothing to do'); return; }
   const { subs } = await (await api('/queue')).json();
@@ -243,9 +317,9 @@ if (require.main === module) (async () => {
   for (const sub of subs) {
     try { await api('/queue/take', { method: 'POST', body: JSON.stringify({ id: sub.id }) }); } catch { continue; }
     try {
-      const pr = await handle(sub);
-      console.log(`✓ ${sub.slug}: ${pr}`);
-      if (!DRY) await api('/queue/done', { method: 'POST', body: JSON.stringify({ id: sub.id, ok: true, pr }) });
+      const r = await handle(sub);
+      console.log(`✓ ${sub.slug}: ${r.pr}${r.auto ? ' (published automatically)' : ''}${r.flags.length ? ' flags: ' + r.flags.join(' | ') : ''}`);
+      if (!DRY) await api('/queue/done', { method: 'POST', body: JSON.stringify({ id: sub.id, ok: true, pr: r.pr, auto: r.auto, change: r.change, msg: r.flags.join(' · ') }) });
     } catch (e) {
       console.error(`✗ ${sub.slug}: ${e.message}`);
       try { if (!DRY) git('checkout', '-q', '-f', 'main'); } catch {}

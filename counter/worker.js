@@ -50,6 +50,7 @@ const FILE_RULES = [
   [/^badges\/badge-(?:[1-9]|[1-3][0-9])\.([a-z0-9]+)$/, IMG, 1 * MB],
   [/^gallery\/pic-(?:[1-9]|[1-3][0-9])\.([a-z0-9]+)$/, IMG, 5 * MB],
   [/^games\/game-(?:[1-9]|[1-3][0-9])\.([a-z0-9]+)$/, IMG, 2 * MB],
+  [/^favs\/fav-(?:[1-9]|[1-3][0-9])\.([a-z0-9]+)$/, IMG, 2 * MB],
   [/^music\/track-(?:[1-9]|[1-3][0-9])\.([a-z0-9]+)$/, AUD, 15 * MB],
 ];
 function fileRule(name) {
@@ -206,13 +207,15 @@ export default {
             const page = await fetch(`${site}/${slug}`, { method: 'HEAD' }).catch(() => null);
             if (page && page.ok) return json({ error: 'That name is taken. Try another one.' }, 409);
           }
-          if (isAdmin(env, me.id)) {   // the owner doesn't need to approve their own name
-            await DB.prepare("UPDATE accounts SET status = 'approved', slug = ?, requested = ?, reason = NULL, updated = ? WHERE id = ?").bind(slug, slug, Date.now(), me.id).run();
-            return json(publicMe(env, { ...me, status: 'approved', slug, requested: slug, reason: null }));
+          const bad = badName(slug);
+          if (bad) {
+            alert(`🚫 **${md(me.name)}** (<@${me.id}>) tried to take a page name that isn't allowed: \`${mask(slug)}\` (${bad})`);
+            return json({ error: 'That name isn\'t allowed. Pick something else.' }, 400);
           }
-          await DB.prepare("UPDATE accounts SET status = 'requested', requested = ?, reason = NULL, updated = ? WHERE id = ?").bind(slug, Date.now(), me.id).run();
-          alert(`📝 **${md(me.name)}** wants a page: **femboii.com/${slug}**\nApprove or decline: ${site}/dashboard/admin.html`);
-          return json(publicMe(env, { ...me, status: 'requested', requested: slug, reason: null }));
+          // names are approved straight away; the filter above keeps out slurs and sexual words
+          await DB.prepare("UPDATE accounts SET status = 'approved', slug = ?, requested = ?, reason = NULL, updated = ? WHERE id = ?").bind(slug, slug, Date.now(), me.id).run();
+          if (!isAdmin(env, me.id)) alert(`🆕 **${md(me.name)}** (<@${me.id}>) took **femboii.com/${slug}**`);
+          return json(publicMe(env, { ...me, status: 'approved', slug, requested: slug, reason: null }));
         }
         return json({ error: 'not found' }, 404);
       }
@@ -272,9 +275,9 @@ export default {
           if (!f || !Number.isInteger(i) || i < 0 || i >= f.n) return json({ error: 'bad piece' }, 400);
           const expect = b64len(i < f.n - 1 ? CHUNK : f.size - CHUNK * (f.n - 1));
           const len = Number(req.headers.get('Content-Length') || 0);
-          if (len && len !== expect) return json({ error: 'bad size' }, 400);
+          if (len && len !== expect) { ctx.waitUntil(logFail(env, `chunk ${sub.slug} ${name} #${i}: length ${len}, want ${expect}`)); return json({ error: 'bad size' }, 400); }
           const text = await req.text();
-          if (text.length !== expect) return json({ error: 'bad size' }, 400);
+          if (text.length !== expect) { ctx.waitUntil(logFail(env, `chunk ${sub.slug} ${name} #${i}: got ${text.length}, want ${expect}`)); return json({ error: 'bad size' }, 400); }
           await DB.prepare('INSERT OR REPLACE INTO chunks (sub, name, i, data) VALUES (?, ?, ?, ?)').bind(sub.id, name, i, text).run();
           return json({ ok: true });
         }
@@ -290,7 +293,8 @@ export default {
             if (!g || g.c !== f.n || g.s !== want) return json({ error: `${f.name} didn't upload completely. Please try again.` }, 400);
           }
           await DB.prepare("UPDATE subs SET status = 'ready', updated = ? WHERE id = ?").bind(Date.now(), sub.id).run();
-          alert(`📬 New version of **femboii.com/${sub.slug}** sent for review. A pull request appears in about 10 minutes.\nPreview: ${site}/dashboard/admin.html`);
+          ctx.waitUntil(startIntake(env));   // don't wait for the 10-minute schedule
+          alert(`📬 **femboii.com/${sub.slug}** sent a new version. It's checked and published in a minute or two.`);
           return json({ ok: true, slug: sub.slug });
         }
         return json({ error: 'not found' }, 404);
@@ -315,8 +319,18 @@ export default {
           const b = await body();
           const pr = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/.test(String(b.pr || '')) ? b.pr : null;
           const s = await DB.prepare("UPDATE subs SET status = ?, pr = ?, msg = ?, updated = ? WHERE id = ? AND status = 'taken' RETURNING slug")
-            .bind(b.ok ? 'pr' : 'failed', pr, String(b.msg || '').slice(0, 500), Date.now(), String(b.id || '')).first();
-          if (s) alert(b.ok ? `✅ Pull request ready for **femboii.com/${s.slug}**: ${pr}` : `⚠️ The page for **femboii.com/${s.slug}** couldn't be processed: ${md(String(b.msg || '').slice(0, 200))}`);
+            .bind(!b.ok ? 'failed' : b.auto ? 'merged' : 'pr', pr, String(b.msg || '').slice(0, 500), Date.now(), String(b.id || '')).first();
+          const flags = b.ok && b.msg ? `\n🚩 **Check:** ${String(b.msg).split(' · ').slice(0, 5).map(md).join(' · ')}` : '';
+          const acct = s ? await DB.prepare('SELECT id FROM accounts WHERE slug = ?').bind(s.slug).first() : null;
+          const what = { new: 'new page', update: 'updated their page', restyle: 'restyled their page' }[b.change] || 'page';
+          if (s && b.ok && b.auto) {
+            // everything is published automatically; this log is how sour sees every change
+            alert(`${b.change === 'restyle' ? '🎨' : b.change === 'new' ? '🆕' : '✅'} **femboii.com/${s.slug}** ${what}, published automatically${acct ? ` (<@${acct.id}>)` : ''} · ${site}/${s.slug} · changes: ${pr}${flags}`);
+            if (acct) ctx.waitUntil(discordDM(env, acct.id, `Your page is live at ${site}/${s.slug} in a minute or two ♡`));
+          } else if (s && b.ok) {
+            alert(`🚩 **femboii.com/${s.slug}** ${what}: **held for review**${acct ? ` (<@${acct.id}>)` : ''}${flags}\nPublish or reject: ${site}/dashboard/admin.html · ${pr}`);
+            if (acct) ctx.waitUntil(discordDM(env, acct.id, `Your page for femboii.com/${s.slug} needs a quick check from sour before it goes live (something in the text got flagged). You'll get a message when it's done.`));
+          } else if (s) alert(`⚠️ The page for **femboii.com/${s.slug}** couldn't be processed: ${md(String(b.msg || '').slice(0, 200))}`);
           return json({ ok: true });
         }
         return json({ error: 'not found' }, 404);
@@ -384,6 +398,57 @@ export default {
           const { results } = await DB.prepare("SELECT id, slug, role, status, created, updated, bytes, pr, msg FROM subs WHERE status != 'uploading' OR updated > ? ORDER BY created DESC LIMIT 60").bind(Date.now() - 3 * 3600_000).all();
           return json({ subs: results });
         }
+        if (req.method === 'POST' && (p === '/admin/publish' || p === '/admin/reject')) {
+          if (!env.GITHUB_TOKEN) return json({ error: 'No GITHUB_TOKEN saved in Cloudflare yet.' }, 500);
+          const b = await body(), publish = p === '/admin/publish';
+          const sub = await DB.prepare("SELECT id, slug, pr FROM subs WHERE id = ? AND status = 'pr'").bind(String(b.id || '')).first();
+          if (!sub) return json({ error: 'That submission has no open pull request.' }, 404);
+          const m = new RegExp(`^https://github\\.com/${REPO.replace('.', '\\.')}/pull/(\\d+)$`).exec(sub.pr || '');
+          if (!m) return json({ error: 'Unknown pull request link.' }, 400);
+          const pr = await github(env, `/pulls/${m[1]}`);
+          // only ever touch the robot's own pull request for this page
+          if (!pr || pr.head.ref !== `submission/${sub.slug}` || pr.head.repo?.full_name !== REPO || pr.base.ref !== 'main') return json({ error: 'That pull request doesn\'t match this submission.' }, 409);
+          const done = st => DB.prepare("UPDATE subs SET status = ?, updated = ? WHERE id = ?").bind(st, Date.now(), sub.id).run();
+          if (pr.merged) { await done('merged'); return json({ ok: true, already: true }); }
+          if (pr.state !== 'open') { await done('rejected'); return json({ ok: true, already: true }); }
+          const acct = await DB.prepare('SELECT id FROM accounts WHERE slug = ?').bind(sub.slug).first();
+          if (publish) {
+            await github(env, `/pulls/${m[1]}/merge`, { method: 'PUT', body: JSON.stringify({ merge_method: 'squash', sha: pr.head.sha }) });
+            await done('merged');
+            alert(`🚀 **femboii.com/${sub.slug}** was published. It's live in 1–2 minutes.`);
+            if (acct) ctx.waitUntil(discordDM(env, acct.id, `Your page is approved! ♡ It goes live at ${site}/${sub.slug} in a minute or two.`));
+          } else {
+            const why = String(b.reason || '').slice(0, 200);
+            if (why) await github(env, `/issues/${m[1]}/comments`, { method: 'POST', body: JSON.stringify({ body: `Rejected: ${why}` }) });
+            await github(env, `/pulls/${m[1]}`, { method: 'PATCH', body: JSON.stringify({ state: 'closed' }) });
+            await done('rejected');
+            if (acct) ctx.waitUntil(discordDM(env, acct.id, `Your page for femboii.com/${sub.slug} wasn't approved${why ? ': ' + why : ''}. You can change it and send it again from ${site}/dashboard.`));
+          }
+          return json({ ok: true });
+        }
+        if (req.method === 'POST' && p === '/admin/takedown') {
+          // remove a live page from the site in one commit (build.yml then rebuilds the front page)
+          if (!env.GITHUB_TOKEN) return json({ error: 'No GITHUB_TOKEN saved in Cloudflare yet.' }, 500);
+          const b = await body(), slug = String(b.slug || '');
+          if (!SLUG_RE.test(slug)) return json({ error: 'bad page name' }, 400);
+          const head = await github(env, '/git/ref/heads/main'), commit = await github(env, `/git/commits/${head.object.sha}`);
+          const tree = await github(env, `/git/trees/${commit.tree.sha}?recursive=1`);
+          const gone = tree.tree.filter(e => e.type === 'blob' && (e.path.startsWith(`profiles/${slug}/`) || e.path === `${slug}.html`));
+          if (!gone.length) return json({ error: 'That page isn\'t on the site.' }, 404);
+          const nt = await github(env, '/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: commit.tree.sha, tree: gone.map(e => ({ path: e.path, mode: '100644', type: 'blob', sha: null })) }) });
+          const nc = await github(env, '/git/commits', { method: 'POST', body: JSON.stringify({ message: `Take down femboii.com/${slug}`, tree: nt.sha, parents: [head.object.sha] }) });
+          await github(env, '/git/refs/heads/main', { method: 'PATCH', body: JSON.stringify({ sha: nc.sha }) });
+          // close any waiting submission for it, and optionally ban the owner
+          const open = await DB.prepare("SELECT id, pr FROM subs WHERE slug = ? AND status = 'pr'").bind(slug).all();
+          for (const s of open.results) { const n = /\/pull\/(\d+)$/.exec(s.pr || ''); if (n) await github(env, `/pulls/${n[1]}`, { method: 'PATCH', body: JSON.stringify({ state: 'closed' }) }).catch(() => {}); }
+          await DB.prepare("UPDATE subs SET status = 'rejected', updated = ? WHERE slug = ? AND status IN ('pr','ready')").bind(Date.now(), slug).run();
+          const acct = await DB.prepare('SELECT id FROM accounts WHERE slug = ?').bind(slug).first();
+          if (acct && b.ban && !isAdmin(env, acct.id)) await DB.batch([
+            DB.prepare("UPDATE accounts SET status = 'banned', updated = ? WHERE id = ?").bind(Date.now(), acct.id),
+            DB.prepare('DELETE FROM sessions WHERE uid = ?').bind(acct.id)]);
+          alert(`🗑️ **femboii.com/${slug}** was taken down by sour${b.ban ? ' and its owner was banned' : ''}.`);
+          return json({ ok: true, removed: gone.length });
+        }
         if (req.method === 'GET' && p === '/admin/sub') return subDetails(env, json, url.searchParams.get('id'));
         if (req.method === 'GET' && p === '/admin/chunk') return chunkResponse(env, json, url.searchParams, cors);
         return json({ error: 'not found' }, 404);
@@ -445,6 +510,35 @@ async function discordAlert(env, content) {
   if (!env.ALERT_CHANNEL_ID) return;
   await discordApi(env, `/channels/${env.ALERT_CHANNEL_ID}/messages`, { method: 'POST', body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
 }
+// GitHub (token in the GITHUB_TOKEN secret: fine-grained, this repo only)
+const REPO = 'dudethedud/femboy';
+async function github(env, path, opts = {}) {
+  const r = await fetch((env.GITHUB_API || 'https://api.github.com') + `/repos/${REPO}` + path, { ...opts, headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'femboii-views', 'Content-Type': 'application/json' } });
+  if (!r.ok) throw new Error('GitHub said ' + r.status + ': ' + (await r.text().catch(() => '')).slice(0, 150));
+  return r.status === 204 ? {} : r.json().catch(() => ({}));
+}
+async function startIntake(env) {
+  if (!env.GITHUB_TOKEN) return;
+  try { await github(env, '/actions/workflows/submissions.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main' }) }); }
+  catch (e) { await logFail(env, 'intake start ' + e.message); }
+}
+// page-name filter: slurs, hate and sexual words, also spelled with numbers/symbols (n1gg4, f_4_g)
+const LEET = { '0': 'o', '1': 'i', '!': 'i', '3': 'e', '4': 'a', '@': 'a', '5': 's', '$': 's', '7': 't', '8': 'b', '9': 'g' };
+const BAD_ANYWHERE = ['nigg', 'nigga', 'fagg', 'niga', 'nlgg', 'faggot', 'fagot', 'tranny', 'trannie', 'retard', 'kike', 'chink', 'beaner', 'wetback', 'porn', 'hentai',
+  'pedo', 'paedo', 'onlyfans', 'hitler', 'nazi', 'kkk', 'whitepower', 'heilhitler', 'molest', 'blowjob', 'handjob', 'cumslut', 'jizz', 'dildo', 'milf'];
+const BAD_WORD = ['fag', 'fags', 'spic', 'spics', 'dyke', 'coon', 'coons', 'gook', 'cum', 'sex', 'sexy', 'rape', 'loli', 'shota', 'nsfw', 'nude', 'nudes', 'dick',
+  'cock', 'pussy', 'slut', 'whore', 'tits', 'boobs', 'anal', 'cp', 'horny', 'kys', 'nig', 'negro', 'rapist', 'raper'];
+function badName(s) {
+  const raw = String(s || '').toLowerCase(), deleet = [...raw].map(c => LEET[c] || c).join('');
+  const flat = deleet.replace(/[^a-z]/g, ''), squeeze = flat.replace(/(.)\1+/g, '$1');
+  if (/1488|88$/.test(raw) && /14|88/.test(raw) && /(^|\D)(1488|14\D*88)(\D|$)/.test(raw)) return 'hate number';
+  for (const w of BAD_ANYWHERE) { const sw = w.replace(/(.)\1+/g, '$1'); if (flat.includes(w) || (sw.length >= 4 && squeeze.includes(sw))) return 'slur or explicit word'; }
+  if (BAD_WORD.includes(flat) || BAD_WORD.includes(squeeze) || /^fag|fag$/.test(flat)) return 'slur or explicit word';   // spelled out: f_4_g, s.e.x
+  const words = deleet.split(/[^a-z]+/).filter(Boolean);
+  for (const w of words) if (BAD_WORD.includes(w) || BAD_WORD.includes(w.replace(/(.)\1+/g, '$1'))) return 'slur or explicit word';
+  return '';
+}
+const mask = s => String(s).replace(/^(.)(.*)(.)$/, (_, a, b, c) => a + '*'.repeat(b.length) + c);
 // direct message from the bot (fails quietly if they have DMs from server members turned off)
 async function discordDM(env, id, content) {
   try {

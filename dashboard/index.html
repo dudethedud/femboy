@@ -44,6 +44,11 @@
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:2px 0 12px}
+  .themes button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px;border-radius:12px;border:1px solid;text-align:left;font-size:12px;font-weight:600;min-height:62px;transition:transform .15s,box-shadow .15s}
+  .themes button:hover{transform:translateY(-2px)}.themes button.on{box-shadow:0 0 0 2px var(--accent)}
+  .themes i{display:flex;gap:4px}.themes b{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+  .matchbg{margin:10px 0 4px;width:100%}
   .colorf{align-items:center;text-align:center}
   input[type=color]{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:3px;cursor:pointer}
   .check{flex-direction:row;align-items:center;gap:8px;color:var(--text);font-size:13px;cursor:pointer}.check input{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0}
@@ -69,6 +74,13 @@
   .modal h2{font-size:18px}.modal p{line-height:1.5}.modal input{width:100%;font-size:18px;letter-spacing:.12em;text-transform:uppercase;text-align:center}
   .acct[hidden],#loginTop[hidden]{display:none!important}#loginTop{display:inline-flex;align-items:center;text-decoration:none;color:var(--text)}.acct{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}.acct img{width:24px;height:24px;border-radius:50%}.acct img[src=""]{display:none}.acct button{padding:4px 9px;font-size:12px}
   .modal a.btn{display:inline-flex;align-items:center;text-decoration:none;padding:9px 14px;border-radius:10px}.modal .warn:empty{display:none}
+  .dsave{display:flex;gap:8px}.modal .dsave input{font-size:14px;letter-spacing:0;text-transform:none;text-align:left;flex:1}
+  .dlist{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto}.dlist:empty::after{content:"No saved designs yet. Save one above.";color:var(--muted);font-size:13px}
+  .dcard{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .dcard .dt{display:flex;align-items:center;gap:10px}.dcard .dt b{font-size:14px}.dcard .dt small{color:var(--muted);font-size:11px;margin-left:auto;white-space:nowrap}
+  .dcard i{display:flex;gap:3px;flex:none}.dcard i u{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+  .dcard .db{display:flex;gap:6px;flex-wrap:wrap}.dcard .db button{font-size:12px;padding:6px 10px}
+  .modal .box.wide{width:min(520px,100%)}
   .mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}.bar{height:8px;border-radius:9px;background:var(--bg);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   @media (max-width:900px){.layout{grid-template-columns:1fr}.form{max-height:none;border-right:none;order:2}.preview{position:relative;top:0;height:58vh;order:1;border-bottom:1px solid var(--line)}}
@@ -79,6 +91,7 @@
   <h1>femboii.com <span>· profile builder</span></h1>
   <div class="hbtns">
     <label class="btn">Load save file<input id="importFile" type="file" accept=".json,application/json" hidden></label>
+    <button id="designsBtn" title="Save this design and go back to older ones">My designs</button>
     <button id="resetBtn">Start over</button>
     <a id="loginTop" class="btn" href="#" hidden>Log in with Discord</a>
     <span id="acct" class="acct" hidden><img id="acctImg" alt=""><span id="acctName"></span><button id="logoutBtn" title="Log out">log out</button></span>
@@ -88,7 +101,7 @@
 </header>
 <div class="layout">
   <div class="form" id="form">
-    <div class="note">Build your page and watch the preview. When you're done, hit <b>Put it online</b>: log in with Discord, pick your page name, and send it. sour checks every page before it goes live at femboii.com/yourname. <b>Download</b> keeps a copy for yourself; load its <b>profile.json</b> here later to edit your page.</div>
+    <div class="note">Build your page and watch the preview. When you're done, hit <b>Put it online</b>: log in with Discord, pick your page name, and send it. It goes live at femboii.com/yourname within a couple of minutes. <b>Download</b> keeps a copy for yourself; load its <b>profile.json</b> here later to edit your page.</div>
     <div class="note warnbox"><b>Stay safe:</b> everything on your page is public. Don't put your real name, age, school, exact location or photos of your face on it.</div>
     <div id="sections"></div>
   </div>
@@ -103,6 +116,13 @@
   </div>
 </div>
 <div id="toast"></div>
+<div id="designs" class="modal" hidden><div class="box wide">
+  <h2>My designs</h2>
+  <p class="hint">Save your page as it is now (settings, pictures, background and music) and switch back to it any time. Designs are kept in this browser only.</p>
+  <div class="dsave"><input id="dName" type="text" maxlength="40" placeholder="name this design (e.g. winter pink)" autocomplete="off"><button id="dSave" class="primary">Save</button></div>
+  <div class="dlist" id="dList"></div>
+  <div class="mbtns"><button class="dclose">Close</button></div>
+</div></div>
 <div id="sub" class="modal" hidden><div class="box">
   <h2>Put your page online</h2>
   <div class="st" id="stLogin">
@@ -114,8 +134,8 @@
     <p>Pick your page name. Your page will be at <b>femboii.com/<span id="reqPrev">yourname</span></b>.</p>
     <p class="warn" id="reqReason"></p>
     <div class="slug"><span>femboii.com/</span><input id="reqSlug" type="text" maxlength="32" placeholder="yourname" autocomplete="off" spellcheck="false"></div>
-    <p class="hint">sour approves every name first. One page per person.</p>
-    <div class="mbtns"><button class="close">Cancel</button><button id="reqBtn" class="primary">Ask for this name</button></div>
+    <p class="hint">One page per person. You get the name straight away (as long as it's not offensive).</p>
+    <div class="mbtns"><button class="close">Cancel</button><button id="reqBtn" class="primary">Take this name</button></div>
   </div>
   <div class="st" id="stWait" hidden>
     <p>You asked for <b>femboii.com/<span id="waitSlug"></span></b>. sour will approve it soon. This box updates by itself when that happens (and the bot DMs you), then you can send your page here.</p>
@@ -129,7 +149,7 @@
   <div class="st" id="stSend" hidden>
     <p class="hint" id="liveHint">Editing your page? Press <b>Load my live page</b> first: it loads your current page, and pictures and songs you don't change stay as they are.</p>
     <p>Your page: <b>femboii.com/<span id="sendSlug"></span></b> · rank <b id="sendRank"></b>. Your page link was set to match.</p>
-    <p class="hint">Check the preview first. Everything on your page is public, so no real names, ages, schools, exact locations or face photos. sour looks at every version before it goes live.</p>
+    <p class="hint">Check the preview first. Everything on your page is public, so no real names, schools, exact locations or face photos. It goes live automatically, but anything offensive gets flagged and held, and sour sees every change.</p>
     <div class="mbtns"><button id="loadLive">Load my live page</button><button class="close">Cancel</button><button id="subSend" class="primary">Send my page</button></div>
   </div>
   <div class="st" id="stUpload" hidden>
@@ -181,15 +201,17 @@ var S=[
   {id:'cardBlur',type:'range',label:'Card blur',min:0,max:30,step:1,unit:'px'},
   {id:'glow',type:'range',label:'Glow strength',min:0,max:1,step:.05,pct:true},
   {id:'glass',type:'select',label:'Glass style',options:function(){return opts(CHOICES.glass,{classic:'classic (dark frosted)',liquid:'liquid glass (Apple-style)'})}},
-  {grid:2,f:[{id:'cardBorder',type:'check',label:'Card border'},{id:'tilt',type:'check',label:'3D tilt on hover'}]},
+  {id:'cardBorderStyle',type:'select',label:'Card border',options:function(){return opts(CHOICES.cardBorderStyle,{subtle:'subtle line',none:'none',gradient:'animated gradient',neon:'neon glow',double:'double line',dashed:'dashed',retro:'retro (shadow offset)'})}},
+  {grid:2,f:[{id:'cardBorder',type:'check',label:'Show border'},{id:'tilt',type:'check',label:'3D tilt on hover'}]},
   {id:'entrance',type:'select',label:'Entrance animation',options:function(){return opts(CHOICES.entrance)}}]},
  {t:'Profile picture',f:[
   {id:'avatar',type:'file',kind:'image',label:'Profile picture'},
   {id:'avatarSize',type:'range',label:'Size',min:60,max:180,step:2,unit:'px'},
-  {grid:2,f:[{id:'avatarShape',type:'select',label:'Shape',options:function(){return opts(CHOICES.avatarShape)}},{id:'avatarRing',type:'select',label:'Ring',options:function(){return opts(CHOICES.avatarRing)}}]},
+  {grid:2,f:[{id:'avatarShape',type:'select',label:'Shape',options:function(){return opts(CHOICES.avatarShape)}},{id:'avatarRing',type:'select',label:'Frame',options:function(){return opts(CHOICES.avatarRing)}}]},
   {id:'avatarFloat',type:'check',label:'Gently float up and down'}]},
  {t:'Background & effects',f:[
   {id:'background',type:'file',kind:'bg',label:'Background (video or image)'},
+  {id:'animBg',type:'select',label:'No file? Animated background',options:function(){return opts(CHOICES.animBg,{none:'none (plain colour)',aurora:'aurora',gradient:'moving gradient',lava:'lava lamp',starfield:'starfield',matrix:'matrix rain',grid:'synthwave grid'})},show:function(){return !media.background}},
   {id:'bgBrightness',type:'range',label:'Background brightness',min:.15,max:1,step:.05,pct:true},
   {id:'bgBlur',type:'range',label:'Background blur',min:0,max:20,step:1,unit:'px'},
   {grid:2,f:[{id:'overlay',type:'select',label:'Overlay',options:function(){return opts(CHOICES.overlay)}},{id:'particles',type:'select',label:'Particles',options:function(){return opts(CHOICES.particles)}}]},
@@ -197,6 +219,7 @@ var S=[
   {id:'fog',type:'check',label:'Drifting fog'}]},
  {t:'Cursor',f:[
   {grid:2,f:[{id:'cursor',type:'select',label:'Cursor',options:function(){return opts(CHOICES.cursor,{'dot-ring':'dot + ring','system':'normal','image':'my own image'})}},{id:'trail',type:'select',label:'Trail',options:function(){return opts(CHOICES.trail)}}]},
+  {id:'clickFx',type:'select',label:'Click effect (also on phones)',options:function(){return opts(CHOICES.clickFx,{none:'none',hearts:'hearts',stars:'stars',sparkles:'sparkles',confetti:'confetti',ripple:'ripple'})}},
   {id:'cursorImg',type:'file',kind:'small',label:'Cursor image (small PNG, 32×32 works best)',show:function(c){return c.cursor==='image'}}]},
  {t:'Badges',f:[
   {id:'badges',type:'list',max:10,add:'+ add badge',hint:'1–3 characters (letters or emoji), or upload a tiny image instead. The tooltip shows on hover.',
@@ -241,6 +264,10 @@ var S=[
   {id:'facts',type:'list',max:12,add:'+ add info',cols:'1fr 1.4fr 36px',show:function(c){return c.aboutOn},sub:[{id:'k',type:'text',max:30,ph:'favourite game'},{id:'v',type:'text',max:60,ph:'Hollow Knight'}]},
   {id:'gamesTitle',type:'text',label:'Games title',max:40,ph:'favourite games',show:function(c){return c.aboutOn}},
   {id:'games',type:'list',max:8,add:'+ add game',cols:'1fr 36px',show:function(c){return c.aboutOn},sub:[{id:'name',type:'text',max:40,ph:'game name'},{id:'file',type:'file',kind:'image',label:'game icon (square)'}]},
+  {id:'favsTitle',type:'text',label:'Favourites title',max:40,ph:'favourites',show:function(c){return c.aboutOn}},
+  {id:'favs',type:'list',max:12,add:'+ add favourite',cols:'1fr 0.8fr 36px',hint:'Anything you love: anime, songs, characters, artists… Same category = shown together.',show:function(c){return c.aboutOn},sub:[{id:'name',type:'text',max:40,ph:'name (e.g. Frieren)'},{id:'cat',type:'text',max:30,ph:'category (anime)'},{id:'file',type:'file',kind:'image',label:'picture (square looks best)'}]},
+  {id:'customTitle',type:'text',label:'Extra section title (anything you want)',max:40,ph:'my lore / quotes / rules',show:function(c){return c.aboutOn}},
+  {id:'customText',type:'textarea',label:'Extra section text (blank line between paragraphs)',max:3000,ph:'',show:function(c){return c.aboutOn}},
   {id:'showStaff',type:'check',label:'List the other staff pages (owner page; filled in when the site is built)',show:function(c){return c.aboutOn}},
   {id:'staffTitle',type:'text',label:'Staff title',max:40,ph:'staff',show:function(c){return c.aboutOn&&c.showStaff}},
   {id:'galleryTitle',type:'text',label:'Gallery title',max:40,ph:'gallery',show:function(c){return c.aboutOn}},
@@ -365,14 +392,14 @@ function loadLive(slug){return fetch('/profiles/'+slug+'/profile.json',{cache:'n
   put('avatar',M.avatar);put('background',M.background);put('cursorImg',M.cursor);
   if(M.poster)put('embed',M.poster);
   liveOg=ok(M.ogImage)&&[M.avatar,M.background,M.poster].indexOf(M.ogImage)<0?M.ogImage:'';
-  ['badges','tracks','gallery','games'].forEach(function(l){var rows=$('l_'+l)?$('l_'+l).children:[];(M[l]||[]).forEach(function(p,i){if(!rows[i])return;var key=l+':'+rows[i].dataset.uid;put(key,p);
+  ['badges','tracks','gallery','games','favs'].forEach(function(l){var rows=$('l_'+l)?$('l_'+l).children:[];(M[l]||[]).forEach(function(p,i){if(!rows[i])return;var key=l+':'+rows[i].dataset.uid;put(key,p);
     var sp=rows[i].querySelector('.fbox span');if(sp&&media[key])sp.textContent=media[key].file.name})});
   render();return c})}
 function mediaFor(c,namer){
   var u=function(k){return media[k]?(namer?namer(k):media[k].url):''};
   var m={avatar:u('avatar'),background:u('background'),bgType:isVideo(media.background)?'video':'image',cursor:u('cursorImg'),
     badges:(c.badges||[]).map(function(b){return u('badges:'+b._id)}),tracks:(c.tracks||[]).map(function(t){return u('tracks:'+t._id)}),
-    gallery:(c.gallery||[]).map(function(g){return u('gallery:'+g._id)}),games:(c.games||[]).map(function(g){return u('games:'+g._id)})};
+    gallery:(c.gallery||[]).map(function(g){return u('gallery:'+g._id)}),games:(c.games||[]).map(function(g){return u('games:'+g._id)}),favs:(c.favs||[]).map(function(g){return u('favs:'+g._id)})};
   if(m.bgType==='video'&&media.embed)m.poster=u('embed');return m}
 function visibility(c){allFields.forEach(function(a){if(a.fd.show)a.wrap.classList.toggle('hide',!a.fd.show(c))})}
 var timer=null;
@@ -388,14 +415,14 @@ $('vPhone').onclick=function(){$('frameWrap').classList.add('phone');this.classL
 /* ---------- export ---------- */
 function dl(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
 function loadZip(){return new Promise(function(res,rej){if(window.JSZip)return res(window.JSZip);var s=document.createElement('script');s.src='jszip.min.js';s.onload=function(){window.JSZip?res(window.JSZip):rej()};s.onerror=rej;document.head.appendChild(s)})}
-function bundle(c,sep){var files={},n={badges:0,tracks:0,gallery:0,games:0},kept={};
+function bundle(c,sep){var files={},n={badges:0,tracks:0,gallery:0,games:0,favs:0},kept={};
     // files already on the live page are referenced by their path and not uploaded again
     K(media).forEach(function(k){if(media[k].remote)kept[media[k].remote.replace(/\.[a-z0-9]+$/,'')]=1});
     function next(p,dir,base){var nm;do{nm=dir+sep+base+'-'+(++n[p])}while(kept[nm.replace(sep,'/')]);return nm}
     function namer(k){var m=media[k],p=k.split(':')[0],name;
       if(m.remote)return m.remote;
       if(p==='badges')name=next(p,'badges','badge')+'.'+m.ext;else if(p==='tracks')name=next(p,'music','track')+'.'+m.ext;
-      else if(p==='gallery')name=next(p,'gallery','pic')+'.'+m.ext;else if(p==='games')name=next(p,'games','game')+'.'+m.ext;else name={avatar:'avatar',background:'background',cursorImg:'cursor',embed:'preview'}[p]+'.'+m.ext;
+      else if(p==='gallery')name=next(p,'gallery','pic')+'.'+m.ext;else if(p==='games')name=next(p,'games','game')+'.'+m.ext;else if(p==='favs')name=next(p,'favs','fav')+'.'+m.ext;else name={avatar:'avatar',background:'background',cursorImg:'cursor',embed:'preview'}[p]+'.'+m.ext;
       files[name]=m.file;return name}
     var m=mediaFor(c,namer);
     var newEmbed=media.embed&&!media.embed.remote,og=liveOg&&!newEmbed?liveOg:(media.embed?(m.poster||namer('embed')):((m.bgType==='image'&&m.background?m.background:(m.avatar||''))));
@@ -449,19 +476,114 @@ $('reqBtn').onclick=function(){var b=this,v=$('reqSlug').value;if(!v){subFail({m
   call('/me/request',{slug:v}).then(function(j){ME=j;route()}).catch(subFail).then(function(){b.disabled=false})};
 function b64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).slice(String(r.result).indexOf(',')+1))};r.onerror=rej;r.readAsDataURL(blob)})}
 $('loadLive').onclick=function(){var b=this;b.disabled=true;loadLive(ME.slug).then(function(){toast('Loaded your live page. Change what you want, then send it.');$('sub').hidden=true}).catch(subFail).then(function(){b.disabled=false})};
-$('subSend').onclick=function(){var c=readCfg();c.slug=ME.slug;var B=bundle(c,'/'),names=K(B.files);
-  var list=names.map(function(n){return {name:n,size:B.files[n].size}}),total=list.reduce(function(s,f){return s+f.size},0)||1,done=0;
-  show('stUpload');$('subMsg').textContent='Uploading…';$('subBar').style.width='0';$('subDone').hidden=true;
-  call('/submit/start',{profile:B.save,files:list}).then(function(j){var id=j.id,size=j.chunk,q=[];
+// read a picked file fully first: phones can report a size that doesn't match the real data (e.g. photos still in iCloud)
+function readAll(blob,label){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(new Blob([r.result],{type:blob.type||''}))};
+  r.onerror=function(){rej(new Error('Couldn\'t read '+label+'. Pick it again (if it\'s in iCloud or Google Drive, download it to your device first).'))};r.readAsArrayBuffer(blob)})}
+$('subSend').onclick=function(){var c=readCfg();c.slug=ME.slug;var B=bundle(c,'/'),names=K(B.files),M={};try{M=JSON.parse(B.save)._media||{}}catch(e){}
+  var hasMedia=K(M).some(function(k){return k!=='bgType'&&(Array.isArray(M[k])?M[k].some(Boolean):!!M[k])});
+  if(!hasMedia&&!confirm('Your page has no pictures, background or music.\n\nIf you reloaded this page, the dashboard only remembers your text and settings: add your files again first (or press "Load my live page").\n\nSend it without any pictures?'))return;
+  var list=[],total=1,done=0;
+  show('stUpload');$('subMsg').textContent='Getting your files ready…';$('subBar').style.width='0';$('subDone').hidden=true;
+  Promise.all(names.map(function(n){var f=B.files[n];return readAll(f,(f.name&&!/^blob$/.test(f.name)?f.name:n)).then(function(b){B.files[n]=b})})).then(function(){
+    list=names.map(function(n){return {name:n,size:B.files[n].size}});total=list.reduce(function(s,f){return s+f.size},0)||1;$('subMsg').textContent='Uploading…';
+    return call('/submit/start',{profile:B.save,files:list})}).then(function(j){var id=j.id,size=j.chunk,q=[];
     names.forEach(function(n){var f=B.files[n];for(var i=0;i*size<f.size;i++)q.push({n:n,i:i,blob:f.slice(i*size,Math.min(f.size,(i+1)*size))})});
     function next(k,tries){if(k>=q.length)return call('/submit/finish',{id:id});var p=q[k];
       return b64(p.blob).then(function(text){return fetch(API+'/submit/chunk?id='+id+'&name='+encodeURIComponent(p.n)+'&i='+p.i,{method:'PUT',headers:{'Content-Type':'text/plain'},body:text})}).then(function(r){
-        if(!r.ok)return r.json().catch(function(){return {}}).then(function(e){throw new Error(e.error||'Upload failed')});
+        if(!r.ok)return r.json().catch(function(){return {}}).then(function(e){throw new Error(e.error==='bad size'?'Part of '+p.n+' didn\'t arrive right. Please press Send again.':(e.error||'Upload failed'))});
         done+=p.blob.size;var pc=Math.round(done/total*100);$('subBar').style.width=pc+'%';$('subMsg').textContent='Uploading… '+pc+'%';return next(k+1,0)})
       .catch(function(e){if(tries<3&&!/expired|bad/.test(e.message))return new Promise(function(r){setTimeout(r,1500*(tries+1))}).then(function(){return next(k,tries+1)});throw e})}
     return next(0,0)}).then(function(){$('subBar').style.width='100%';
-    $('subMsg').textContent='Sent! sour will look at it soon. Once it\'s approved, it goes live at femboii.com/'+ME.slug+'. Want to change something? Edit it and press Put it online again.';
+    $('subMsg').textContent='Sent! It goes live at femboii.com/'+ME.slug+' in a couple of minutes (you get a DM). If something gets flagged, sour checks it first. Want to change something? Edit it and press Put it online again.';
     $('subDone').hidden=false}).catch(function(e){show('stSend');subFail(e)})};
+/* ---------- theme gallery + match my background ---------- */
+(function(){var sel=$('i_preset');if(!sel)return;var lab=sel.closest('label');
+  var g=document.createElement('div');g.className='themes';g.setAttribute('aria-label','themes');
+  function mark(){[].forEach.call(g.children,function(b){b.classList.toggle('on',b.dataset.p===sel.value)})}
+  K(PRESETS).forEach(function(name){var p=PRESETS[name],b=document.createElement('button');b.type='button';b.dataset.p=name;
+    b.style.background='radial-gradient(circle at 30% 25%,'+p.accent+'55,transparent 60%),'+p.bg;b.style.color=p.text;b.style.borderColor=p.accent+'66';
+    var dots=document.createElement('i');[p.accent,p.accent2,p.muted].forEach(function(c){var d=document.createElement('b');d.style.background=c;dots.appendChild(d)});
+    var t=document.createElement('span');t.textContent=name;b.appendChild(dots);b.appendChild(t);
+    b.onclick=function(){sel.value=name;applyPreset(name);mark()};g.appendChild(b)});
+  lab.after(g);sel.addEventListener('change',mark);setTimeout(mark,0);
+  // pick colours that suit the background picture/video
+  var grid=$('i_accent').closest('.grid3'),mb=document.createElement('button');mb.type='button';mb.className='matchbg';mb.textContent='🎨 Match my background';
+  var mh=document.createElement('div');mh.className='hint';mh.textContent='Picks colours from your background picture or video. Press it again after changing the background.';
+  grid.after(mb);mb.after(mh);
+  function frameOf(m){return new Promise(function(res,rej){
+    if(isVideo(m)){var v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=m.url;v.onerror=rej;
+      v.addEventListener('loadeddata',function(){v.currentTime=Math.min(1.5,(v.duration||3)/3)},{once:true});v.addEventListener('seeked',function(){res(v)},{once:true})}
+    else{var i=new Image();i.onload=function(){res(i)};i.onerror=rej;i.src=m.url}})}
+  function hsl(r,g2,b){r/=255;g2/=255;b/=255;var mx=Math.max(r,g2,b),mn=Math.min(r,g2,b),l=(mx+mn)/2,h=0,s=0;
+    if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g2-b)/d+(g2<b?6:0):mx===g2?(b-r)/d+2:(r-g2)/d+4;h/=6}return [h,s,l]}
+  function hex(h,s,l){function f(n){var k=(n+h*12)%12,a=s*Math.min(l,1-l),c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return ('0'+Math.round(c*255).toString(16)).slice(-2)}return '#'+f(0)+f(8)+f(4)}
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+  mb.onclick=function(){var m=media.background;if(!m){toast('Add a background picture or video first');return}mb.disabled=true;
+    frameOf(m).then(function(src){var cv=document.createElement('canvas');cv.width=cv.height=56;var x=cv.getContext('2d');x.drawImage(src,0,0,56,56);
+      var d=x.getImageData(0,0,56,56).data,B=[];for(var k=0;k<24;k++)B.push({w:0,h:0,s:0});
+      for(var i=0;i<d.length;i+=4){var q=hsl(d[i],d[i+1],d[i+2]);if(q[1]<.2||q[2]<.1||q[2]>.93)continue;var bi=Math.floor(q[0]*24)%24,w=q[1]*(1-Math.abs(q[2]-.55));B[bi].w+=w;B[bi].h+=q[0]*w;B[bi].s+=q[1]*w}
+      var order=B.map(function(b,i){return i}).sort(function(a,b){return B[b].w-B[a].w}),a=order[0],colourful=B[a].w>.5;
+      var b2=order.filter(function(i){var dd=Math.abs(i-a);return Math.min(dd,24-dd)>=3&&B[i].w>B[a].w*.12})[0];
+      var h1=colourful?B[a].h/B[a].w:0,s1=colourful?B[a].s/B[a].w:0,h2=b2!=null?B[b2].h/B[b2].w:(h1+.11)%1,s2=b2!=null?B[b2].s/B[b2].w:s1,k2=colourful?1:0;
+      var set={accent:hex(h1,colourful?clamp(s1,.55,.95):0,colourful?.64:.88),accent2:hex(h2,colourful?clamp(s2,.45,.9):0,colourful?.74:.7),
+        bg:hex(h1,.35*k2,.05),card:hex(h1,.3*k2,.08),text:hex(h1,.25*k2,.94),muted:hex(h1,.22*k2,.68)};
+      K(set).forEach(function(id){$('i_'+id).value=set[id]});update();toast(colourful?'Colours matched to your background ♡':'Your background is mostly black and white, so you got a clean grey look')})
+    .catch(function(){toast('Couldn\'t read your background. Try another file.')}).then(function(){mb.disabled=false})}})();
+/* ---------- my designs (saved in this browser with IndexedDB, files included) ---------- */
+(function(){
+  var DB=null,LOOK_SKIP={aboutOn:1,showStaff:1,presence:1,discordAvatar:1,useVideoSound:1,enterOn:1,slug:1},LOOK_FILES={background:1,embed:1,cursorImg:1};
+  function db(){if(DB)return DB;DB=new Promise(function(res,rej){if(!window.indexedDB)return rej(new Error('no storage'));var r=indexedDB.open('femboii-designs',1);
+    r.onupgradeneeded=function(){r.result.createObjectStore('designs',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}});
+    DB.catch(function(){DB=null});return DB}
+  function tx(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('designs',mode),st=t.objectStore('designs'),out=fn(st);
+    t.oncomplete=function(){res(out&&out.result!==undefined?out.result:out)};t.onerror=t.onabort=function(){rej(t.error||new Error('failed'))}})})}
+  // media keys of list rows use random row ids, so files are stored by list name + position
+  function snapshot(){var c=readCfg(),files={};
+    K(media).forEach(function(k){var m=media[k],key=k,ix=k.indexOf(':');
+      if(ix>0){var l=k.slice(0,ix),pos=(c[l]||[]).findIndex(function(r){return r._id===k.slice(ix+1)});if(pos<0)return;key=l+'#'+pos}
+      files[key]=m.remote?{remote:m.remote,url:m.url,ext:m.ext}:{blob:m.file,name:m.file.name,type:m.type||m.file.type,ext:m.ext}});
+    K(listDefs).forEach(function(l){(c[l]||[]).forEach(function(r){delete r._id})});return {cfg:c,files:files,liveOg:liveOg}}
+  function putFile(key,f){var m=f.remote?{remote:f.remote,url:f.url,ext:f.ext,type:'',file:{name:f.remote+' (already on your page)',size:0}}
+      :{file:new File([f.blob],f.name||'file',{type:f.type||''}),url:URL.createObjectURL(f.blob),ext:f.ext,type:f.type||''};
+    if(media[key]&&media[key].url&&!media[key].remote)URL.revokeObjectURL(media[key].url);media[key]=m;
+    var label=m.remote?m.file.name:m.file.name+' · '+(m.file.size/1048576).toFixed(1)+' MB';
+    var box=document.querySelector('.file[data-key="'+key+'"] .info');if(box)box.textContent=label;
+    var ix=key.indexOf(':');if(ix>0){var row=document.querySelector('.row[data-uid="'+key.slice(ix+1)+'"] .fbox span');if(row)row.textContent=m.file.name}}
+  function clearAll(only){K(media).forEach(function(k){if(!only||only[k])clearFile(k,null)});
+    document.querySelectorAll('.file').forEach(function(b){if(only&&!only[b.dataset.key])return;b.querySelector('input').value='';b.querySelector('.info').textContent='';b.querySelector('.warn').textContent=''})}
+  function openDesign(d){clearAll();var cur=readCfg(),c=Object.assign({},d.cfg);if(cur.slug)c.slug=cur.slug;writeCfg(c);
+    K(d.files||{}).forEach(function(k){var key=k,h=k.indexOf('#');
+      if(h>0){var rows=$('l_'+k.slice(0,h));var row=rows&&rows.children[+k.slice(h+1)];if(!row)return;key=k.slice(0,h)+':'+row.dataset.uid}putFile(key,d.files[k])});
+    liveOg=d.liveOg||'';render();toast('Opened "'+d.name+'"')}
+  function useLook(d){var c=readCfg();allFields.forEach(function(a){var fd=a.fd;if(!a.el||LOOK_SKIP[fd.id])return;
+      if(['color','select','range','check'].indexOf(fd.type)>=0&&d.cfg[fd.id]!==undefined)c[fd.id]=d.cfg[fd.id]});
+    writeCfgKeep(c);clearAll(LOOK_FILES);K(LOOK_FILES).forEach(function(k){if(d.files&&d.files[k])putFile(k,d.files[k])});render();toast('Used the look of "'+d.name+'". Your text stayed the same.')}
+  function when(t){var s=(Date.now()-t)/1000;return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<129600?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString()}
+  function list(){return tx('readonly',function(st){return st.getAll()}).then(function(all){var L=$('dList');L.innerHTML='';
+    all.sort(function(a,b){return b.saved-a.saved}).forEach(function(d){var card=document.createElement('div');card.className='dcard';
+      var top=document.createElement('div');top.className='dt';var dots=document.createElement('i');
+      ['bg','accent','accent2','text'].forEach(function(k){var u=document.createElement('u');u.style.background=/^#[0-9a-f]{6}$/i.test(d.cfg[k]||'')?d.cfg[k]:'#888';dots.appendChild(u)});
+      var nm=document.createElement('b');nm.textContent=d.name;var sm=document.createElement('small');var n=K(d.files||{}).length;sm.textContent=when(d.saved)+(n?' · '+n+' file'+(n>1?'s':''):'');
+      top.appendChild(dots);top.appendChild(nm);top.appendChild(sm);
+      var bs=document.createElement('div');bs.className='db';
+      function b(t,cls,fn){var x=document.createElement('button');x.type='button';x.textContent=t;if(cls)x.className=cls;x.onclick=fn;bs.appendChild(x);return x}
+      b('Open','primary',function(){openDesign(d);close()});
+      b('Use look only',null,function(){useLook(d);close()}).title='Colours, fonts, effects and background. Keeps your text, links and pictures.';
+      b('Save over it',null,function(){var s=snapshot();save(Object.assign(d,s,{saved:Date.now()}),'Updated "'+d.name+'"')});
+      var armed=false,del=b('Delete',null,function(){if(!armed){armed=true;del.textContent='Tap again';setTimeout(function(){armed=false;del.textContent='Delete'},3000);return}
+        tx('readwrite',function(st){st.delete(d.id)}).then(list)});
+      card.appendChild(top);card.appendChild(bs);L.appendChild(card)})})}
+  function save(d,msg){return tx('readwrite',function(st){st.put(d)}).then(function(){toast(msg);return list()})
+    .catch(function(e){toast(/quota/i.test(String(e&&e.name||e))?'Not enough space in this browser. Delete an old design first.':'Couldn\'t save here (private window?)')})}
+  function close(){$('designs').hidden=true}
+  $('designsBtn').onclick=function(){$('designs').hidden=false;list().catch(function(){$('dList').textContent='Saving designs doesn\'t work in this browser (private window?). Use Download instead.'})};
+  document.querySelector('#designs .dclose').onclick=close;$('designs').addEventListener('click',function(e){if(e.target===this)close()});
+  $('dSave').onclick=function(){var name=$('dName').value.trim()||('design '+new Date().toLocaleDateString());
+    tx('readonly',function(st){return st.count()}).then(function(n){if(n>=12){toast('You have 12 saved designs. Delete one first.');return}
+      var s=snapshot();return save(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name.slice(0,40),saved:Date.now()},s),'Saved "'+name+'" ♡').then(function(){$('dName').value=''})})
+    .catch(function(){toast('Couldn\'t save here (private window?)')})};
+  $('dName').addEventListener('keydown',function(e){if(e.key==='Enter')$('dSave').click()});
+})();
 loadMe().then(function(){showAcct()});
 
 /* ---------- import / reset ---------- */

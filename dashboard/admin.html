@@ -14,11 +14,11 @@
   h1{font-size:22px}h1 span{color:var(--muted);font-weight:500}h2{font-size:16px;margin-bottom:10px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
   input,select,button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 11px}
-  button{cursor:pointer;background:var(--panel2)}button.primary{background:var(--accent);border-color:var(--accent);font-weight:600}button:disabled{opacity:.5}
+  button{cursor:pointer;background:var(--panel2)}button.primary{background:var(--accent);border-color:var(--accent);font-weight:600}button:disabled{opacity:.5}button.danger{color:var(--danger);border-color:rgba(255,107,122,.45)}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:140px}
   table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:500}
   td button{padding:4px 9px;font-size:12px}
-  .muted{color:var(--muted)}.err{color:var(--danger);min-height:1em}.st-pr,.st-ready{color:var(--ok)}.st-failed,.st-expired{color:var(--danger)}
+  .muted{color:var(--muted)}.err{color:var(--danger);min-height:1em}.st-pr,.st-ready,.st-merged{color:var(--ok)}.st-rejected{color:var(--muted)}.flag{color:var(--danger);font-size:12px;margin-top:4px;white-space:normal;max-width:420px}.st-failed,.st-expired{color:var(--danger)}
   .code{font:600 22px/1.2 ui-monospace,monospace;letter-spacing:.08em;color:var(--accent)}
   textarea{width:100%;min-height:90px;font:13px/1.5 ui-monospace,monospace;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px}
   #pv{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;flex-direction:column;z-index:9;padding:14px}#pv[hidden]{display:none}
@@ -41,7 +41,7 @@
   </div>
 
   <div class="card">
-    <h2>Page requests</h2>
+    <h2>Old page requests <span class="muted" style="font-size:12px;font-weight:400">(names are approved automatically now; offensive ones are blocked and logged in Discord)</span></h2>
     <table><thead><tr><th>person</th><th>wants</th><th>rank</th><th>asked</th><th></th></tr></thead><tbody id="reqs"><tr><td colspan="5" class="muted">log in first</td></tr></tbody></table>
   </div>
 
@@ -99,7 +99,9 @@ function load(){if(!KEY)return;
     j.accounts.forEach(function(a){var tr=document.createElement('tr');tr.appendChild(person(a));tr.appendChild(td(a.slug?'femboii.com/'+a.slug:(a.requested?'(asked for '+a.requested+')':'—')));
       tr.appendChild(td(a.rank));tr.appendChild(td(a.status,'st-'+a.status));var c=document.createElement('td');
       if(a.status==='banned')c.appendChild(btn('unban',function(){act('/admin/unban',{id:a.id})}));
-      else if(a.rank!=='owner')c.appendChild(btn('ban',function(){if(confirm('Ban '+(a.name||a.id)+'? They can\'t log in or send pages anymore. A page that\'s already live stays up until you remove it from GitHub.'))act('/admin/ban',{id:a.id})}));
+      if(a.slug&&a.rank!=='owner'){c.appendChild(btn('take down',function(){if(!confirm('Take femboii.com/'+a.slug+' off the site? It disappears in 1–2 minutes.'))return;
+        var ban=confirm('Also ban '+(a.name||a.id)+' so they can\'t put it back?\n\nOK = take down AND ban\nCancel = only take down');act('/admin/takedown',{slug:a.slug,ban:ban})},'danger'));c.appendChild(document.createTextNode(' '))}
+      if(a.status==='banned'){}else if(a.rank!=='owner')c.appendChild(btn('ban',function(){if(confirm('Ban '+(a.name||a.id)+'? They can\'t log in or send pages anymore. A page that\'s already live stays up until you remove it from GitHub.'))act('/admin/ban',{id:a.id})}));
       tr.appendChild(c);ac.appendChild(tr)})}).catch(function(e){err(e.message)});
   req('/admin/roles').then(function(j){ROLES=j.roles;MAP=j.map||{};RANKS=j.ranks;var tb=$('roles');
     if(!ROLES.length){empty(tb,2,'Couldn\'t read the server roles. Check the bot token and server id in Cloudflare.');return}tb.innerHTML='';
@@ -109,10 +111,13 @@ function load(){if(!KEY)return;
       sel.value=MAP[r.id]||'';c.appendChild(sel);tr.appendChild(c);tb.appendChild(tr)})}).catch(function(e){err(e.message)});
   req('/admin/subs').then(function(j){var tb=$('subs');if(!j.subs.length)empty(tb,6,'nothing yet');else tb.innerHTML='';
     j.subs.forEach(function(s){var tr=document.createElement('tr');tr.appendChild(td(s.slug));tr.appendChild(td(s.role));
-      var label={uploading:'uploading…',ready:'waiting for GitHub',taken:'making pull request',pr:'pull request open',failed:'failed',replaced:'replaced by newer',expired:'upload abandoned'}[s.status]||s.status;
-      var st=td(label,'st-'+s.status);if(s.status==='failed'&&s.msg)st.textContent+=': '+s.msg;tr.appendChild(st);
+      var label={uploading:'uploading…',ready:'waiting for GitHub',taken:'making pull request',pr:'ready to publish',merged:'published',rejected:'rejected',failed:'failed',replaced:'replaced by newer',expired:'upload abandoned'}[s.status]||s.status;
+      var st=td(label,'st-'+s.status);if(s.status==='failed'&&s.msg)st.textContent+=': '+s.msg;
+      if(s.status==='pr'&&s.msg){var fl=document.createElement('div');fl.className='flag';fl.textContent='🚩 '+s.msg;st.appendChild(fl)}tr.appendChild(st);
       tr.appendChild(td(when(s.created),'muted'));tr.appendChild(td((s.bytes/1048576).toFixed(1)+' MB','muted'));
       var c=document.createElement('td');if(['ready','taken','pr','failed'].indexOf(s.status)>=0)c.appendChild(btn('preview',function(){preview(s)}));
+      if(s.status==='pr'){c.appendChild(btn('publish',function(){if(confirm('Publish femboii.com/'+s.slug+'? It goes live for everyone in 1–2 minutes.'))act('/admin/publish',{id:s.id})},'primary'));
+        c.appendChild(btn('reject',function(){var r=prompt('Reject femboii.com/'+s.slug+'? Reason (optional, they get it in a DM):');if(r!==null)act('/admin/reject',{id:s.id,reason:r})}))}
       if(s.pr&&/^https:\/\/github\.com\//.test(s.pr)){var a=document.createElement('a');a.href=s.pr;a.target='_blank';a.rel='noopener';a.textContent=' pull request';c.appendChild(a)}
       tr.appendChild(c);tb.appendChild(tr)})}).catch(function(e){err(e.message)})}
 
@@ -133,8 +138,8 @@ function preview(s){err('');$('pv').hidden=false;$('pvTitle').textContent='fembo
       return p.then(function(){var ext=f.name.split('.').pop(),type={png:'image/png',jpg:'image/jpeg',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',webm:'video/webm',mp3:'audio/mpeg',m4a:'audio/mp4',ogg:'audio/ogg',wav:'audio/wav',aac:'audio/aac'}[ext]||'';
         var u=URL.createObjectURL(new Blob(parts,{type:type}));urls.push(u);map[f.name]=u})});
     return Promise.all(jobs).then(function(){var c=JSON.parse(d.profile),M=c._media||{},u=function(v){return typeof v==='string'&&map[v]?map[v]:''},L=function(v){return (Array.isArray(v)?v:[]).map(u)};
-      var m={avatar:u(M.avatar),background:u(M.background),bgType:/\.(mp4|webm)$/.test(M.background||'')?'video':'image',poster:u(M.poster),cursor:u(M.cursor),badges:L(M.badges),tracks:L(M.tracks),gallery:L(M.gallery),games:L(M.games)};
-      c.slug=s.slug;$('pvFrame').srcdoc=buildPage(c,m,{preview:true,autostart:true});$('pvNote').textContent=' · rank '+s.role+' · preview only, nothing is live until you merge the pull request'})})
+      var m={avatar:u(M.avatar),background:u(M.background),bgType:/\.(mp4|webm)$/.test(M.background||'')?'video':'image',poster:u(M.poster),cursor:u(M.cursor),badges:L(M.badges),tracks:L(M.tracks),gallery:L(M.gallery),games:L(M.games),favs:L(M.favs)};
+      c.slug=s.slug;$('pvFrame').srcdoc=buildPage(c,m,{preview:true,autostart:true});$('pvNote').textContent=' · rank '+s.role+' · preview only, nothing is live until you press publish'})})
   .catch(function(e){$('pvNote').textContent=' '+e.message})}
 $('pvClose').onclick=function(){$('pv').hidden=true;$('pvFrame').srcdoc=''};
 load();
