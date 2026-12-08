@@ -1,0 +1,112 @@
+{
+  "_v": 2,
+  "_role": "member",
+  "preset": "Rainbow",
+  "slug": "higamingyt",
+  "displayName": "HiGamingYT",
+  "username": "HiGamingYT",
+  "pronouns": "he/him/femboy",
+  "location": "femboi.gg",
+  "footer": "im gay",
+  "nameSize": 35,
+  "bodyFont": "Inter",
+  "textAlign": "center",
+  "cardPos": "center",
+  "layout": "classic",
+  "cardWidth": 420,
+  "cardRadius": 22,
+  "cardOpacity": 0.38,
+  "cardBlur": 14,
+  "cardBorder": true,
+  "glow": 0.6,
+  "tilt": true,
+  "entrance": "rise",
+  "avatarSize": 116,
+  "avatarShape": "circle",
+  "avatarRing": "spin",
+  "avatarFloat": true,
+  "bgBrightness": 0.7,
+  "bgBlur": 0,
+  "overlay": "none",
+  "particleAmount": 3,
+  "cursor": "image",
+  "trail": "sparkles",
+  "badgeShape": "rounded",
+  "badges": [],
+  "bio": [
+    "Im a gay femboy furry who's 14, Im taken by my beatufiul boyfriend, u need to join gg.femboii"
+  ],
+  "typewriter": true,
+  "titles": [],
+  "links": [
+    {
+      "type": "discord",
+      "url": "discord.gg/femboii",
+      "label": "JOIN SOFT HEARTS"
+    },
+    {
+      "type": "discord",
+      "url": "https://discord.gg/RCf5ZrbZ5V",
+      "label": "Join my serv :3"
+    },
+    {
+      "type": "youtube",
+      "url": "https://www.youtube.com/@HiGaming_Official",
+      "label": ""
+    }
+  ],
+  "linkStyle": "icons",
+  "tracks": [
+    {
+      "name": "Cute song I made :3"
+    }
+  ],
+  "useVideoSound": false,
+  "player": "hidden",
+  "volume": 1,
+  "discordId": "1570853967678799995",
+  "presence": true,
+  "discordAvatar": false,
+  "fadeIn": 0,
+  "crossfade": 0,
+  "showViews": true,
+  "viewsPos": "page",
+  "glass": "liquid",
+  "scrollStyle": "pages",
+  "enterOn": true,
+  "enterText": "Click to view cuties!!~",
+  "enterSub": "Click anywhere :3",
+  "enterStyle": "blur",
+  "aboutOn": false,
+  "aboutTitle": "about me",
+  "aboutText": "",
+  "facts": [],
+  "gallery": [],
+  "gamesTitle": "favourite games",
+  "games": [],
+  "showStaff": false,
+  "staffTitle": "staff",
+  "embedDesc": "",
+  "accent": "#ee00ff",
+  "accent2": "#8000ff",
+  "bg": "#392650",
+  "text": "#0040ff",
+  "muted": "#ff00bb",
+  "card": "#8114a9",
+  "nameFont": "Righteous",
+  "particles": "snow",
+  "fog": true,
+  "nameEffect": "rainbow",
+  "videoTrackName": "",
+  "factsTitle": "",
+  "galleryTitle": "",
+  "_media": {
+    "avatar": "avatar.webp",
+    "background": "background.gif",
+    "ogImage": "background.gif",
+    "tracks": [
+      "music/track-1.mp3"
+    ],
+    "bgType": "image"
+  }
+}
