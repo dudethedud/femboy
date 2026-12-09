@@ -263,7 +263,7 @@ var S=[
   {id:'factsTitle',type:'text',label:'Info title',max:40,ph:'info',show:function(c){return c.aboutOn}},
   {id:'facts',type:'list',max:12,add:'+ add info',cols:'1fr 1.4fr 36px',show:function(c){return c.aboutOn},sub:[{id:'k',type:'text',max:30,ph:'favourite game'},{id:'v',type:'text',max:60,ph:'Hollow Knight'}]},
   {id:'gamesTitle',type:'text',label:'Games title',max:40,ph:'favourite games',show:function(c){return c.aboutOn}},
-  {id:'games',type:'list',max:8,add:'+ add game',cols:'1fr 36px',show:function(c){return c.aboutOn},sub:[{id:'name',type:'text',max:40,ph:'game name'},{id:'file',type:'file',kind:'image',label:'game icon (square)'}]},
+  {id:'games',type:'list',max:8,add:'+ add game',cols:'1fr 36px',hint:'Just type the game\'s name: its icon is found for you (Steam / App Store). Don\'t like it? Upload your own picture.',show:function(c){return c.aboutOn},sub:[{id:'name',type:'text',max:40,ph:'game name'},{id:'file',type:'file',kind:'image',label:'game icon (square)'}]},
   {id:'favsTitle',type:'text',label:'Favourites title',max:40,ph:'favourites',show:function(c){return c.aboutOn}},
   {id:'favs',type:'list',max:12,add:'+ add favourite',cols:'1fr 0.8fr 36px',hint:'Anything you love: anime, songs, characters, artists… Same category = shown together.',show:function(c){return c.aboutOn},sub:[{id:'name',type:'text',max:40,ph:'name (e.g. Frieren)'},{id:'cat',type:'text',max:30,ph:'category (anime)'},{id:'file',type:'file',kind:'image',label:'picture (square looks best)'}]},
   {id:'customTitle',type:'text',label:'Extra section title (anything you want)',max:40,ph:'my lore / quotes / rules',show:function(c){return c.aboutOn}},
@@ -405,7 +405,7 @@ function visibility(c){allFields.forEach(function(a){if(a.fd.show)a.wrap.classLi
 var timer=null;
 function render(){var c=readCfg();visibility(c);$('urlBar').innerHTML='femboii.com/<b>'+esc(c.slug||'yourname')+'</b>';
   $('frame').srcdoc=buildPage(c,mediaFor(c),{preview:true,autostart:!$('showEnter').checked});
-  try{localStorage.setItem('femboii-builder-v2',JSON.stringify(c))}catch(e){}}
+  try{localStorage.setItem('femboii-builder-v2',JSON.stringify(c))}catch(e){}gameIcons()}
 function update(){clearTimeout(timer);timer=setTimeout(render,350)}
 $('form').addEventListener('input',update);$('form').addEventListener('change',update);
 $('replay').onclick=render;$('showEnter').onchange=render;
@@ -529,6 +529,49 @@ $('subSend').onclick=function(){var c=readCfg();c.slug=ME.slug;var B=bundle(c,'/
         bg:hex(h1,.35*k2,.05),card:hex(h1,.3*k2,.08),text:hex(h1,.25*k2,.94),muted:hex(h1,.22*k2,.68)};
       K(set).forEach(function(id){$('i_'+id).value=set[id]});update();toast(colourful?'Colours matched to your background ♡':'Your background is mostly black and white, so you got a clean grey look')})
     .catch(function(){toast('Couldn\'t read your background. Try another file.')}).then(function(){mb.disabled=false})}})();
+/* ---------- game icons: found automatically from the game's name (Steam via the worker, App Store from the browser) ---------- */
+var GI={done:{},busy:{},t:null};
+var GAME_ALIAS={'gta':'grand theft auto v','gta 5':'grand theft auto v','gta v':'grand theft auto v','gtav':'grand theft auto v','gta5':'grand theft auto v','cod':'call of duty','lol':'league of legends','league':'league of legends',
+  'cs':'counter strike 2','cs2':'counter strike 2','csgo':'counter strike 2','cs go':'counter strike 2','r6':'rainbow six siege','r6s':'rainbow six siege','mc':'minecraft','fnaf':'five nights at freddy s',
+  'ow':'overwatch 2','ow2':'overwatch 2','tf2':'team fortress 2','rdr2':'red dead redemption 2','rdr 2':'red dead redemption 2','pubg':'pubg battlegrounds','bo6':'call of duty black ops 6','hk':'hollow knight',
+  'genshin':'genshin impact','hsr':'honkai star rail','zzz':'zenless zone zero','rl':'rocket league','dbd':'dead by daylight','stardew':'stardew valley','apex':'apex legends','val':'valorant','bg3':'baldur s gate 3',
+  'er':'elden ring','tboi':'the binding of isaac rebirth','isaac':'the binding of isaac rebirth','sts':'slay the spire','gd':'geometry dash','pjsk':'hatsune miku colorful stage','ffxiv':'final fantasy xiv online','ff14':'final fantasy xiv online'};
+var GJUNK=/\b(soundtrack|ost|dlc|demo|playtest|pack|bundle|season pass|expansion|artbook|art book|dedicated server|sdk|editor|guide|guides|wallpaper|wallpapers|skins?|upgrade|bonus content|supporter|cheats|tracker|companion|maps?|manual|quiz|trivia|fan made|unofficial)\b/;
+var GEDITION=/ (enhanced|legacy|remastered|remake|definitive edition|goty|game of the year( edition)?|complete edition|deluxe edition|standard edition|anniversary edition|classic)$/;
+function gnorm(s){return String(s||'').toLowerCase().replace(/[™®©]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim()}
+function gscore(q,name){var n=gnorm(name);if(!n||GJUNK.test(n))return -1;if(n===q)return 100;if(n.replace(GEDITION,'')===q)return 90;
+  var base=gnorm(String(name).split(/[:–—|(!]| - /)[0]);if(base===q)return 85;
+  if(n.indexOf(q+' ')===0)return 40;var w=q.split(' ');if(w.length>1&&w.every(function(x){return (' '+n+' ').indexOf(' '+x+' ')>=0}))return 30;return 0}
+function steamSearch(q){return getApi().then(function(a){return fetch(a+'/game-search?q='+encodeURIComponent(q))})
+  .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){return (d.items||[]).map(function(i){var b='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'+(i.id|0)+'/';return {name:i.name,src:'Steam',img:b+'library_600x900.jpg',crop:'top',alt:b+'header.jpg'}})}).catch(function(){return null})}
+function appSearch(q){return fetch('https://itunes.apple.com/search?entity=software&limit=8&country=us&term='+encodeURIComponent(q)).then(function(r){if(!r.ok)throw 0;return r.json()})
+  .then(function(d){return (d.results||[]).filter(function(x){return x.primaryGenreName==='Games'||(x.genres||[]).indexOf('Games')>=0}).map(function(x){
+    return {name:x.trackName,src:'App Store',img:String(x.artworkUrl512||x.artworkUrl100||'').replace(/\/\d+x\d+bb\.(jpg|png)$/,'/512x512bb.jpg'),crop:'center'}}).filter(function(c){return /^https:\/\/[a-z0-9.-]+\.mzstatic\.com\//.test(c.img)})}).catch(function(){return null})}
+var GMEMO={};
+function memo(kind,fn,q){var k=kind+':'+q;if(!GMEMO[k])GMEMO[k]=fn(q).then(function(r){if(r===null)delete GMEMO[k];return r||[]});return GMEMO[k]}
+function findGame(name){var q=gnorm(name);q=GAME_ALIAS[q]||q;if(q.length<2)return Promise.resolve(null);
+  return Promise.all([memo('s',steamSearch,q),memo('a',appSearch,q)]).then(function(r){var best=null,bs=-1;
+    r[0].concat(r[1]).forEach(function(c){var s=gscore(q,c.name);if(s<0)return;s+=c.src==='Steam'?1:0;if(s>bs){bs=s;best=c}});
+    if(bs>=30)return best;
+    // nothing clearly named like it: trust Steam's own top hit if it shares a word with what they typed
+    var words=q.split(' ').filter(function(w){return w.length>=3});
+    return r[0].filter(function(c){var n=' '+gnorm(c.name)+' ';return gscore(q,c.name)>=0&&words.some(function(w){return n.indexOf(' '+w+' ')>=0})})[0]||null})}
+function iconFile(c,useAlt){return new Promise(function(res,rej){var im=new Image();im.crossOrigin='anonymous';
+  im.onload=function(){var S=256,cv=document.createElement('canvas');cv.width=cv.height=S;var w=im.naturalWidth,h=im.naturalHeight,sz=Math.min(w,h),top=c.crop==='top'&&!useAlt;
+    cv.getContext('2d').drawImage(im,(w-sz)/2,top?0:(h-sz)/2,sz,sz,0,0,S,S);
+    try{cv.toBlob(function(b){b?res(new File([b],'game-icon.jpg',{type:'image/jpeg'})):rej()},'image/jpeg',.88)}catch(e){rej(e)}};
+  im.onerror=function(){if(c.alt&&!useAlt)iconFile(c,true).then(res,rej);else rej()};im.src=useAlt?c.alt:c.img})}
+function gameIcons(){clearTimeout(GI.t);GI.t=setTimeout(function(){var l=$('l_games');if(!l)return;[].forEach.call(l.children,function(row){
+  var uid=row.dataset.uid,key='games:'+uid,inp=row.querySelector('[data-k=name]'),span=row.querySelector('.fbox span');if(!inp)return;
+  var q=gnorm(inp.value),m=media[key];if(m&&!m.auto)return; // their own picture always wins
+  if(!q){if(m&&m.auto){clearFile(key,null);if(span)span.textContent='game icon (square)'}delete GI.done[uid];return}
+  if(GI.done[uid]===q)return;if(K(GI.busy).length){if(span&&!m)span.textContent='looking for the icon…';return}GI.busy[uid]=1;if(span&&!m)span.textContent='looking for the icon…';
+  findGame(inp.value).then(function(c){if(!c)throw 0;return iconFile(c).then(function(f){return {c:c,f:f}})}).then(function(r){
+      if(!row.isConnected||gnorm(inp.value)!==q||(media[key]&&!media[key].auto))return;
+      if(media[key])URL.revokeObjectURL(media[key].url);media[key]={file:r.f,url:URL.createObjectURL(r.f),ext:'jpg',type:'image/jpeg',auto:true};
+      if(span){span.textContent='🎮 '+r.c.name+' (found for you)';span.title='Icon found automatically ('+r.c.src+'). Upload your own picture to replace it.'}update()})
+    .catch(function(){if(!row.isConnected||gnorm(inp.value)!==q)return;if(media[key]&&media[key].auto)clearFile(key,null);if(span)span.textContent='no icon found, upload one'})
+    .then(function(){GI.done[uid]=q;delete GI.busy[uid];gameIcons()});return true})},800)}
 var backupCurrent=function(){return Promise.resolve()};
 /* ---------- my designs (saved in this browser with IndexedDB, files included) ---------- */
 (function(){
