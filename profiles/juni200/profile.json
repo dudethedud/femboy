@@ -1,0 +1,155 @@
+{
+  "_v": 2,
+  "_role": "member",
+  "preset": "Lavender",
+  "slug": "juni200",
+  "displayName": "✧🎀 Juni 🎀✧",
+  "username": "sox200_",
+  "pronouns": "Ask",
+  "location": "Earth",
+  "footer": "Im a cutie patootie",
+  "nameSize": 40,
+  "bodyFont": "Inter",
+  "textAlign": "center",
+  "cardPos": "center",
+  "layout": "classic",
+  "cardWidth": 440,
+  "cardRadius": 22,
+  "cardOpacity": 0.38,
+  "cardBlur": 14,
+  "cardBorder": true,
+  "glow": 0.6,
+  "tilt": true,
+  "entrance": "rise",
+  "avatarSize": 134,
+  "avatarShape": "rounded",
+  "avatarRing": "sparkle",
+  "avatarFloat": true,
+  "bgBrightness": 0.6,
+  "bgBlur": 0,
+  "overlay": "none",
+  "particleAmount": 1,
+  "cursor": "dot-ring",
+  "trail": "dots",
+  "badgeShape": "rounded",
+  "badges": [
+    {
+      "text": "Gay",
+      "tip": "Gay"
+    },
+    {
+      "text": "GF",
+      "tip": "Gender-Flux"
+    },
+    {
+      "text": "Fem",
+      "tip": "Gay Furry Femboy Twink"
+    }
+  ],
+  "bio": [
+    "Mwah <3",
+    "Im Gay",
+    "Everyone is gay!",
+    "Everyone should be loved <3"
+  ],
+  "typewriter": true,
+  "titles": [
+    "Mwah <3",
+    "Everyone should be loved. Mwah<3"
+  ],
+  "links": [
+    {
+      "type": "discord",
+      "url": "discord.gg/femboii",
+      "label": "Femboy Server"
+    },
+    {
+      "type": "youtube",
+      "url": "https://www.youtube.com/@Sox-c2w",
+      "label": "Me on youtube"
+    }
+  ],
+  "linkStyle": "buttons",
+  "tracks": [
+    {
+      "name": "Stop The Wedding!"
+    },
+    {
+      "name": "Until I Found You"
+    },
+    {
+      "name": "Francis Forever"
+    },
+    {
+      "name": "Bunny Lovin'"
+    },
+    {
+      "name": "Yours"
+    }
+  ],
+  "useVideoSound": false,
+  "player": "full",
+  "volume": 0,
+  "discordId": "1497034985910177872",
+  "presence": true,
+  "discordAvatar": true,
+  "fadeIn": 1.5,
+  "crossfade": 3,
+  "showViews": true,
+  "viewsPos": "corner",
+  "glass": "liquid",
+  "scrollStyle": "flow",
+  "enterOn": true,
+  "enterText": "Look at me!!",
+  "enterSub": "Click!!!!!",
+  "enterStyle": "blur",
+  "aboutOn": true,
+  "aboutTitle": "Hiiii",
+  "aboutText": "Im Juni/Sox!!!!\n\nIm Gay and Gender-Flux :3\nThere is soo much and not enough to say bout me so i dont know what to say\n\nOh! According to my friends im a Gay Furry Femboy Twink Bottom :3",
+  "facts": [],
+  "gallery": [],
+  "gamesTitle": "Fav Games :3",
+  "games": [
+    {
+      "name": "Minecraft"
+    },
+    {
+      "name": "Big Walk"
+    },
+    {
+      "name": "Hollow Knight"
+    },
+    {
+      "name": "Persona 3 Reload"
+    },
+    {
+      "name": "Roblox"
+    }
+  ],
+  "showStaff": false,
+  "staffTitle": "staff",
+  "embedDesc": "Haiiiiii :3 Mwah<3",
+  "animBg": "matrix",
+  "cardBorderStyle": "gradient",
+  "clickFx": "stars",
+  "favsTitle": "",
+  "favs": [],
+  "customTitle": "",
+  "customText": "",
+  "accent": "#b79cff",
+  "accent2": "#8fd3ff",
+  "bg": "#0e0b18",
+  "text": "#f1ecff",
+  "muted": "#8c84a8",
+  "card": "#120e20",
+  "nameFont": "Dancing Script",
+  "particles": "stars",
+  "fog": true,
+  "nameEffect": "shimmer",
+  "videoTrackName": "",
+  "factsTitle": "Info info :p",
+  "galleryTitle": "",
+  "_media": {
+    "bgType": "image"
+  }
+}
