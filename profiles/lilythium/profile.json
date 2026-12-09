@@ -6,84 +6,106 @@
   "displayName": "Lilythium",
   "username": "Lithium_cell_battery",
   "pronouns": "She/Her",
-  "location": "The Eternal Garden",
-  "footer": "Celestial Reaper",
-  "nameSize": 46,
+  "location": "The \"Real World\"",
+  "footer": "PRESENT DAY… PRESENT TIME",
+  "nameSize": 47,
   "bodyFont": "Inter",
   "textAlign": "center",
-  "cardPos": "center",
+  "cardPos": "left",
   "layout": "classic",
-  "cardWidth": 560,
-  "cardRadius": 22,
-  "cardOpacity": 0.38,
-  "cardBlur": 27,
-  "cardBorder": true,
-  "glow": 0.7,
+  "cardWidth": 610,
+  "cardRadius": 29,
+  "cardOpacity": 0,
+  "cardBlur": 1,
+  "cardBorder": false,
+  "glow": 1,
   "tilt": true,
-  "entrance": "rise",
+  "entrance": "zoom",
   "avatarSize": 148,
   "avatarShape": "circle",
-  "avatarRing": "spin",
-  "avatarFloat": true,
-  "bgBrightness": 0.75,
+  "avatarRing": "static",
+  "avatarFloat": false,
+  "bgBrightness": 0.9,
   "bgBlur": 0,
   "overlay": "old-tv",
-  "particleAmount": 2.6,
+  "particleAmount": 2,
   "cursor": "dot-ring",
   "trail": "none",
   "badgeShape": "rounded",
   "badges": [],
   "bio": [
-    "Your lovely goddess~",
-    "Guardian Angel~",
-    "Divine Protector"
+    "Are we connected?",
+    "If you aren't remembered, then you never existed",
+    "It would be much easier if you became God.",
+    "Why are you crying, Lain?"
   ],
   "typewriter": true,
   "titles": [
-    "The Realm of an Angel"
+    "THE WIRED"
   ],
   "links": [
     {
       "type": "discord",
       "url": "discord.gg/femboii",
       "label": "join the server"
+    },
+    {
+      "type": "link",
+      "url": "https://fauux.neocities.org/",
+      "label": "WIRED MUSIC FOR WIRED PEOPLE"
     }
   ],
   "linkStyle": "buttons",
   "tracks": [
     {
-      "name": "My Burden Is Light"
+      "name": "Duvet TV sized"
     },
     {
-      "name": "To Dream"
+      "name": "Lonlieness 1A"
+    },
+    {
+      "name": "Theme of Lain"
     }
   ],
   "useVideoSound": false,
   "player": "full",
-  "volume": 0.4,
+  "volume": 0.7,
   "discordId": "939608638211911700",
   "presence": true,
   "discordAvatar": true,
-  "fadeIn": 0,
+  "fadeIn": 0.5,
   "crossfade": 1.5,
   "showViews": true,
   "viewsPos": "card",
-  "glass": "liquid",
+  "glass": "classic",
   "scrollStyle": "pages",
   "enterOn": true,
-  "enterText": "ENTER THE REALM OF AN ANGEL",
-  "enterSub": "~click anywhere~",
+  "enterText": "Log on?",
+  "enterSub": "だれ?",
   "enterStyle": "black",
   "aboutOn": true,
-  "aboutTitle": "BIOGRAPHY",
-  "aboutText": "Im Lily! Im an admin on the lovely server and im always happy to help!. Above all Im here to be a friendly face and bring joy to all!",
+  "aboutTitle": "the bridge",
+  "aboutText": "who am i?.. I only exist inside those people aware of my existence. I suppose im Ｌｉｌｙ .\nThere is no reason to stay in the real world. Thats why I love it here.\nWhy are you crying? Let me help you.\n-Administrator.",
   "facts": [
     {
       "k": "AGE",
-      "v": "IMMORTAL"
+      "v": "XX"
     }
   ],
-  "gallery": [],
+  "gallery": [
+    {
+      "caption": ""
+    },
+    {
+      "caption": ""
+    },
+    {
+      "caption": ""
+    },
+    {
+      "caption": ""
+    }
+  ],
   "gamesTitle": "GAMES",
   "games": [
     {
@@ -98,31 +120,59 @@
   ],
   "showStaff": false,
   "staffTitle": "staff",
-  "embedDesc": "AN ANGELS REALM",
-  "accent": "#261f7a",
-  "accent2": "#2f1047",
-  "bg": "#0e0b18",
-  "text": "#aca3ff",
-  "muted": "#8f87ff",
-  "card": "#120e20",
+  "embedDesc": "THE \"REAL WORLD\"",
+  "animBg": "none",
+  "cardBorderStyle": "neon",
+  "clickFx": "none",
+  "favsTitle": " I like it here",
+  "favs": [
+    {
+      "name": "Serial Experiments Lain",
+      "cat": "Anime"
+    },
+    {
+      "name": "Boards of Canada",
+      "cat": "Music"
+    }
+  ],
+  "customTitle": "Why are you crying?",
+  "customText": "Because you deleted yourself from everyone's memory? But, isn't that what you wanted all along?",
+  "accent": "#71d699",
+  "accent2": "#9fd7db",
+  "bg": "#08110c",
+  "text": "#ecf4ef",
+  "muted": "#9bbfaa",
+  "card": "#0e1b13",
   "nameFont": "Dancing Script",
   "particles": "stars",
   "fog": true,
-  "nameEffect": "shimmer",
+  "nameEffect": "glitch",
   "videoTrackName": "",
-  "factsTitle": "",
-  "galleryTitle": "",
+  "factsTitle": "me?",
+  "galleryTitle": "CYBERIA",
   "_media": {
+    "avatar": "avatar.jpg",
     "background": "background.gif",
-    "ogImage": "preview.gif",
+    "ogImage": "preview.jpg",
     "tracks": [
       "music/track-1.mp3",
-      "music/track-2.mp3"
+      "music/track-2.mp3",
+      "music/track-3.mp3"
+    ],
+    "gallery": [
+      "gallery/pic-1.gif",
+      "gallery/pic-2.gif",
+      "gallery/pic-3.gif",
+      "gallery/pic-4.jpg"
     ],
     "games": [
       "games/game-1.jpg",
-      "games/game-2.png",
-      "games/game-3.png"
+      "games/game-2.jpg",
+      "games/game-3.jpg"
+    ],
+    "favs": [
+      "favs/fav-1.jpg",
+      "favs/fav-2.jpg"
     ],
     "bgType": "image"
   }
