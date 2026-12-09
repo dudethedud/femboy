@@ -89,6 +89,24 @@ export default {
         return json({ views: row ? row.n : 0 });
       }
 
+      /* ---------------- game icons: Steam store search (Steam has no browser CORS), cached a day ---------------- */
+      if (req.method === 'GET' && p === '/game-search') {
+        const q = (url.searchParams.get('q') || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 60);
+        if (q.length < 2) return json({ items: [] });
+        const key = new Request('https://cache.femboii/game-search?q=' + encodeURIComponent(q));
+        const cache = globalThis.caches && caches.default, hit = cache && await cache.match(key);
+        if (hit) return json(await hit.json(), 200, 'public, max-age=86400');
+        let items = [];
+        try {
+          const r = await fetch('https://store.steampowered.com/api/storesearch/?l=english&cc=US&term=' + encodeURIComponent(q), { headers: { 'User-Agent': 'femboii.com game icons' } });
+          if (r.ok) items = ((await r.json()).items || []).filter(i => i.type === 'app' && Number.isInteger(i.id)).slice(0, 8).map(i => ({ id: i.id, name: String(i.name || '').slice(0, 100) }));
+          else return json({ items: [], error: 'steam ' + r.status }, 502);
+        } catch { return json({ items: [], error: 'steam unreachable' }, 502); }
+        const out = { items };
+        if (cache) ctx.waitUntil(cache.put(key, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } })));
+        return json(out, 200, 'public, max-age=86400');
+      }
+
       if (req.method === 'GET' && p === '/stats') {
         const [v, r] = await Promise.all([
           DB.prepare('SELECT slug, n FROM views').all(),
