@@ -10,11 +10,11 @@
 <meta name="theme-color" content="#b79cff">
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="femboii.com">
-
+<meta property="og:image" content="https://femboii.com/profiles/juni200/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://femboii.com/juni200">
 <link rel="canonical" href="https://femboii.com/juni200">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="icon" href="avatar.jpg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -244,25 +244,31 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 <section class="hero">
   <div class="card lg bs-gradient" id="card"><i class="cbd"></i>
     <div class="views v-corner" id="vw" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.4 9.4 1.2 12c1.2 2.6 5.3 7 10.8 7s9.6-4.4 10.8-7C21.6 9.4 17.5 5 12 5Zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z"/></svg><span id="vc">—</span></div>
-    <div class="hdr"><div class="avatar-wrap ring-sparkle float"><div class="avatar-inner"><span class="avatar-letter">✧</span></div><span class="status" id="st"></span></div>
+    <div class="hdr"><div class="avatar-wrap ring-sparkle float"><div class="avatar-inner"><img src="avatar.jpg" alt=""></div><span class="status" id="st"></span></div>
         <div class="who"><div class="name fx-shimmer">✧🎀 Juni 🎀✧</div>
         <div class="tag"><span>sox200_</span><span class="m dot">•</span><span class="m">Ask</span><span class="m dot">•</span><span class="m">📍 Earth</span></div>
         <div class="cst" id="cst" hidden></div></div></div>
-    <div class="badges"><div class="badge">Gay<span class="tip">Gay</span></div><div class="badge">GF<span class="tip">Gender-Flux</span></div><div class="badge">Fem<span class="tip">Gay Furry Femboy Twink</span></div></div>
+    <div class="badges"><div class="badge img"><img src="badges/badge-1.jpg" alt=""><span class="tip">Gay</span></div><div class="badge img"><img src="badges/badge-2.jpg" alt=""><span class="tip">Gender-Flux</span></div><div class="badge img"><img src="badges/badge-3.jpg" alt=""><span class="tip">Gay Furry Femboy Twink</span></div></div>
     <div class="bio"><span id="typed"></span><span class="caret"></span></div>
     <div class="act" id="act" hidden></div>
     <div class="links"><a class="link" href="https://discord.gg/femboii" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 0 13.6.3 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7ZM8.5 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg><span class="label">Femboy Server</span><span class="arrow">→</span></a><a class="link" href="https://www.youtube.com/@Sox-c2w" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M22 8.2a3 3 0 0 0-2.1-2.1C18 5.6 12 5.6 12 5.6s-6 0-7.9.5A3 3 0 0 0 2 8.2 31 31 0 0 0 1.6 12 31 31 0 0 0 2 15.8a3 3 0 0 0 2.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 0 0 2.1-2.1c.3-1.2.4-2.5.4-3.8s-.1-2.6-.4-3.8ZM10 15V9l5.2 3L10 15Z"/></svg><span class="label">Me on youtube</span><span class="arrow">→</span></a></div>
-    
+    <div class="player full">
+      <button id="pv" aria-label="previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button id="pb" aria-label="play / pause"><svg id="ip1" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg id="ip2" viewBox="0 0 24 24" style="display:none"><path d="M7 4v16l13-8z"/></svg></button>
+      <button id="nx" aria-label="next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <div class="trk"><div class="t" id="tn">Stop The Wedding!</div><div class="bar"><div class="fill" id="pg"></div></div></div>
+      <input class="vol" id="vl" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="volume">
+    </div>
     
     <footer class="ft">Im a cutie patootie</footer>
   </div>
   <div class="hint">scroll<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
 </section>
 <div class="more"><section class="sec sec-about lg"><h2>Hiiii</h2><p>Im Juni/Sox!!!!</p><p>Im Gay and Gender-Flux :3<br>There is soo much and not enough to say bout me so i dont know what to say</p><p>Oh! According to my friends im a Gay Furry Femboy Twink Bottom :3</p></section>
-<section class="sec sec-facts lg"><h2>Info info :p</h2><h3 class="sub">Fav Games :3</h3><div class="games"><div class="game"><span class="gl">M</span><span class="gn">Minecraft</span></div><div class="game"><span class="gl">B</span><span class="gn">Big Walk</span></div><div class="game"><span class="gl">H</span><span class="gn">Hollow Knight</span></div><div class="game"><span class="gl">P</span><span class="gn">Persona 3 Reload</span></div><div class="game"><span class="gl">R</span><span class="gn">Roblox</span></div></div></section></div><div id="lb"><img alt=""></div>
-
+<section class="sec sec-facts lg"><h2>Info info :p</h2><h3 class="sub">Fav Games :3</h3><div class="games"><div class="game"><img src="games/game-1.jpg" alt="" loading="lazy"><span class="gn">Minecraft</span></div><div class="game"><img src="games/game-2.jpg" alt="" loading="lazy"><span class="gn">Big Walk</span></div><div class="game"><img src="games/game-3.jpg" alt="" loading="lazy"><span class="gn">Hollow Knight</span></div><div class="game"><img src="games/game-4.jpg" alt="" loading="lazy"><span class="gn">Persona 3 Reload</span></div><div class="game"><img src="games/game-5.jpg" alt="" loading="lazy"><span class="gn">Roblox</span></div></div></section></div><div id="lb"><img alt=""></div>
+<audio id="au" preload="auto"></audio>
 <canvas id="tr"></canvas><div id="cd"></div><div id="cr"></div><div id="ts"></div>
-<script>var C={"bio":["Mwah \u003c3","Im Gay","Everyone is gay!","Everyone should be loved \u003c3"],"titles":["Mwah \u003c3","Everyone should be loved. Mwah\u003c3"],"particles":"stars","pAmount":1,"fog":true,"cursor":"dot-ring","trail":"dots","animBg":"matrix","clickFx":"stars","tilt":true,"typewriter":true,"rgb":"183, 156, 255","rgb2":"143, 211, 255","nameEffect":"shimmer","tracks":[],"videoSound":false,"volume":0,"fadeIn":1.5,"crossfade":3,"enterOn":true,"presence":true,"discordId":"1497034985910177872","discordAvatar":true,"slug":"juni200","preview":false,"skipEnter":false,"counterApi":"","siteKey":"","showViews":true};
+<script>var C={"bio":["Mwah \u003c3","Im Gay","Everyone is gay!","Everyone should be loved \u003c3"],"titles":["Mwah \u003c3","Everyone should be loved. Mwah\u003c3"],"particles":"stars","pAmount":1,"fog":true,"cursor":"dot-ring","trail":"dots","animBg":"matrix","clickFx":"stars","tilt":true,"typewriter":true,"rgb":"183, 156, 255","rgb2":"143, 211, 255","nameEffect":"shimmer","tracks":[{"n":"Stop The Wedding!","s":"music/track-1.mp3"},{"n":"Until I Found You","s":"music/track-2.mp3"},{"n":"Francis Forever","s":"music/track-3.mp3"},{"n":"Bunny Lovin'","s":"music/track-4.mp3"},{"n":"Yours","s":"music/track-5.mp3"}],"videoSound":false,"volume":0.5,"fadeIn":8,"crossfade":7,"enterOn":true,"presence":true,"discordId":"1497034985910177872","discordAvatar":true,"slug":"juni200","preview":false,"skipEnter":false,"counterApi":"","siteKey":"","showViews":true};
 (function(){
 var $=function(i){return document.getElementById(i)},card=$('card'),enter=$('enter'),vid=$('bgv'),au=$('au'),started=false,ti=0;
 var music=au||(C.videoSound?vid:null);
