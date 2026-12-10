@@ -89,12 +89,12 @@
   ],
   "useVideoSound": false,
   "player": "full",
-  "volume": 0,
+  "volume": 0.5,
   "discordId": "1497034985910177872",
   "presence": true,
   "discordAvatar": true,
-  "fadeIn": 1.5,
-  "crossfade": 3,
+  "fadeIn": 8,
+  "crossfade": 7,
   "showViews": true,
   "viewsPos": "corner",
   "glass": "liquid",
@@ -150,6 +150,27 @@
   "factsTitle": "Info info :p",
   "galleryTitle": "",
   "_media": {
+    "avatar": "avatar.jpg",
+    "ogImage": "preview.jpg",
+    "badges": [
+      "badges/badge-1.jpg",
+      "badges/badge-2.jpg",
+      "badges/badge-3.jpg"
+    ],
+    "tracks": [
+      "music/track-1.mp3",
+      "music/track-2.mp3",
+      "music/track-3.mp3",
+      "music/track-4.mp3",
+      "music/track-5.mp3"
+    ],
+    "games": [
+      "games/game-1.jpg",
+      "games/game-2.jpg",
+      "games/game-3.jpg",
+      "games/game-4.jpg",
+      "games/game-5.jpg"
+    ],
     "bgType": "image"
   }
 }
