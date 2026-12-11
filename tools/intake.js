@@ -32,6 +32,31 @@ async function gh(p, opts = {}) {
   return j;
 }
 
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const MERGE_TRIES = 10;
+
+/*
+ * Squash-merges a pull request once GitHub is ready. Right after a push GitHub spends a
+ * few seconds working out whether the PR can merge (mergeable is null), and a merge sent
+ * then fails with "405 Pull Request is not mergeable" even though it merges fine a moment
+ * later. So: wait until GitHub has decided, then merge, retrying a "not mergeable" answer
+ * a few times (about 2 minutes in all). A real conflict still fails after the retries.
+ */
+async function mergeWhenReady(number, body, { tries = MERGE_TRIES, wait = sleep, delayMs = 3000 } = {}) {
+  for (let i = 1; ; i++) {
+    const pr = await gh(`/pulls/${number}`);
+    if (pr.merged) return { merged: true, already: true };
+    if (pr.state !== 'open') throw new Error(`GitHub /pulls/${number}: the pull request was closed`);
+    if (pr.mergeable === null && i < tries) { await wait(delayMs * i); continue; }
+    try { return await gh(`/pulls/${number}/merge`, { method: 'PUT', body: JSON.stringify({ ...body, sha: pr.head.sha }) }); }
+    catch (e) {
+      // 405: not mergeable yet. 409: the branch moved under us. Both settle by themselves.
+      if (i >= tries || !/: (405|409) /.test(e.message)) throw e;
+      await wait(delayMs * i);
+    }
+  }
+}
+
 /* ---------- file checks ---------- */
 const at = (b, o, s) => b.length >= o + s.length && b.slice(o, o + s.length).toString('latin1') === s;
 const SNIFF = {
@@ -300,14 +325,14 @@ async function handle(sub) {
     git('add', '-A', '--', '*.html');
     try { git('-c', 'user.name=femboii build', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit', '-q', '-m', 'Rebuild pages'); } catch {}
     git('push', '-q', '-f', 'origin', `submission/${sub.slug}`);
-    await gh(`/pulls/${pr.number}/merge`, { method: 'PUT', body: JSON.stringify({ merge_method: 'squash', commit_title: `${{ new: 'New page', update: 'Update', restyle: 'Restyle' }[change]}: femboii.com/${sub.slug} (published automatically)` }) });
+    await mergeWhenReady(pr.number, { merge_method: 'squash', commit_title: `${{ new: 'New page', update: 'Update', restyle: 'Restyle' }[change]}: femboii.com/${sub.slug} (published automatically)` });
     await gh(`/git/refs/heads/submission/${sub.slug}`, { method: 'DELETE' }).catch(() => {});
   }
   git('checkout', '-q', 'main');
   return { pr: pr.html_url, auto, flags, change };
 }
 
-module.exports = { compress, cleanProfile, stripJpeg, SNIFF, checkText, notStyleOnly };
+module.exports = { compress, cleanProfile, stripJpeg, SNIFF, checkText, notStyleOnly, mergeWhenReady };
 if (require.main === module) (async () => {
   if (!API || !KEY) { console.log('API or ACTION_KEY not set, nothing to do'); return; }
   const { subs } = await (await api('/queue')).json();
