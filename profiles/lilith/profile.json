@@ -25,7 +25,7 @@
   "avatarShape": "rounded",
   "avatarRing": "spin",
   "avatarFloat": false,
-  "bgBrightness": 0.45,
+  "bgBrightness": 0.4,
   "bgBlur": 0,
   "overlay": "none",
   "particleAmount": 2,
@@ -92,6 +92,9 @@
   "factsTitle": "",
   "galleryTitle": "",
   "_media": {
+    "avatar": "avatar.png",
+    "background": "background.jpg",
+    "ogImage": "background.jpg",
     "bgType": "image"
   }
 }
