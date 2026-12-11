@@ -10,11 +10,11 @@
 <meta name="theme-color" content="#ff8fc7">
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="femboii.com">
-
+<meta property="og:image" content="https://femboii.com/profiles/lilith/background.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://femboii.com/lilith">
 <link rel="canonical" href="https://femboii.com/lilith">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="icon" href="avatar.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +27,7 @@ body.locked{overflow:hidden}
 body.cur-dot-ring,body.cur-dot-ring *{cursor:none!important}
 
 #bgf{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 50% 110%,rgba(var(--rgb),.16),transparent 60%),var(--bg)}
-#bgv,#bgi{position:fixed;inset:0px;width:calc(100% + 0px);height:calc(100% + 0px);object-fit:cover;z-index:0;filter:brightness(0.45);background-size:cover;background-position:center}
+#bgv,#bgi{position:fixed;inset:0px;width:calc(100% + 0px);height:calc(100% + 0px);object-fit:cover;z-index:0;filter:brightness(0.4);background-size:cover;background-position:center}
 #vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.85) 100%)}
 .fog{position:fixed;inset:-50%;z-index:2;pointer-events:none;animation:drift 60s linear infinite;background:radial-gradient(ellipse 30% 12% at 20% 60%,rgba(220,220,230,.07),transparent 70%),radial-gradient(ellipse 35% 14% at 70% 40%,rgba(220,220,230,.06),transparent 70%),radial-gradient(ellipse 25% 10% at 45% 80%,rgba(220,220,230,.05),transparent 70%)}
 .fog.two{animation-duration:90s;animation-direction:reverse}
@@ -233,7 +233,7 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 </head>
 <body class="locked">
 <div id="bgf"></div>
-
+<div id="bgi" style="background-image:url('background.jpg')"></div>
 
 <div class="fog"></div><div class="fog two"></div>
 <canvas id="fx"></canvas>
@@ -244,7 +244,7 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 <section class="hero">
   <div class="card bs-subtle" id="card">
     
-    <div class="hdr"><div class="avatar-wrap ring-static"><div class="avatar-inner"><span class="avatar-letter">L</span></div><span class="status" id="st"></span></div>
+    <div class="hdr"><div class="avatar-wrap ring-static"><div class="avatar-inner"><img src="avatar.png" alt=""></div><span class="status" id="st"></span></div>
         <div class="who"><div class="name fx-gradient">Lillith &lt;3</div>
         <div class="tag"><span>_sugarbrat.</span><span class="m dot">•</span><span class="m">she/her</span></div>
         <div class="cst" id="cst" hidden></div></div></div>
