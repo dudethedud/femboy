@@ -1,0 +1,109 @@
+{
+  "_v": 2,
+  "_role": "mod",
+  "preset": "Ice",
+  "slug": "theweepingsoul",
+  "displayName": "Ivory",
+  "username": "theweepingsoul",
+  "pronouns": "He/him",
+  "location": "Mongolia",
+  "footer": "Gentle/frozen",
+  "nameSize": 45,
+  "bodyFont": "Comfortaa",
+  "textAlign": "left",
+  "cardPos": "center",
+  "layout": "classic",
+  "cardWidth": 630,
+  "cardRadius": 40,
+  "cardOpacity": 0.56,
+  "cardBlur": 30,
+  "cardBorder": true,
+  "glow": 1,
+  "tilt": true,
+  "entrance": "rise",
+  "avatarSize": 174,
+  "avatarShape": "rounded",
+  "avatarRing": "glow",
+  "avatarFloat": false,
+  "bgBrightness": 1,
+  "bgBlur": 4,
+  "overlay": "none",
+  "particleAmount": 1,
+  "cursor": "dot-ring",
+  "trail": "sparkles",
+  "badgeShape": "circle",
+  "badges": [],
+  "bio": [
+    "Born of frost, softened by grace. I am Ivory, a fleeting warmth in an endless winter."
+  ],
+  "typewriter": true,
+  "titles": [
+    "Gentle breeze~"
+  ],
+  "links": [
+    {
+      "type": "discord",
+      "url": "discord.gg/femboii",
+      "label": "join the server"
+    }
+  ],
+  "linkStyle": "buttons",
+  "tracks": [
+    {
+      "name": "snowfall — Øneheart"
+    }
+  ],
+  "useVideoSound": false,
+  "player": "full",
+  "volume": 0.55,
+  "discordId": "1550795808499306559",
+  "presence": false,
+  "discordAvatar": false,
+  "fadeIn": 2,
+  "crossfade": 3.5,
+  "showViews": true,
+  "viewsPos": "card",
+  "glass": "liquid",
+  "scrollStyle": "pages",
+  "enterOn": true,
+  "enterText": "Listen and wait",
+  "enterSub": "See, you can relax a bit here",
+  "enterStyle": "blur",
+  "aboutOn": true,
+  "aboutTitle": "I am a gentle and affectionate prrson",
+  "aboutText": "♡ Name: Ivory\n♡ Age: 19m\n♡ Pronouns: he/him\n♡ MBTI: INTJ\n♡ Observer\n\n**⋆｡˚୨ interests ୧˚｡⋆**\n☆ ROBLOX\n☆ PSYCHOLOGY\n☆ MOVIE\nETC\n\n**⋆｡˚୨ what I like / love ୧˚｡⋆**\n♡ monster energy \n♡ enjoy various video games \n\n**⋆｡˚୨ what I dont like / hate ୧˚｡⋆**\n☆ working with disrespectful people\n☆ someone teach or tell me what to think\n☆ ignoring\nEtc\n\n**⋆｡˚୨ need to know ୧˚｡⋆**\n♡ I'm chaos wich, tarot reader and an english teacher also a writer :))\n♡ I love to try new games with other so remember to invite me XD\n♡ u can call or ping me every time but I might take a bit of time to reply.\n♡ I love to read manga and rarely BL, never Yuri\n♡ I love animals and a green thumb\n\n**⋆｡˚୨ What I find attractive ୧˚｡⋆**\n☆ The deep and polite voice and personalities \n☆ The hobby ( game, movie, psychology, arts, designing, singing, dancing, fashion modeling, cooking, photography...)\n☆ old-money fashion style and starboy vibe\nEtc\n\n**⋆｡˚୨ What I find unattractive from people ୧˚｡\n♡ judge everything I do\n♡ sometimes I need space so avoid to disrupt my time ( I'll tell you before I start to enjoy \"me\" time )\n♡ I don't really enjoy that s.o think they are the center of the universe and try to command or control other :\"// so be respectful",
+  "facts": [],
+  "gallery": [],
+  "gamesTitle": "Roblox",
+  "games": [
+    {
+      "name": "MLBB"
+    }
+  ],
+  "showStaff": false,
+  "staffTitle": "",
+  "embedDesc": "",
+  "animBg": "none",
+  "cardBorderStyle": "subtle",
+  "clickFx": "sparkles",
+  "favsTitle": "favourite games 🎮 ❤️ ",
+  "favs": [],
+  "customTitle": "favourites",
+  "customText": "Manga, coffee, feline pets, nerd friends, warm hearted people",
+  "accent": "#9ad8ff",
+  "accent2": "#ffffff",
+  "bg": "#0a0f16",
+  "text": "#eef6ff",
+  "muted": "#7e93a8",
+  "card": "#0c121a",
+  "nameFont": "Space Mono",
+  "particles": "snow",
+  "fog": true,
+  "nameEffect": "gradient",
+  "videoTrackName": "",
+  "factsTitle": "about me ⭐️",
+  "galleryTitle": "staff",
+  "_media": {
+    "bgType": "image"
+  }
+}
