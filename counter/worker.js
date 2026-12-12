@@ -36,7 +36,7 @@ const ID_RE = /^\d{15,21}$/;
 const DAILY_CAP_PER_VISITOR = 40;
 const RANKS = ['owner', 'co-owner', 'admin', 'mod', 'helper', 'staff', 'member'];
 const RESERVED = new Set(['dashboard', 'counter', 'tools', 'profiles', 'index', '404', 'favicon', 'icon-192', 'icon-512',
-  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap']);
+  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation']);
 
 const CHUNK = 1_398_000;                 // raw bytes per piece (a multiple of 3); as base64 that's 1,864,000 chars, under D1's 2 MB row cap
 const MB = 1048576;
