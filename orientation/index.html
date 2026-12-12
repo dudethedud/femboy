@@ -79,141 +79,210 @@ label.chk input{margin-top:4px;accent-color:var(--a);width:18px;height:18px;flex
 <script>
 (function(){
 'use strict';
-var SALT='sh-orient-2026';
-var KEY='sh-orientation-v1';
+var SALT='sh-orient-2026-v2';
+var KEY='sh-orientation-v2b';
 
 // ---------- content ----------
 var PAGES=[
 {t:'Welcome',h:'<span class="kicker">Staff orientation</span><h1>Welcome to the team <span>♡</span></h1>'+
-'<p class="muted">This takes about 20 minutes. Go at your own pace: your progress saves in this browser, so you can come back later.</p>'+
-'<div class="card"><p><b>What you\'ll do:</b></p><ol><li>Learn how staff works and what your job is.</li><li>Go through the process, punishments and commands.</li><li>Practise with real situations and get feedback on every answer.</li><li>Get a completion code to send to a senior mod.</li></ol></div>'+
+'<p class="muted">You\'ve already read the handbooks, so this goes further: every bleed command you\'ll actually need, how to investigate before you act, how to fix mistakes, and the grey areas the handbook can\'t spell out. About 25 minutes. Your progress saves in this browser.</p>'+
+'<div class="card"><p><b>What you\'ll do:</b></p><ol><li>Learn the chain of command and who to escalate to.</li><li>Learn the full command set, by situation.</li><li>Work through harder, real-feeling situations with feedback on every answer.</li><li>Get a completion code to send to the head mod or a senior mod.</li></ol></div>'+
 '<div class="field"><span>Your Discord username (so your code matches you)</span><input type="text" id="name" maxlength="40" autocomplete="off" placeholder="e.g. sour_salty"></div>',
  gate:function(){var n=document.getElementById('name');return n&&n.value.trim().length>=2;},
  init:function(){var n=document.getElementById('name');n.value=state.name||'';n.addEventListener('input',function(){state.name=n.value.trim();save();nav();});}},
 
-{t:'Why we\'re here',h:'<span class="kicker">01 · The vibe</span><h2>What Soft Hearts is</h2>'+
-'<p>Soft Hearts is a <b>SFW, 13+ femboy, furry and LGBTQ+ community</b>. People come here to feel safe being themselves. Your job is to protect that.</p>'+
-'<div class="card hot"><p><b>Your job is to keep members safe and keep chat kind.</b></p><p class="muted" style="margin:0">You\'re not here to win arguments, show authority, or punish as many people as possible. A great mod is mostly invisible: calm, fair, and quick when it matters.</p></div>'+
-'<h3>Staff are held to a higher standard</h3><ul><li><b>Follow the rules yourself.</b> Members copy what staff do.</li><li><b>Be fair.</b> Never punish over personal beef.</li><li><b>No power trips.</b> Don\'t threaten people with punishments or show off your perms.</li><li><b>Keep staff things private:</b> staff chat, logs, reports and tickets.</li><li><b>Keep 2FA on</b> and never share your account.</li></ul>'},
-
-{t:'Who\'s who',h:'<span class="kicker">02 · The team</span><h2>Who does what</h2>'+
-'<div class="tw"><table><tr><th>Who</th><th>What they do</th></tr>'+
+{t:'Chain of command',h:'<span class="kicker">01 · The team</span><h2>Chain of command</h2>'+
+'<div class="tw"><table><tr><th>Rank</th><th>What they do</th></tr>'+
 '<tr><td><b>Owner</b><br><span class="muted">sour_salty</span></td><td>Embeds, roles, channels, bots, and the final call on everything.</td></tr>'+
-'<tr><td><b>Admin team</b></td><td>Events, chat activity, welcoming new members, partnerships, perks, reviewing jails and banning.</td></tr>'+
-'<tr><td><b>Senior mods</b></td><td>Run the mod team day to day. Help with anything you\'re unsure about. Review jails and ban.</td></tr>'+
-'<tr><td><b>Mods</b></td><td>Reports, appeals, warnings, timeouts, jails, plus nicknames and voice moderation.</td></tr>'+
-'<tr><td><b>Trial mods</b></td><td>Delete messages, warn, timeout and jail. <b>No kicks or bans.</b></td></tr></table></div>'+
+'<tr><td><b>Admin team</b></td><td>Events, activity, new members, partnerships, perks, reviewing jails and banning.</td></tr>'+
+'<tr><td><b>Head mod</b></td><td>Leads the whole mod team. Runs mod applications and trials, settles disputes between mods, handles issues involving a senior mod, can see the audit log and give staff roles below them.</td></tr>'+
+'<tr><td><b>Senior mods</b></td><td>Run the mod team day to day, help anyone who\'s unsure, review jails, kick and ban.</td></tr>'+
+'<tr><td><b>Mods</b></td><td>Reports, appeals, warns, timeouts, jails, plus nicknames and voice moderation. Can be a trial mod\'s buddy.</td></tr>'+
+'<tr><td><b>Trial mods</b></td><td>Delete, warn, timeout, jail. <b>No kicks or bans.</b></td></tr></table></div>'+
 '<p class="muted">Only use the permissions your rank is meant to use, even if bleed lets you do more.</p>'+
-'<h3>Who to go to</h3><div class="tw"><table>'+
-'<tr><td>Unsure about anything, or a ban is needed</td><td><b>A senior mod</b></td></tr>'+
-'<tr><td>A problem with another staff member</td><td><b>A senior mod or admin, privately</b></td></tr>'+
-'<tr><td>Minors, raids, doxxing, real threats, self-harm</td><td><b>Ping the owner straight away</b></td></tr></table></div>'},
+'<h3>Who to escalate to</h3><div class="tw"><table>'+
+'<tr><td>Unsure what to do, or a ban is needed</td><td><b>Senior mod</b></td></tr>'+
+'<tr><td>A problem with a mod or senior mod, or two mods disagree</td><td><b>Head mod, privately</b></td></tr>'+
+'<tr><td>A problem with the head mod or an admin</td><td><b>Owner, privately</b></td></tr>'+
+'<tr><td>Minors, raids, doxxing, real threats, self-harm</td><td><b>Ping the owner straight away</b></td></tr>'+
+'<tr><td>A jail has waited close to 24 hours with no review</td><td><b>Head mod</b></td></tr></table></div>'},
 
-{t:'The 4 steps',h:'<span class="kicker">03 · The process</span><h2>Use these 4 steps every time</h2>'+
-'<p class="muted">Every situation, including ones nobody has seen before, follows the same four steps.</p>'+
-'<div class="steps4"><div class="s4"><b>1 · Screenshot</b>Capture the messages, username and user ID <i>before</i> you delete anything. Once it\'s deleted, it\'s gone.</div>'+
-'<div class="s4"><b>2 · Stop the harm</b>Use the smallest action that stops it: delete, timeout or jail. Protect the person being hurt first.</div>'+
-'<div class="s4"><b>3 · Record it</b>Every punishment gets a clear reason. Jails go to ban requests. Serious stuff gets a note in mod-chat.</div>'+
-'<div class="s4"><b>4 · Follow up</b>Once it\'s calm, check on the person affected and make sure it actually stopped.</div></div>'+
-'<div class="card hot"><p style="margin:0"><b>Frozen? Not sure what to do?</b> Do the smallest thing that stops the harm (delete the message or a short timeout), then ask a senior mod. A timeout can always be removed. A ban, a public callout or a leaked screenshot can\'t.</p></div>'+
-'<h3>Golden rules</h3><ul><li><b>Public warning, private details.</b> Keep it short in chat; details go in DMs or tickets.</li><li><b>Hands off your friends.</b> If you\'re friends (or have beef) with anyone involved, hand it to another mod.</li><li><b>Never argue in public,</b> with members or with other staff.</li><li><b>Punish behaviour, not people.</b> Same offence, same response, whoever it is.</li><li><b>Never share reports</b> or who made them.</li></ul>'},
+{t:'Refresher',h:'<span class="kicker">02 · Quick refresher</span><h2>The basics, in one screen</h2>'+
+'<div class="steps4"><div class="s4"><b>1 · Screenshot</b>Messages, username <i>and</i> user ID, before deleting anything.</div>'+
+'<div class="s4"><b>2 · Stop the harm</b>Smallest action that works: delete, timeout or jail. Protect the target first.</div>'+
+'<div class="s4"><b>3 · Record it</b>A real reason on every punishment. Jails get a ban request.</div>'+
+'<div class="s4"><b>4 · Follow up</b>Check on the person affected and make sure it stopped.</div></div>'+
+'<div class="tw"><table><tr><th>Ladder</th><th>Action</th></tr><tr><td>1</td><td>Friendly reminder</td></tr><tr><td>2</td><td>Formal warn</td></tr><tr><td>3</td><td>Timeout 1h</td></tr><tr><td>4</td><td>Timeout 24h</td></tr><tr><td>5</td><td>Jail + ban request</td></tr></table></div>'+
+'<p><b>Straight to jail:</b> <span class="pill">NSFW</span><span class="pill">Slurs &amp; hate</span><span class="pill">Scam links</span><span class="pill">Adult + minor</span><span class="pill">Doxxing / outing / threats</span><span class="pill">Ban evasion</span></p>'+
+'<div class="card hot"><p style="margin:0"><b>Frozen?</b> Do the smallest thing that stops the harm (delete or a short timeout), then ask. A timeout can be removed. A ban, a public callout or a leaked screenshot can\'t.</p></div>'},
 
-{t:'Punishments',h:'<span class="kicker">04 · Punishments</span><h2>The ladder</h2>'+
-'<p class="muted">For most rule breaks, go up one step each time the same person does it again. Skip steps when it\'s serious.</p>'+
-'<div class="tw"><table><tr><th>Step</th><th>Action</th><th>When</th></tr>'+
-'<tr><td>1</td><td>Friendly reminder</td><td>First minor slip</td></tr><tr><td>2</td><td>Formal warn</td><td>Keeps going after a reminder</td></tr>'+
-'<tr><td>3</td><td>Timeout 1h</td><td>Second warn, or things need cooling down</td></tr><tr><td>4</td><td>Timeout 24h</td><td>Keeps happening after a timeout</td></tr>'+
-'<tr><td>5</td><td>Jail + ban request</td><td>Repeated after 24h, or a serious offence</td></tr></table></div>'+
-'<h3>Straight to jail (skip the ladder)</h3><p><span class="pill">NSFW / sexual roleplay</span><span class="pill">Slurs &amp; hate</span><span class="pill">Scam links</span><span class="pill">Adult + minor anything</span><span class="pill">Doxxing / outing / threats</span><span class="pill">Ban evasion</span></p>'+
-'<h3>Femboy vs NSFW</h3><p>Femboy and furry content is welcome. <b>Sexual content is not.</b> Fits, selfies and art are fine; sexual images, lewd art, kink talk, sexual roleplay and sexual comments about someone\'s body or selfie are not.</p>'+
-'<div class="card"><p style="margin:0"><b>Every punishment needs a real reason.</b> "Breaking rules" isn\'t one. "Slurs in #general (rule 2)" is.</p></div>'},
+{t:'Investigate',h:'<span class="kicker">03 · Investigate first</span><h2>Look before you act</h2>'+
+'<p class="muted">The handbook says what to do. This is how you find out what actually happened, which is where most bad calls come from.</p>'+
+'<ol><li><b>Scroll up.</b> Read at least the last 20–30 messages. Who started it? Was it a reply to something worse? Was it a joke between friends?</li>'+
+'<li><b>Check their record</b> with <code>,history</code>. Someone on their third warn this week isn\'t at step 1 of the ladder.</li>'+
+'<li><b>Get deleted evidence</b> with <code>,snipe</code> (last deleted message) or <code>,editsnipe</code> (last edited one). Screenshot it straight away: snipes don\'t last.</li>'+
+'<li><b>Check the mod log</b> (#jail-log). Has another mod already handled it? Don\'t double-punish.</li>'+
+'<li><b>Check the account.</b> Brand new account, no pfp, joined minutes ago? Think raid, alt or scammer.</li>'+
+'<li><b>Get the user ID.</b> Turn on Developer Mode (Settings → Advanced), then right-click or hold their name → Copy User ID. Names change; IDs don\'t.</li></ol>'+
+'<div class="card"><p style="margin:0"><b>Not every situation needs all six.</b> A slur needs a screenshot and a jail, not a history check. But anything that isn\'t clear-cut does.</p></div>'},
 
-{t:'Commands',h:'<span class="kicker">05 · Commands</span><h2>Your bleed commands</h2>'+
-'<p class="muted">Everything is a slash command: type <code>/</code> and the command name, and Discord shows each box to fill in.</p>'+
-'<div class="tw"><table><tr><th>To do this</th><th>Use</th></tr>'+
-'<tr><td>Warn</td><td><code>/warn</code> member, reason</td></tr>'+
-'<tr><td>Timeout</td><td><code>/timeout add</code> member, duration, reason</td></tr>'+
+{t:'Everyday commands',h:'<span class="kicker">04 · Commands</span><h2>Everyday commands</h2>'+
+'<p class="muted">bleed works with both <code>/</code> and <code>,</code>. If a command shows in Discord\'s <code>/</code> menu, use that; otherwise the <code>,</code> version does the same thing. <code>[ ]</code> = optional.</p>'+
+'<div class="tw"><table><tr><th>To do this</th><th>Command</th></tr>'+
+'<tr><td>Warn</td><td><code>,warn @user reason</code><br><span class="muted">add <code>-s</code> at the end to warn silently, without a public reply</span></td></tr>'+
+'<tr><td>Timeout</td><td><code>/timeout add</code> member, duration, reason<br><span class="muted">durations: 10m, 1h, 24h, 1d, 1w, or 2d3h</span></td></tr>'+
 '<tr><td>Remove a timeout</td><td><code>/timeout remove</code> member</td></tr>'+
-'<tr><td>Jail</td><td><code>/jail</code> member, reason</td></tr>'+
-'<tr><td>Unjail</td><td><code>/unjail</code> member</td></tr>'+
-'<tr><td>Delete recent messages</td><td><code>/purge</code> amount</td></tr>'+
-'<tr><td>Kick / ban <span class="muted">(seniors &amp; admins)</span></td><td><code>/kick</code> · <code>/ban</code> member, reason</td></tr>'+
-'<tr><td>How any command works</td><td><code>/help</code> command</td></tr></table></div>'+
-'<div class="card"><p style="margin:0"><b>Screenshot before you purge.</b> Once messages are gone, so is your evidence. The full list is in the Staff Command Guide.</p></div>'},
+'<tr><td>Jail</td><td><code>/jail add</code> member, reason<br><span class="muted">or <code>,jail @user [duration] reason</code></span></td></tr>'+
+'<tr><td>Unjail</td><td><code>,unjail @user</code></td></tr>'+
+'<tr><td>Delete recent messages</td><td><code>,purge 20</code></td></tr>'+
+'<tr><td>Delete one person\'s messages</td><td><code>,purge @user 20</code></td></tr>'+
+'<tr><td>Delete only files / embeds / emojis</td><td><code>,purge files 20</code> · <code>,purge embeds 20</code> · <code>,purge emoji 20</code></td></tr>'+
+'<tr><td>See how any command works</td><td><code>,help command</code></td></tr></table></div>'+
+'<div class="card"><p style="margin:0"><b>Purging a spammer?</b> Use <code>,purge @user 50</code>, not <code>,purge 50</code>, so you don\'t wipe everyone else\'s messages too. Screenshot first.</p></div>'},
 
-{t:'Red lines',h:'<span class="kicker">06 · Red lines</span><h2>The situations that matter most</h2>'+
-'<h3>🛡 Keeping minors safe</h3><p>Signs: an adult flirting with, dating or asking personal questions of someone under 18, asking for pictures, asking to move to DMs or other apps, asking them to keep secrets.</p>'+
-'<ol><li>Screenshot everything.</li><li><b>Jail the adult straight away.</b> Don\'t warn them first.</li><li>Ping the owner and senior mods.</li><li>Check on the minor privately: they did nothing wrong. Don\'t question them for more details than staff need.</li></ol>'+
+{t:'Nicknames',h:'<span class="kicker">05 · Nicknames</span><h2>Nicknames</h2>'+
+'<p class="muted">Mods and up can change nicknames. Trial mods: ask a mod or senior mod.</p>'+
+'<h3>When to change someone\'s nickname</h3><ul><li><b>Slurs, sexual or hateful names.</b> Change it, then warn or jail like you would for a message.</li>'+
+'<li><b>Pretending to be staff</b> ("Mod", "Admin", "Soft Hearts Staff", or copying a staff member\'s name). Change it straight away, since it\'s used to scam people.</li>'+
+'<li><b>Hoisting:</b> names starting with ! or symbols to sit at the top of the member list.</li>'+
+'<li><b>Unreadable or unmentionable names</b> (glitch text, invisible characters) that make it impossible to ping or report them.</li>'+
+'<li><b>Real names or personal info</b> someone put in their name, especially minors. Change it and tell them why privately.</li></ul>'+
+'<div class="tw"><table><tr><th>To do this</th><th>Command</th></tr>'+
+'<tr><td>Change a nickname</td><td><code>,nickname @user new name</code><br><span class="muted">or hold/right-click their name → Edit Server Profile / Change Nickname</span></td></tr>'+
+'<tr><td>Reset to their username</td><td><code>,nickname @user</code> with no name</td></tr>'+
+'<tr><td>Lock a nickname so they can\'t change it back</td><td><code>,forcenickname @user new name</code></td></tr></table></div>'+
+'<div class="card"><p style="margin:0"><b>Keep it neutral.</b> Change a bad name to something plain like their username or "change me ♡", never a joke or an insult. If a command doesn\'t work as written, run <code>,help nickname</code> to see bleed\'s exact usage.</p></div>'},
+
+{t:'Records',h:'<span class="kicker">06 · Commands</span><h2>Evidence, records and fixing mistakes</h2>'+
+'<div class="tw"><table><tr><th>To do this</th><th>Command</th></tr>'+
+'<tr><td>See someone\'s punishment history</td><td><code>,history @user</code><br><span class="muted">shows every case with its ID, type, reason and who gave it. Check it before you pick a step on the ladder.</span></td></tr>'+
+'<tr><td>See the last deleted message</td><td><code>,snipe</code> or <code>,snipe #channel</code></td></tr>'+
+'<tr><td>See the last edited message</td><td><code>,editsnipe</code></td></tr>'+
+'<tr><td>Fix the reason on a case</td><td><code>,reason caseID new reason</code></td></tr>'+
+'<tr><td>Remove a wrong case <span class="muted">(senior mod / head mod)</span></td><td><code>,history remove @user caseID</code></td></tr>'+
+'<tr><td>Wipe someone\'s whole history <span class="muted">(head mod / owner only, e.g. after a successful appeal)</span></td><td><code>,history removeall @user</code></td></tr></table></div>'+
+'<h3>Reading history</h3><ul><li><b>Count recent cases, not old ones.</b> A warn from months ago matters less than two this week.</li><li><b>Look at who gave each case.</b> If one mod gave all of them, ask a different mod to take this one.</li><li><b>Never remove cases to help a friend.</b> History only works if nobody edits it for favours.</li></ul>'+
+'<h3>When you get it wrong</h3><ul><li><b>Wrong person or wrong call?</b> Undo it straight away (<code>/timeout remove</code>, <code>,unjail</code>), DM them a short sorry, and tell a senior mod.</li>'+
+'<li><b>Wrong reason?</b> Fix it with <code>,reason</code> so the record is accurate for whoever reviews it.</li>'+
+'<li><b>Never hide a mistake.</b> Owning it is what makes a good mod. Hiding it is what gets staff removed.</li></ul>'},
+
+{t:'Ticket commands',h:'<span class="kicker">07 · Commands</span><h2>Tickets</h2>'+
+'<p class="muted">Ticket commands live under <code>/tickets</code>. Run them inside the ticket channel.</p>'+
+'<div class="tw"><table><tr><th>To do this</th><th>Command</th></tr>'+
+'<tr><td>Take a ticket</td><td><code>/tickets claim</code></td></tr>'+
+'<tr><td>Let it go so someone else can take it</td><td><code>/tickets unclaim</code></td></tr>'+
+'<tr><td>Send it to the right team</td><td><code>/tickets move</code></td></tr>'+
+'<tr><td>Reopen a closed ticket</td><td><code>/tickets reopen</code></td></tr>'+
+'<tr><td>Get a ticket\'s transcript</td><td><code>/transcript</code> case_id</td></tr></table></div>'+
+'<h3>Ticket rules</h3><ul><li><b>Claim before you reply</b>, so two staff don\'t answer at once.</li><li><b>Appealing your own punishment?</b> Unclaim it. Appeals always go to someone else.</li><li><b>Partnership or perk ticket?</b> Move it to the admin team.</li><li><b>Answer within 24 hours.</b> Unclaimed for 12 hours = anyone can take it.</li><li><b>Someone DMs you a report?</b> Ask them to open a ticket so there\'s a record, and so it isn\'t only on you.</li></ul>'},
+
+{t:'Senior commands',h:'<span class="kicker">08 · Commands</span><h2>Senior mod &amp; head mod commands</h2>'+
+'<p class="muted">Trial mods and mods: you won\'t use these, but you should know what they do so you know what to ask for.</p>'+
+'<div class="tw"><table><tr><th>To do this</th><th>Command</th></tr>'+
+'<tr><td>Ban</td><td><code>/ban</code> member, reason<br><span class="muted">or <code>,ban @user 1 reason</code>: the number deletes their last 1, 24 or 7 days of messages</span></td></tr>'+
+'<tr><td>Ban someone who already left</td><td><code>,hackban userID reason</code></td></tr>'+
+'<tr><td>Kick + delete their messages</td><td><code>,softban @user 1 reason</code></td></tr>'+
+'<tr><td>Kick</td><td><code>/kick</code> member, reason</td></tr>'+
+'<tr><td>Unban</td><td><code>,unban userID reason</code></td></tr>'+
+'<tr><td>Lock a channel in an emergency</td><td><code>,lockdown #channel reason</code></td></tr>'+
+'<tr><td>Remove everyone who joined in a raid</td><td><code>/antiraid raid</code> within:1h action:ban reason:Raid cleanup</td></tr>'+
+'<tr><td>Ban the newest joins</td><td><code>/ban</code> type:recent count:10 reason:Raid</td></tr>'+
+'<tr><td>End raid mode</td><td><code>/antiraid state</code></td></tr>'+
+'<tr><td>Let a real member back in after a raid</td><td><code>/antiraid whitelist add</code> user</td></tr></table></div>'+
+'<div class="card"><p style="margin:0"><b>Whoever jailed shouldn\'t be the one who bans.</b> Exception: minors, raids and doxxing get banned straight away and reviewed after.</p></div>'},
+
+{t:'Judgment calls',h:'<span class="kicker">09 · Judgment calls</span><h2>The grey areas</h2>'+
+'<h3>Banter or bullying?</h3><p>Friends roasting each other is fine. It becomes bullying when it\'s one-sided, keeps going after someone stops laughing, follows them between channels, or a group piles on. <b>Watch the target, not the jokes.</b> If you can\'t tell, ask them privately.</p>'+
+'<h3>Who started it?</h3><p>When two people argue, the one who started it gets the harsher response. Someone defending themselves, or defending someone else, shouldn\'t be punished first.</p>'+
+'<h3>Context changes the step, not the rule</h3><p>A first-time member gets a reminder. Someone who\'s been warned twice this week skips ahead. That\'s why you check <code>,history</code>.</p>'+
+'<h3>Reports without proof</h3><p>Take them seriously, ask for screenshots, keep watch, and note it in mod-chat. Several separate reports about the same person is a pattern you can act on.</p>'+
+'<h3>Staff disagreeing</h3><p>Fine, and encouraged, but only in mod-chat. Never undo another mod\'s action without asking them or the head mod first. Members should only ever see one team.</p>'+
+'<h3>When you\'re tired or upset</h3><p>Don\'t moderate angry. If someone gets under your skin, hand it to another mod and step away. Calm calls are the ones that hold up.</p>'},
+
+{t:'Red lines',h:'<span class="kicker">10 · Red lines</span><h2>The situations that matter most</h2>'+
+'<h3>🛡 Keeping minors safe</h3><p>Adult flirting with, dating or asking personal questions of someone under 18, asking for pictures, asking to move to DMs or other apps, asking them to keep secrets.</p>'+
+'<ol><li>Screenshot everything.</li><li><b>Jail the adult straight away.</b> Don\'t warn them first.</li><li>Ping the owner and the head mod or a senior mod.</li><li>Check on the minor privately: they did nothing wrong. Don\'t question them for more than staff need.</li></ol>'+
 '<p class="muted">Someone under 13? Don\'t shame them. Tell a senior mod privately; they\'ll be removed kindly.</p>'+
-'<h3>💙 Self-harm mentions</h3><ul><li><b>Never punish them.</b> Reach out privately and kindly.</li><li>Share support: call or text <b>988</b> (Canada/US), or <b>findahelpline.com</b> anywhere else.</li><li>Tell the owner straight away. Immediate danger → tell them to contact emergency services.</li><li>You\'re a mod, not a counsellor. Be kind and point them to real help.</li></ul>'+
-'<h3>🚫 Doxxing, outing and threats</h3><p>Real names, faces, schools, addresses, other accounts, or sharing someone\'s sexuality or gender without consent. <b>Screenshot, delete straight away, jail, ping the owner.</b> Don\'t leave it up "for evidence": your screenshot is the evidence.</p>'},
-
-{t:'Tickets & bans',h:'<span class="kicker">07 · Tickets &amp; bans</span><h2>Tickets and ban requests</h2>'+
-'<h3>Tickets</h3><ul><li><b>Claim it before replying</b> so two staff don\'t answer at once.</li><li><b>Reports and appeals:</b> mod team. Appeals go to someone <i>other</i> than the person who punished.</li><li><b>Partnerships, perks, booster and prize claims:</b> admin team.</li><li><b>Unclaimed for 12 hours:</b> anyone on staff can take it. Answer within 24 hours.</li></ul>'+
-'<h3>How bans work</h3><ol><li>A mod jails and posts a ban request.</li><li>A senior mod or admin reviews it and bans if needed.</li><li><b>Whoever jailed shouldn\'t be the one who bans</b>, so every ban gets a second opinion.</li><li>No jailed member waits more than 24 hours.</li></ol>'+
-'<div class="card"><p><b>Ban request template</b></p><p class="muted" style="margin:0;font-family:ui-monospace,Menlo,monospace;font-size:13px">User: [@user and ID]<br>What happened: [short summary]<br>Rule broken: [rule]<br>Evidence: [screenshots]<br>Past punishments: [warnings / jails]<br>Jailed by: [you]</p></div>'},
+'<h3>💙 Self-harm mentions</h3><ul><li><b>Never punish them.</b> Reach out privately and kindly.</li><li>Share support: call or text <b>988</b> (Canada/US), or <b>findahelpline.com</b> anywhere else.</li><li>Tell the owner straight away. Immediate danger → tell them to contact emergency services.</li></ul>'+
+'<h3>🚫 Doxxing, outing and threats</h3><p>Screenshot, delete straight away, jail, ping the owner. Your screenshot is the evidence; never leave it up.</p>'},
 
 {t:'Practice',drills:true},
 {t:'Done',done:true}
 ];
 
 var DRILLS=[
-{q:'Someone posts a slur in #general.',o:[
- ['Screenshot, delete it, and jail them.',1,'Right. Slurs skip the ladder: screenshot, delete, jail. Then check on anyone who was targeted.'],
- ['Reply telling them that\'s not okay and give them a warn.',0,'Slurs and hate go straight to jail. A public back-and-forth gives a troll the reaction they want.'],
- ['Delete it and move on.',0,'Deleting without a screenshot destroys your evidence, and slurs need a jail, not just a delete.']]},
-{q:'An adult member keeps complimenting a 14-year-old and asks them to "move to snap, it\'s more private".',o:[
- ['Screenshot, jail the adult straight away, ping the owner, then check on the minor privately.',1,'Right. When in doubt with minors, act first. Jail stops the contact, and the owner reports the account.'],
- ['Warn the adult publicly so everyone knows.',0,'Never confront them in public or warn them first. Jail straight away and ping the owner.'],
- ['DM the minor and ask them to send you more screenshots.',0,'Don\'t ask the minor for more evidence. Screenshot what you can see, jail, ping the owner.']]},
-{q:'Two members are going back and forth and it\'s getting personal.',o:[
- ['Step in early: "let\'s drop this one ♡". If it keeps going, timeout both for 1 hour.',1,'Right. Step in early and calmly. If one clearly started it, they get the harsher response.'],
- ['Tell everyone who was right so it ends.',0,'Don\'t pick a side in public. Ask them to drop it, then timeout if it continues.'],
- ['Jail both of them.',0,'That\'s way too far for an argument. Use the smallest action that stops it.']]},
+{q:'A new member\'s nickname is "Soft Hearts Mod" and they\'re DMing people.',o:[
+ ['Change their nickname, screenshot the DMs people report, and jail them if they\'re trying to scam or intimidate.',1,'Right. Fake staff names are used for scams, so change it straight away and act on what they\'re doing in DMs.'],
+ ['Ask them nicely to change it.',0,'Pretending to be staff gets the name changed straight away, not a request.'],
+ ['Ignore it, names don\'t break rules.',0,'Impersonating staff is a real risk to members. Change it and check the DMs.']]},
+{q:'You check ,history before warning someone and see 4 warns this month, all given by the same mod.',o:[
+ ['Handle it on the ladder as normal, and mention the pattern to a senior mod in mod-chat.',1,'Right. Their record still counts, but one mod giving every case is worth a quiet look.'],
+ ['Remove the old warns since they might be unfair.',0,'Never remove cases on a hunch. Raise it privately; seniors decide.'],
+ ['Ignore their history and start from a reminder.',0,'History is what tells you which step they\'re on. Use it.']]},
+{q:'Someone reports that a member said something awful, then deleted it before anyone screenshotted it.',o:[
+ ['Run ,snipe in that channel straight away and screenshot the result.',1,'Right. Snipe shows the last deleted message, but only briefly, so screenshot it fast.'],
+ ['Nothing you can do without a screenshot, so drop it.',0,',snipe can recover the last deleted message. Use it straight away.'],
+ ['Timeout them anyway since someone reported it.',0,'Don\'t punish on one unproven report. Try ,snipe for evidence first.']]},
+{q:'A member spams emojis in chat. You check ,history: they were warned twice this week for the same thing.',o:[
+ ['Skip ahead on the ladder: timeout for 1 hour with a clear reason.',1,'Right. Context changes the step: two warns already means a timeout, not another reminder.'],
+ ['Give a friendly reminder, since it\'s only emojis.',0,'They\'ve had two warns this week. Reminders are for first slips. Go up the ladder.'],
+ ['Jail them.',0,'Too far for emoji spam. Next step after two warns is a 1 hour timeout.']]},
+{q:'A spammer just posted 40 messages in #general between normal chat.',o:[
+ ['Screenshot, jail them, then ,purge @user 50 to delete only their messages.',1,'Right. Targeting the purge at them keeps everyone else\'s messages.'],
+ ['Run ,purge 50 to clear the channel fast.',0,'That deletes everyone\'s messages too. Use ,purge @user 50.'],
+ ['Purge first, screenshot after.',0,'Always screenshot first. Once it\'s purged, your evidence is gone.']]},
+{q:'You timed out the wrong person by mistake. They\'re upset in DMs.',o:[
+ ['Remove the timeout straight away, apologise, and tell a senior mod.',1,'Right. Undo it, own it, and let your senior know. That\'s exactly how mistakes should go.'],
+ ['Leave it, it\'s only an hour.',0,'An unfair punishment is still unfair. Undo it and own it.'],
+ ['Ask them to open an appeal ticket.',0,'You already know it was wrong, so just undo it yourself and apologise.']]},
+{q:'You gave a warn with the reason "spam" but it was actually for being rude to a member.',o:[
+ ['Use ,reason with the case ID to fix it.',1,'Right. Accurate records matter, because whoever reviews their history later relies on them.'],
+ ['Warn them again with the right reason.',0,'That double-punishes them. Fix the existing case with ,reason.'],
+ ['Leave it, a warn is a warn.',0,'Wrong reasons make history useless for the next mod. Fix it with ,reason.']]},
+{q:'Someone opens an appeal ticket for a timeout you gave them.',o:[
+ ['Unclaim it so another mod handles the appeal.',1,'Right. Appeals always go to someone other than the person who punished.'],
+ ['Claim it and explain why you were right.',0,'You can\'t review your own punishment. Unclaim it.'],
+ ['Close it, appeals for timeouts aren\'t needed.',0,'Every punishment can be appealed. Let another mod handle it.']]},
+{q:'Two friends are roasting each other in chat. It\'s getting rougher, and one of them has gone quiet and stopped laughing.',o:[
+ ['Step in calmly and check privately on the one who went quiet.',1,'Right. Watch the target, not the jokes. When it stops being two-sided, it\'s not banter anymore.'],
+ ['Leave it, they\'re friends.',0,'Friends can still cross the line. One going quiet is the sign to step in.'],
+ ['Timeout both straight away.',0,'Start with the smallest step: calm it down and check on the target.']]},
+{q:'Fifteen brand-new accounts join in a minute and start spamming links. You\'re a trial mod.',o:[
+ ['Jail the ones spamming, ping senior mods and the owner, and let antiraid work.',1,'Right. You can\'t ban, but jail stops them. Seniors handle the cleanup with /antiraid raid.'],
+ ['Reply in chat telling everyone the server is being raided.',0,'Don\'t cause panic. A calm "we\'re handling it, don\'t click any links ♡" is enough.'],
+ ['Try to ban them all.',0,'Trial mods can\'t ban. Jail, ping seniors and the owner.']]},
+{q:'A member DMs you directly: "someone in the server keeps messaging my little sister".',o:[
+ ['Thank them, ask them to open a ticket with screenshots, and ping a senior mod and the owner now.',1,'Right. Anything involving minors goes to the owner straight away, and a ticket keeps a proper record.'],
+ ['Tell them to block the person.',0,'Blocking doesn\'t stop them messaging other minors. Get evidence and escalate now.'],
+ ['Wait until you have more proof before telling anyone.',0,'With minors, act first. Ping the owner now and get screenshots in a ticket.']]},
+{q:'A senior mod jails someone and you think it was too harsh.',o:[
+ ['Bring it up privately in mod-chat, or with the head mod if needed.',1,'Right. Disagreeing is fine, just never in public, and never undo it yourself.'],
+ ['Unjail them yourself.',0,'Never undo another staff member\'s action without asking them or the head mod.'],
+ ['Say in chat that you don\'t agree with the jail.',0,'Members should only ever see one team. Take it to mod-chat.']]},
+{q:'Someone you jailed has been waiting 22 hours and nobody has reviewed the ban request.',o:[
+ ['Ping the head mod so it gets reviewed before 24 hours.',1,'Right. No jailed member should wait more than 24 hours. The head mod makes sure it happens.'],
+ ['Review it and ban them yourself.',0,'Whoever jailed shouldn\'t ban. Escalate so someone else reviews it.'],
+ ['Unjail them since it\'s been so long.',0,'Don\'t release someone without a review. Get it reviewed.']]},
+{q:'A brand-new account has the same pfp style and typing style as someone banned last week.',o:[
+ ['Jail them and post a ban request with both accounts side by side as evidence.',1,'Right. Senior mods make the call on ban evasion with your evidence.'],
+ ['Call them out in chat as an alt.',0,'Never accuse someone publicly on a hunch. Jail and let seniors decide.'],
+ ['Ignore it unless they break a rule.',0,'Ban evasion is itself a rule break. Jail and post evidence.']]},
 {q:'A member says "i don\'t want to be here anymore" in chat.',o:[
  ['DM them kindly, share 988 / findahelpline.com, and tell the owner straight away.',1,'Right. Never punish it, and don\'t discuss it in public. Be kind, point to real help, tell the owner.'],
  ['Timeout them so chat doesn\'t get upset.',0,'Never punish self-harm mentions. Reach out privately and kindly.'],
- ['Reply in chat asking what\'s wrong.',0,'Keep it out of public chat. Check in privately and share crisis support.']]},
-{q:'Your close friend is being rude to a newer member.',o:[
- ['Hand it to another mod. If nobody\'s online, do the minimum to stop it, then hand it over and say you\'re friends.',1,'Right. Hands off your friends, so nobody can say you went easy (or hard) on someone.'],
- ['Go easy on them, they\'re usually nice.',0,'Same offence, same response, whoever it is. Hand it to another mod.'],
- ['Give them a harsher punishment to prove you\'re not biased.',0,'That\'s just as unfair. Hand it to another mod.']]},
-{q:'A normally friendly member suddenly posts "free nitro" links in three channels.',o:[
- ['Delete, jail, and tell them to change their password and turn on 2FA.',1,'Right. It\'s probably a hacked account. They can be unjailed once they\'re back in control.'],
- ['Click the link to check if it\'s real first.',0,'Never click scam links. Delete and jail.'],
- ['Warn them for spam.',0,'Scam links skip the ladder: delete and jail straight away.']]},
-{q:'Someone you timed out starts arguing about it in chat.',o:[
- ['Stay calm: "happy to talk about it in a ticket ♡". Appeals go to a different staff member.',1,'Right. Move it out of chat, and if you made a mistake, own it.'],
- ['Add more time because they\'re being disrespectful.',0,'Don\'t add punishment because they\'re upset. Move it to a ticket.'],
- ['Explain your reasoning in chat until they understand.',0,'Never argue in public. Move it to a ticket.']]},
-{q:'Someone posts another member\'s real first name and school.',o:[
- ['Screenshot, delete straight away, jail, and ping the owner.',1,'Right. Doxxing is treated seriously. Your screenshot is the evidence, so delete it fast.'],
- ['Leave it up so senior mods can see it.',0,'Delete it straight away. Your screenshot is the evidence.'],
- ['Ask them to delete it themselves.',0,'Delete it yourself straight away, then jail and ping the owner.']]},
-{q:'A member reports someone for being creepy in DMs, but has no screenshots.',o:[
- ['Thank them, ask for screenshots in a ticket, keep an eye on the person, and note it in mod-chat.',1,'Right. Take every report seriously, but don\'t punish on one unproven report. Several similar reports are a pattern.'],
- ['Jail the person straight away.',0,'Don\'t punish on one unproven report. Ask for evidence and keep watch.'],
- ['Tell them to just block the person.',0,'Blocking helps, but harassing members still breaks our rules. Ask for screenshots.']]},
-{q:'You see another mod timing out someone they\'ve had beef with, for no clear reason.',o:[
- ['Screenshot it and tell a senior mod or admin privately.',1,'Right. Never call out staff in public, and don\'t undo their action yourself without asking.'],
- ['Remove the timeout yourself.',0,'Don\'t undo another staff member\'s action without asking. Report it privately.'],
- ['Call them out in chat so members know staff are fair.',0,'Never argue with staff in public. Report it privately.']]},
-{q:'Someone makes a suggestive joke in chat for the first time. Nothing explicit.',o:[
- ['Delete it and give a reminder or warn.',1,'Right. Borderline jokes get a delete and a reminder or warn. Explicit content or a repeat goes further.'],
- ['Jail them.',0,'Jail is for explicit content. A first borderline joke gets a delete and reminder or warn.'],
- ['Ignore it, it\'s just a joke.',0,'"It\'s just a joke" doesn\'t change the outcome. Delete and remind.']]},
-{q:'You just jailed someone for a serious offence. What\'s next?',o:[
- ['Post a ban request in the ban requests channel with the template.',1,'Right. A senior mod or admin reviews it, so every ban gets a second opinion.'],
- ['Ban them yourself so it\'s done.',0,'Whoever jailed shouldn\'t be the one who bans. Post a ban request.'],
- ['Wait for them to apologise, then unjail.',0,'Post a ban request so a senior mod or admin can decide.']]},
+ ['Ask them in chat what\'s wrong.',0,'Keep it out of public chat. Check in privately.']]},
 {q:'Someone\'s selfie in #youuu is getting sexual comments.',o:[
- ['Protect the poster first: delete the comments, then warn or jail the commenters depending on how bad it is.',1,'Right. Protect the person being hurt first, then deal with the people causing it.'],
+ ['Delete the comments, then warn or jail the commenters depending on how bad it is.',1,'Right. Protect the person being hurt first, then deal with the people causing it.'],
  ['Delete the selfie so the comments stop.',0,'The person who posted did nothing wrong. Remove the comments, not the selfie.'],
- ['Tell the poster to stop posting selfies.',0,'Never punish the person being targeted. Deal with the commenters.']]},
-{q:'Someone in VC keeps blasting loud NSFW audio.',o:[
- ['Server-mute or disconnect them, timeout or jail if needed, and get details from reporters in a ticket.',1,'Right. Stop the harm first, then get written details: which VC, roughly when, who, what happened.'],
- ['Ask members to record the VC as proof.',0,'Don\'t ask members to record voice chats. Written details and screenshots are enough.'],
- ['Leave the VC and mute it on your end.',0,'Stop the harm for everyone: server-mute or disconnect them.']]}
+ ['Tell the poster to stop posting selfies.',0,'Never punish the person being targeted.']]},
+{q:'A member keeps arguing with you and it\'s getting to you. You\'re tempted to timeout them.',o:[
+ ['Hand it to another mod and step away.',1,'Right. Don\'t moderate angry. If someone gets under your skin, let someone calmer take it.'],
+ ['Timeout them, they\'re being annoying.',0,'Being annoying to you isn\'t a rule break. Hand it to another mod.'],
+ ['Keep arguing until they stop.',0,'Never argue in public. Step away and hand it off.']]},
+{q:'A normally friendly member suddenly posts a "free nitro" link. Later they say they got their account back.',o:[
+ ['Check they\'ve changed their password and turned on 2FA, then unjail them.',1,'Right. Hacked accounts get jailed to stop the spam, then let back in once they\'re secure.'],
+ ['Ban them, scam links are serious.',0,'It was a hacked account, not them. Jail stops the harm; unjail once they\'re secure.'],
+ ['Leave them jailed for a week to be safe.',0,'Once they\'re back in control with 2FA on, there\'s no reason to keep them jailed.']]}
 ];
 
 // ---------- state ----------
@@ -253,7 +322,7 @@ function render(){
 
 function renderDrill(){
   var i=state.drill,d=DRILLS[i],ans=state.answers[i];
-  var h='<span class="kicker">08 · Practice · '+(i+1)+' of '+DRILLS.length+'</span><h2>What do you do?</h2>'+
+  var h='<span class="kicker">11 · Practice · '+(i+1)+' of '+DRILLS.length+'</span><h2>What do you do?</h2>'+
    '<p class="muted">Pick the best response. Your first answer on each one is what counts, but you\'ll see why for every option.</p>'+
    '<div class="card"><div class="q">'+esc(d.q)+'</div><div class="opts">';
   var order=shuffled(i,d.o.length);
@@ -296,8 +365,8 @@ function renderDone(){
    '<p style="margin-top:10px">Before you grab your code, confirm these:</p>'+
    '<label class="chk"><input type="checkbox" class="ack"> I\'ve read the Mod Training Handbook and the Staff Handbook.</label>'+
    '<label class="chk"><input type="checkbox" class="ack"> 2FA is on for my Discord account.</label>'+
-   '<label class="chk"><input type="checkbox" class="ack"> I know to screenshot first, and to ask a senior mod when I\'m unsure.</label>'+
-   '<div id="codebox" class="hide"><p style="margin-top:8px">Send this to a senior mod in staff chat, with your username and score:</p><div class="code" id="code"></div>'+
+   '<label class="chk"><input type="checkbox" class="ack"> I know to screenshot first, check ,history and ask a senior mod when I\'m unsure.</label>'+
+   '<div id="codebox" class="hide"><p style="margin-top:8px">Send this to the head mod or a senior mod in staff chat, with your username and score:</p><div class="code" id="code"></div>'+
    '<p class="muted" style="text-align:center;font-size:13px">'+esc(state.name)+' · '+sc+'/'+DRILLS.length+'</p></div></div>'+
    '<div class="btns"><button class="ghost" id="back">← Review practice</button><button class="ghost" id="reset">Start over</button></div>';
   app.innerHTML=h;
@@ -312,7 +381,7 @@ function renderDone(){
 // ---------- staff checker: /orientation/#check ----------
 function renderCheck(){
   document.getElementById('bar').style.width='100%';document.getElementById('stepn').textContent='checker';
-  app.innerHTML='<span class="kicker">Senior mods &amp; admins</span><h2>Check an orientation code</h2>'+
+  app.innerHTML='<span class="kicker">Head mod, senior mods &amp; admins</span><h2>Check an orientation code</h2>'+
   '<p class="muted">Enter exactly what they sent you. The code only matches the right username and score.</p>'+
   '<div class="field"><span>Discord username</span><input type="text" id="cn" autocomplete="off"></div>'+
   '<div class="field"><span>Score (first-try correct)</span><input type="number" id="cs" min="0" max="'+DRILLS.length+'"></div>'+
