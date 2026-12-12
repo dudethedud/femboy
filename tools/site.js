@@ -25,7 +25,7 @@ function roleOf(r) { return ROLE_IDS.includes(r) ? r : 'member'; }
 
 // slugs that can never be a page (they are folders or files of the site itself)
 const RESERVED = new Set(['dashboard', 'counter', 'tools', 'profiles', 'index', '404', 'favicon', 'icon-192', 'icon-512',
-  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap']);
+  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation']);
 
 function jsData(v) { return JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/\u2028|\u2029/g, ''); }
 const SCRIPT_END = '</' + 'script>';

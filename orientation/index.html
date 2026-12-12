@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Orientation · Soft Hearts</title>
+<meta name="description" content="Self-paced orientation for Soft Hearts staff.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FF2D6F">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--a:#FF2D6F;--a2:#FFB3CF;--bg:#0E0610;--card:rgba(24,10,22,.62);--line:rgba(255,179,207,.13);--text:#FBEFF5;--muted:#C9A3BC;--ok:#3BD671;--bad:#F23F43;--warn:#F0B232}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{min-height:100vh;color:var(--text);font:15px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1100px 600px at 50% -10%,rgba(255,45,111,.20),transparent 70%),radial-gradient(900px 500px at 100% 100%,rgba(255,179,207,.07),transparent 70%),var(--bg);background-attachment:fixed}
+a{color:var(--a2)}
+.wrap{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+.top{position:sticky;top:0;z-index:5;background:rgba(14,6,16,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .in{max-width:760px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px}
+.brand{font-weight:800;letter-spacing:-.02em;white-space:nowrap}.brand span{color:var(--a)}
+.bar{flex:1;height:6px;border-radius:99px;background:rgba(255,179,207,.12);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--a);border-radius:99px;transition:width .35s}
+.step-n{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kicker{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--a2);opacity:.85;margin-bottom:10px}
+h1{font-size:clamp(32px,6vw,48px);font-weight:800;letter-spacing:-.035em;line-height:1.05;margin-bottom:14px}
+h1 span{color:var(--a)}
+h2{font-size:26px;font-weight:800;letter-spacing:-.025em;line-height:1.15;margin-bottom:12px}
+h3{font-size:16px;font-weight:700;margin:22px 0 8px}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+.card.hot{border-color:rgba(255,45,111,.5);box-shadow:0 16px 40px -24px rgba(255,45,111,.7)}
+ul,ol{margin:0 0 12px 20px}li{margin:4px 0}
+.steps4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.s4{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.s4 b{display:block;font-size:13px;color:var(--a);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--a2);font-weight:700}
+td code,p code,li code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(255,45,111,.12);color:var(--a2);padding:2px 6px;border-radius:6px;white-space:nowrap}
+.tw{overflow-x:auto;margin:0 -4px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:rgba(255,45,111,.14);color:var(--a2);margin:0 4px 4px 0}
+.btns{display:flex;gap:10px;justify-content:space-between;margin-top:24px}
+button,.btn{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:var(--a);color:#fff;box-shadow:0 10px 30px -12px rgba(255,45,111,.8);transition:transform .15s,opacity .15s}
+button:hover{transform:translateY(-1px)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}
+input[type=text],input[type=number]{width:100%;font:inherit;color:var(--text);background:rgba(14,6,16,.7);border:1px solid var(--line);border-radius:14px;padding:12px 14px;outline:none}
+input:focus{border-color:var(--a)}
+label.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;cursor:pointer}
+label.chk input{margin-top:4px;accent-color:var(--a);width:18px;height:18px;flex:none}
+.q{font-size:17px;font-weight:600;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{text-align:left;font-weight:500;background:rgba(14,6,16,.6);border:1px solid var(--line);color:var(--text);box-shadow:none;border-radius:14px;padding:13px 16px;line-height:1.45}
+.opt:hover{border-color:rgba(255,45,111,.55);transform:none}
+.opt.right{border-color:var(--ok);background:rgba(59,214,113,.1)}
+.opt.wrong{border-color:var(--bad);background:rgba(242,63,67,.08);opacity:.75}
+.fb{margin-top:12px;padding:12px 14px;border-radius:14px;font-size:14px;display:none}
+.fb.show{display:block}.fb.ok{background:rgba(59,214,113,.1);border:1px solid rgba(59,214,113,.35)}.fb.no{background:rgba(242,63,67,.08);border:1px solid rgba(242,63,67,.35)}
+.code{font:800 30px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:var(--a);text-align:center;padding:18px;border:1px dashed rgba(255,45,111,.5);border-radius:16px;margin:14px 0;user-select:all}
+.score{font-size:44px;font-weight:800;letter-spacing:-.03em;text-align:center}
+.hide{display:none!important}
+.res{margin-top:14px;padding:14px;border-radius:14px;font-weight:600;display:none}
+.res.ok{display:block;background:rgba(59,214,113,.1);border:1px solid rgba(59,214,113,.35)}
+.res.no{display:block;background:rgba(242,63,67,.08);border:1px solid rgba(242,63,67,.35)}
+.field{margin:10px 0}.field span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+@media (max-width:560px){.steps4{grid-template-columns:1fr}.wrap{padding-top:28px}h2{font-size:23px}.brand b{display:none}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><div class="brand">soft hearts <span>♡</span> <b>staff</b></div><div class="bar"><i id="bar"></i></div><div class="step-n" id="stepn"></div></div></div>
+<main class="wrap" id="app"></main>
+<noscript><p class="wrap">This orientation needs JavaScript turned on.</p></noscript>
+<script>
+(function(){
+'use strict';
+var SALT='sh-orient-2026';
+var KEY='sh-orientation-v1';
+
+// ---------- content ----------
+var PAGES=[
+{t:'Welcome',h:'<span class="kicker">Staff orientation</span><h1>Welcome to the team <span>♡</span></h1>'+
+'<p class="muted">This takes about 20 minutes. Go at your own pace: your progress saves in this browser, so you can come back later.</p>'+
+'<div class="card"><p><b>What you\'ll do:</b></p><ol><li>Learn how staff works and what your job is.</li><li>Go through the process, punishments and commands.</li><li>Practise with real situations and get feedback on every answer.</li><li>Get a completion code to send to a senior mod.</li></ol></div>'+
+'<div class="field"><span>Your Discord username (so your code matches you)</span><input type="text" id="name" maxlength="40" autocomplete="off" placeholder="e.g. sour_salty"></div>',
+ gate:function(){var n=document.getElementById('name');return n&&n.value.trim().length>=2;},
+ init:function(){var n=document.getElementById('name');n.value=state.name||'';n.addEventListener('input',function(){state.name=n.value.trim();save();nav();});}},
+
+{t:'Why we\'re here',h:'<span class="kicker">01 · The vibe</span><h2>What Soft Hearts is</h2>'+
+'<p>Soft Hearts is a <b>SFW, 13+ femboy, furry and LGBTQ+ community</b>. People come here to feel safe being themselves. Your job is to protect that.</p>'+
+'<div class="card hot"><p><b>Your job is to keep members safe and keep chat kind.</b></p><p class="muted" style="margin:0">You\'re not here to win arguments, show authority, or punish as many people as possible. A great mod is mostly invisible: calm, fair, and quick when it matters.</p></div>'+
+'<h3>Staff are held to a higher standard</h3><ul><li><b>Follow the rules yourself.</b> Members copy what staff do.</li><li><b>Be fair.</b> Never punish over personal beef.</li><li><b>No power trips.</b> Don\'t threaten people with punishments or show off your perms.</li><li><b>Keep staff things private:</b> staff chat, logs, reports and tickets.</li><li><b>Keep 2FA on</b> and never share your account.</li></ul>'},
+
+{t:'Who\'s who',h:'<span class="kicker">02 · The team</span><h2>Who does what</h2>'+
+'<div class="tw"><table><tr><th>Who</th><th>What they do</th></tr>'+
+'<tr><td><b>Owner</b><br><span class="muted">sour_salty</span></td><td>Embeds, roles, channels, bots, and the final call on everything.</td></tr>'+
+'<tr><td><b>Admin team</b></td><td>Events, chat activity, welcoming new members, partnerships, perks, reviewing jails and banning.</td></tr>'+
+'<tr><td><b>Senior mods</b></td><td>Run the mod team day to day. Help with anything you\'re unsure about. Review jails and ban.</td></tr>'+
+'<tr><td><b>Mods</b></td><td>Reports, appeals, warnings, timeouts, jails, plus nicknames and voice moderation.</td></tr>'+
+'<tr><td><b>Trial mods</b></td><td>Delete messages, warn, timeout and jail. <b>No kicks or bans.</b></td></tr></table></div>'+
+'<p class="muted">Only use the permissions your rank is meant to use, even if bleed lets you do more.</p>'+
+'<h3>Who to go to</h3><div class="tw"><table>'+
+'<tr><td>Unsure about anything, or a ban is needed</td><td><b>A senior mod</b></td></tr>'+
+'<tr><td>A problem with another staff member</td><td><b>A senior mod or admin, privately</b></td></tr>'+
+'<tr><td>Minors, raids, doxxing, real threats, self-harm</td><td><b>Ping the owner straight away</b></td></tr></table></div>'},
+
+{t:'The 4 steps',h:'<span class="kicker">03 · The process</span><h2>Use these 4 steps every time</h2>'+
+'<p class="muted">Every situation, including ones nobody has seen before, follows the same four steps.</p>'+
+'<div class="steps4"><div class="s4"><b>1 · Screenshot</b>Capture the messages, username and user ID <i>before</i> you delete anything. Once it\'s deleted, it\'s gone.</div>'+
+'<div class="s4"><b>2 · Stop the harm</b>Use the smallest action that stops it: delete, timeout or jail. Protect the person being hurt first.</div>'+
+'<div class="s4"><b>3 · Record it</b>Every punishment gets a clear reason. Jails go to ban requests. Serious stuff gets a note in mod-chat.</div>'+
+'<div class="s4"><b>4 · Follow up</b>Once it\'s calm, check on the person affected and make sure it actually stopped.</div></div>'+
+'<div class="card hot"><p style="margin:0"><b>Frozen? Not sure what to do?</b> Do the smallest thing that stops the harm (delete the message or a short timeout), then ask a senior mod. A timeout can always be removed. A ban, a public callout or a leaked screenshot can\'t.</p></div>'+
+'<h3>Golden rules</h3><ul><li><b>Public warning, private details.</b> Keep it short in chat; details go in DMs or tickets.</li><li><b>Hands off your friends.</b> If you\'re friends (or have beef) with anyone involved, hand it to another mod.</li><li><b>Never argue in public,</b> with members or with other staff.</li><li><b>Punish behaviour, not people.</b> Same offence, same response, whoever it is.</li><li><b>Never share reports</b> or who made them.</li></ul>'},
+
+{t:'Punishments',h:'<span class="kicker">04 · Punishments</span><h2>The ladder</h2>'+
+'<p class="muted">For most rule breaks, go up one step each time the same person does it again. Skip steps when it\'s serious.</p>'+
+'<div class="tw"><table><tr><th>Step</th><th>Action</th><th>When</th></tr>'+
+'<tr><td>1</td><td>Friendly reminder</td><td>First minor slip</td></tr><tr><td>2</td><td>Formal warn</td><td>Keeps going after a reminder</td></tr>'+
+'<tr><td>3</td><td>Timeout 1h</td><td>Second warn, or things need cooling down</td></tr><tr><td>4</td><td>Timeout 24h</td><td>Keeps happening after a timeout</td></tr>'+
+'<tr><td>5</td><td>Jail + ban request</td><td>Repeated after 24h, or a serious offence</td></tr></table></div>'+
+'<h3>Straight to jail (skip the ladder)</h3><p><span class="pill">NSFW / sexual roleplay</span><span class="pill">Slurs &amp; hate</span><span class="pill">Scam links</span><span class="pill">Adult + minor anything</span><span class="pill">Doxxing / outing / threats</span><span class="pill">Ban evasion</span></p>'+
+'<h3>Femboy vs NSFW</h3><p>Femboy and furry content is welcome. <b>Sexual content is not.</b> Fits, selfies and art are fine; sexual images, lewd art, kink talk, sexual roleplay and sexual comments about someone\'s body or selfie are not.</p>'+
+'<div class="card"><p style="margin:0"><b>Every punishment needs a real reason.</b> "Breaking rules" isn\'t one. "Slurs in #general (rule 2)" is.</p></div>'},
+
+{t:'Commands',h:'<span class="kicker">05 · Commands</span><h2>Your bleed commands</h2>'+
+'<p class="muted">Everything is a slash command: type <code>/</code> and the command name, and Discord shows each box to fill in.</p>'+
+'<div class="tw"><table><tr><th>To do this</th><th>Use</th></tr>'+
+'<tr><td>Warn</td><td><code>/warn</code> member, reason</td></tr>'+
+'<tr><td>Timeout</td><td><code>/timeout add</code> member, duration, reason</td></tr>'+
+'<tr><td>Remove a timeout</td><td><code>/timeout remove</code> member</td></tr>'+
+'<tr><td>Jail</td><td><code>/jail</code> member, reason</td></tr>'+
+'<tr><td>Unjail</td><td><code>/unjail</code> member</td></tr>'+
+'<tr><td>Delete recent messages</td><td><code>/purge</code> amount</td></tr>'+
+'<tr><td>Kick / ban <span class="muted">(seniors &amp; admins)</span></td><td><code>/kick</code> · <code>/ban</code> member, reason</td></tr>'+
+'<tr><td>How any command works</td><td><code>/help</code> command</td></tr></table></div>'+
+'<div class="card"><p style="margin:0"><b>Screenshot before you purge.</b> Once messages are gone, so is your evidence. The full list is in the Staff Command Guide.</p></div>'},
+
+{t:'Red lines',h:'<span class="kicker">06 · Red lines</span><h2>The situations that matter most</h2>'+
+'<h3>🛡 Keeping minors safe</h3><p>Signs: an adult flirting with, dating or asking personal questions of someone under 18, asking for pictures, asking to move to DMs or other apps, asking them to keep secrets.</p>'+
+'<ol><li>Screenshot everything.</li><li><b>Jail the adult straight away.</b> Don\'t warn them first.</li><li>Ping the owner and senior mods.</li><li>Check on the minor privately: they did nothing wrong. Don\'t question them for more details than staff need.</li></ol>'+
+'<p class="muted">Someone under 13? Don\'t shame them. Tell a senior mod privately; they\'ll be removed kindly.</p>'+
+'<h3>💙 Self-harm mentions</h3><ul><li><b>Never punish them.</b> Reach out privately and kindly.</li><li>Share support: call or text <b>988</b> (Canada/US), or <b>findahelpline.com</b> anywhere else.</li><li>Tell the owner straight away. Immediate danger → tell them to contact emergency services.</li><li>You\'re a mod, not a counsellor. Be kind and point them to real help.</li></ul>'+
+'<h3>🚫 Doxxing, outing and threats</h3><p>Real names, faces, schools, addresses, other accounts, or sharing someone\'s sexuality or gender without consent. <b>Screenshot, delete straight away, jail, ping the owner.</b> Don\'t leave it up "for evidence": your screenshot is the evidence.</p>'},
+
+{t:'Tickets & bans',h:'<span class="kicker">07 · Tickets &amp; bans</span><h2>Tickets and ban requests</h2>'+
+'<h3>Tickets</h3><ul><li><b>Claim it before replying</b> so two staff don\'t answer at once.</li><li><b>Reports and appeals:</b> mod team. Appeals go to someone <i>other</i> than the person who punished.</li><li><b>Partnerships, perks, booster and prize claims:</b> admin team.</li><li><b>Unclaimed for 12 hours:</b> anyone on staff can take it. Answer within 24 hours.</li></ul>'+
+'<h3>How bans work</h3><ol><li>A mod jails and posts a ban request.</li><li>A senior mod or admin reviews it and bans if needed.</li><li><b>Whoever jailed shouldn\'t be the one who bans</b>, so every ban gets a second opinion.</li><li>No jailed member waits more than 24 hours.</li></ol>'+
+'<div class="card"><p><b>Ban request template</b></p><p class="muted" style="margin:0;font-family:ui-monospace,Menlo,monospace;font-size:13px">User: [@user and ID]<br>What happened: [short summary]<br>Rule broken: [rule]<br>Evidence: [screenshots]<br>Past punishments: [warnings / jails]<br>Jailed by: [you]</p></div>'},
+
+{t:'Practice',drills:true},
+{t:'Done',done:true}
+];
+
+var DRILLS=[
+{q:'Someone posts a slur in #general.',o:[
+ ['Screenshot, delete it, and jail them.',1,'Right. Slurs skip the ladder: screenshot, delete, jail. Then check on anyone who was targeted.'],
+ ['Reply telling them that\'s not okay and give them a warn.',0,'Slurs and hate go straight to jail. A public back-and-forth gives a troll the reaction they want.'],
+ ['Delete it and move on.',0,'Deleting without a screenshot destroys your evidence, and slurs need a jail, not just a delete.']]},
+{q:'An adult member keeps complimenting a 14-year-old and asks them to "move to snap, it\'s more private".',o:[
+ ['Screenshot, jail the adult straight away, ping the owner, then check on the minor privately.',1,'Right. When in doubt with minors, act first. Jail stops the contact, and the owner reports the account.'],
+ ['Warn the adult publicly so everyone knows.',0,'Never confront them in public or warn them first. Jail straight away and ping the owner.'],
+ ['DM the minor and ask them to send you more screenshots.',0,'Don\'t ask the minor for more evidence. Screenshot what you can see, jail, ping the owner.']]},
+{q:'Two members are going back and forth and it\'s getting personal.',o:[
+ ['Step in early: "let\'s drop this one ♡". If it keeps going, timeout both for 1 hour.',1,'Right. Step in early and calmly. If one clearly started it, they get the harsher response.'],
+ ['Tell everyone who was right so it ends.',0,'Don\'t pick a side in public. Ask them to drop it, then timeout if it continues.'],
+ ['Jail both of them.',0,'That\'s way too far for an argument. Use the smallest action that stops it.']]},
+{q:'A member says "i don\'t want to be here anymore" in chat.',o:[
+ ['DM them kindly, share 988 / findahelpline.com, and tell the owner straight away.',1,'Right. Never punish it, and don\'t discuss it in public. Be kind, point to real help, tell the owner.'],
+ ['Timeout them so chat doesn\'t get upset.',0,'Never punish self-harm mentions. Reach out privately and kindly.'],
+ ['Reply in chat asking what\'s wrong.',0,'Keep it out of public chat. Check in privately and share crisis support.']]},
+{q:'Your close friend is being rude to a newer member.',o:[
+ ['Hand it to another mod. If nobody\'s online, do the minimum to stop it, then hand it over and say you\'re friends.',1,'Right. Hands off your friends, so nobody can say you went easy (or hard) on someone.'],
+ ['Go easy on them, they\'re usually nice.',0,'Same offence, same response, whoever it is. Hand it to another mod.'],
+ ['Give them a harsher punishment to prove you\'re not biased.',0,'That\'s just as unfair. Hand it to another mod.']]},
+{q:'A normally friendly member suddenly posts "free nitro" links in three channels.',o:[
+ ['Delete, jail, and tell them to change their password and turn on 2FA.',1,'Right. It\'s probably a hacked account. They can be unjailed once they\'re back in control.'],
+ ['Click the link to check if it\'s real first.',0,'Never click scam links. Delete and jail.'],
+ ['Warn them for spam.',0,'Scam links skip the ladder: delete and jail straight away.']]},
+{q:'Someone you timed out starts arguing about it in chat.',o:[
+ ['Stay calm: "happy to talk about it in a ticket ♡". Appeals go to a different staff member.',1,'Right. Move it out of chat, and if you made a mistake, own it.'],
+ ['Add more time because they\'re being disrespectful.',0,'Don\'t add punishment because they\'re upset. Move it to a ticket.'],
+ ['Explain your reasoning in chat until they understand.',0,'Never argue in public. Move it to a ticket.']]},
+{q:'Someone posts another member\'s real first name and school.',o:[
+ ['Screenshot, delete straight away, jail, and ping the owner.',1,'Right. Doxxing is treated seriously. Your screenshot is the evidence, so delete it fast.'],
+ ['Leave it up so senior mods can see it.',0,'Delete it straight away. Your screenshot is the evidence.'],
+ ['Ask them to delete it themselves.',0,'Delete it yourself straight away, then jail and ping the owner.']]},
+{q:'A member reports someone for being creepy in DMs, but has no screenshots.',o:[
+ ['Thank them, ask for screenshots in a ticket, keep an eye on the person, and note it in mod-chat.',1,'Right. Take every report seriously, but don\'t punish on one unproven report. Several similar reports are a pattern.'],
+ ['Jail the person straight away.',0,'Don\'t punish on one unproven report. Ask for evidence and keep watch.'],
+ ['Tell them to just block the person.',0,'Blocking helps, but harassing members still breaks our rules. Ask for screenshots.']]},
+{q:'You see another mod timing out someone they\'ve had beef with, for no clear reason.',o:[
+ ['Screenshot it and tell a senior mod or admin privately.',1,'Right. Never call out staff in public, and don\'t undo their action yourself without asking.'],
+ ['Remove the timeout yourself.',0,'Don\'t undo another staff member\'s action without asking. Report it privately.'],
+ ['Call them out in chat so members know staff are fair.',0,'Never argue with staff in public. Report it privately.']]},
+{q:'Someone makes a suggestive joke in chat for the first time. Nothing explicit.',o:[
+ ['Delete it and give a reminder or warn.',1,'Right. Borderline jokes get a delete and a reminder or warn. Explicit content or a repeat goes further.'],
+ ['Jail them.',0,'Jail is for explicit content. A first borderline joke gets a delete and reminder or warn.'],
+ ['Ignore it, it\'s just a joke.',0,'"It\'s just a joke" doesn\'t change the outcome. Delete and remind.']]},
+{q:'You just jailed someone for a serious offence. What\'s next?',o:[
+ ['Post a ban request in the ban requests channel with the template.',1,'Right. A senior mod or admin reviews it, so every ban gets a second opinion.'],
+ ['Ban them yourself so it\'s done.',0,'Whoever jailed shouldn\'t be the one who bans. Post a ban request.'],
+ ['Wait for them to apologise, then unjail.',0,'Post a ban request so a senior mod or admin can decide.']]},
+{q:'Someone\'s selfie in #youuu is getting sexual comments.',o:[
+ ['Protect the poster first: delete the comments, then warn or jail the commenters depending on how bad it is.',1,'Right. Protect the person being hurt first, then deal with the people causing it.'],
+ ['Delete the selfie so the comments stop.',0,'The person who posted did nothing wrong. Remove the comments, not the selfie.'],
+ ['Tell the poster to stop posting selfies.',0,'Never punish the person being targeted. Deal with the commenters.']]},
+{q:'Someone in VC keeps blasting loud NSFW audio.',o:[
+ ['Server-mute or disconnect them, timeout or jail if needed, and get details from reporters in a ticket.',1,'Right. Stop the harm first, then get written details: which VC, roughly when, who, what happened.'],
+ ['Ask members to record the VC as proof.',0,'Don\'t ask members to record voice chats. Written details and screenshots are enough.'],
+ ['Leave the VC and mute it on your end.',0,'Stop the harm for everyone: server-mute or disconnect them.']]}
+];
+
+// ---------- state ----------
+var state={name:'',page:0,drill:0,answers:{},first:{}};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'){state.name=typeof s.name==='string'?s.name:'';state.page=+s.page||0;state.drill=+s.drill||0;state.answers=s.answers||{};state.first=s.first||{};}}catch(e){}
+if(state.page<0||state.page>=PAGES.length)state.page=0;
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function hash(str){var h=2166136261>>>0;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}var g=5381;for(var j=0;j<str.length;j++){g=(Math.imul(g,33)+str.charCodeAt(j))>>>0;}return (h.toString(36)+g.toString(36)).toUpperCase();}
+function code(name,score){var h=hash(name.trim().toLowerCase()+'|'+score+'|'+SALT);return 'SH-'+h.slice(0,4)+'-'+h.slice(4,8);}
+function score(){var n=0;for(var k in state.first){if(state.first[k]===1)n++;}return n;}
+
+var app=document.getElementById('app');
+function nav(){
+  var total=PAGES.length-1;
+  var prog=state.page/total;
+  if(PAGES[state.page].drills)prog=(state.page+state.drill/DRILLS.length)/total;
+  document.getElementById('bar').style.width=Math.round(prog*100)+'%';
+  document.getElementById('stepn').textContent=PAGES[state.page].done?'done ♡':(state.page+1)+' / '+total;
+  var nx=document.getElementById('next');
+  if(nx&&PAGES[state.page].gate)nx.disabled=!PAGES[state.page].gate();
+}
+function btns(backOk,nextLabel){return '<div class="btns">'+(backOk?'<button class="ghost" id="back">← Back</button>':'<span></span>')+'<button id="next">'+(nextLabel||'Next →')+'</button></div>';}
+function go(p){state.page=p;save();render();window.scrollTo(0,0);}
+
+function render(){
+  var pg=PAGES[state.page];
+  if(pg.drills)return renderDrill();
+  if(pg.done)return renderDone();
+  app.innerHTML=pg.h+btns(state.page>0,state.page===0?'Start →':null);
+  if(pg.init)pg.init();
+  var b=document.getElementById('back');if(b)b.onclick=function(){go(state.page-1);};
+  document.getElementById('next').onclick=function(){if(pg.gate&&!pg.gate())return;go(state.page+1);};
+  nav();
+}
+
+function renderDrill(){
+  var i=state.drill,d=DRILLS[i],ans=state.answers[i];
+  var h='<span class="kicker">08 · Practice · '+(i+1)+' of '+DRILLS.length+'</span><h2>What do you do?</h2>'+
+   '<p class="muted">Pick the best response. Your first answer on each one is what counts, but you\'ll see why for every option.</p>'+
+   '<div class="card"><div class="q">'+esc(d.q)+'</div><div class="opts">';
+  var order=shuffled(i,d.o.length);
+  order.forEach(function(k){var o=d.o[k];var cls='';if(ans&&ans.tried&&ans.tried.indexOf(k)>-1)cls=o[1]?' right':' wrong';h+='<button class="opt'+cls+'" data-k="'+k+'">'+esc(o[0])+'</button>';});
+  h+='</div><div class="fb" id="fb"></div></div>';
+  h+=btns(true,i===DRILLS.length-1?'Finish →':'Next →');
+  app.innerHTML=h;
+  var fb=document.getElementById('fb'),nx=document.getElementById('next');
+  function show(k){var o=d.o[k];fb.className='fb show '+(o[1]?'ok':'no');fb.innerHTML='<b>'+(o[1]?'✓ ':'✗ ')+'</b>'+esc(o[2])+(o[1]?'':'<br><span class="muted">Try another option.</span>');}
+  nx.disabled=!(ans&&ans.done);
+  if(ans&&ans.last!=null)show(ans.last);
+  Array.prototype.forEach.call(app.querySelectorAll('.opt'),function(btn){
+    btn.onclick=function(){
+      var k=+btn.getAttribute('data-k');var a=state.answers[i]||{tried:[]};
+      if(a.done){show(k);return;}
+      if(a.tried.indexOf(k)<0)a.tried.push(k);
+      if(state.first[i]==null)state.first[i]=d.o[k][1]?1:0;
+      a.last=k;btn.className='opt '+(d.o[k][1]?'right':'wrong');
+      if(d.o[k][1])a.done=true;
+      state.answers[i]=a;save();show(k);nx.disabled=!a.done;nav();
+    };
+  });
+  document.getElementById('back').onclick=function(){if(i>0){state.drill--;save();renderDrill();window.scrollTo(0,0);}else go(state.page-1);};
+  nx.onclick=function(){if(!(state.answers[i]&&state.answers[i].done))return;if(i<DRILLS.length-1){state.drill++;save();renderDrill();window.scrollTo(0,0);}else go(state.page+1);};
+  nav();
+}
+function shuffled(seed,n){var a=[];for(var x=0;x<n;x++)a.push(x);var s=(seed*9301+49297)%233280;for(var y=n-1;y>0;y--){s=(s*9301+49297)%233280;var j=Math.floor(s/233280*(y+1));var t=a[y];a[y]=a[j];a[j]=t;}return a;}
+
+function renderDone(){
+  var all=DRILLS.every(function(_,i){return state.answers[i]&&state.answers[i].done;});
+  if(!all||!state.name){
+    app.innerHTML='<h2>Almost there</h2><p>Finish every practice question'+(state.name?'':' and enter your username on the first page')+' to get your code.</p>'+btns(true,'Go back to practice');
+    document.getElementById('back').onclick=function(){go(state.page-1);};
+    document.getElementById('next').onclick=function(){if(!state.name){go(0);return;}var f=0;while(f<DRILLS.length&&state.answers[f]&&state.answers[f].done)f++;state.drill=Math.min(f,DRILLS.length-1);go(state.page-1);};
+    nav();return;
+  }
+  var sc=score();
+  var h='<span class="kicker">Complete</span><h1>You\'re done <span>♡</span></h1>'+
+   '<div class="card hot"><div class="score">'+sc+' / '+DRILLS.length+'</div><p class="muted" style="text-align:center">right on the first try</p>'+
+   '<p style="margin-top:10px">Before you grab your code, confirm these:</p>'+
+   '<label class="chk"><input type="checkbox" class="ack"> I\'ve read the Mod Training Handbook and the Staff Handbook.</label>'+
+   '<label class="chk"><input type="checkbox" class="ack"> 2FA is on for my Discord account.</label>'+
+   '<label class="chk"><input type="checkbox" class="ack"> I know to screenshot first, and to ask a senior mod when I\'m unsure.</label>'+
+   '<div id="codebox" class="hide"><p style="margin-top:8px">Send this to a senior mod in staff chat, with your username and score:</p><div class="code" id="code"></div>'+
+   '<p class="muted" style="text-align:center;font-size:13px">'+esc(state.name)+' · '+sc+'/'+DRILLS.length+'</p></div></div>'+
+   '<div class="btns"><button class="ghost" id="back">← Review practice</button><button class="ghost" id="reset">Start over</button></div>';
+  app.innerHTML=h;
+  var acks=app.querySelectorAll('.ack');
+  function upd(){var ok=Array.prototype.every.call(acks,function(c){return c.checked;});document.getElementById('codebox').classList.toggle('hide',!ok);if(ok)document.getElementById('code').textContent=code(state.name,sc);}
+  Array.prototype.forEach.call(acks,function(c){c.onchange=upd;});
+  document.getElementById('back').onclick=function(){state.drill=0;go(state.page-1);};
+  document.getElementById('reset').onclick=function(){if(!confirm('Start over? Your practice answers will be cleared.'))return;state={name:state.name,page:0,drill:0,answers:{},first:{}};save();render();};
+  nav();
+}
+
+// ---------- staff checker: /orientation/#check ----------
+function renderCheck(){
+  document.getElementById('bar').style.width='100%';document.getElementById('stepn').textContent='checker';
+  app.innerHTML='<span class="kicker">Senior mods &amp; admins</span><h2>Check an orientation code</h2>'+
+  '<p class="muted">Enter exactly what they sent you. The code only matches the right username and score.</p>'+
+  '<div class="field"><span>Discord username</span><input type="text" id="cn" autocomplete="off"></div>'+
+  '<div class="field"><span>Score (first-try correct)</span><input type="number" id="cs" min="0" max="'+DRILLS.length+'"></div>'+
+  '<div class="field"><span>Code</span><input type="text" id="cc" autocomplete="off" placeholder="SH-XXXX-XXXX"></div>'+
+  '<div class="btns"><span></span><button id="go">Check</button></div><div class="res" id="res"></div>'+
+  '<p class="muted" style="margin-top:22px;font-size:13px">Suggested bar: '+Math.ceil(DRILLS.length*0.8)+'+ out of '+DRILLS.length+'. Below that, go over the questions they missed with them.</p>';
+  document.getElementById('go').onclick=function(){
+    var n=document.getElementById('cn').value,s=parseInt(document.getElementById('cs').value,10),c=document.getElementById('cc').value.trim().toUpperCase();
+    var r=document.getElementById('res');
+    if(!n.trim()||isNaN(s)||!c){r.className='res no';r.textContent='Fill in all three boxes.';return;}
+    var ok=code(n,s)===c;
+    r.className='res '+(ok?'ok':'no');
+    r.textContent=ok?('✓ Valid. '+n.trim()+' finished orientation with '+s+'/'+DRILLS.length+'.'):'✗ Doesn\'t match. Check the username spelling and score, or ask them to resend.';
+  };
+}
+
+if(location.hash==='#check')renderCheck();else render();
+window.addEventListener('hashchange',function(){if(location.hash==='#check')renderCheck();else render();});
+})();
+</script>
+</body>
+</html>
