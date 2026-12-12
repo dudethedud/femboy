@@ -104,6 +104,11 @@
   "factsTitle": "about me ⭐️",
   "galleryTitle": "staff",
   "_media": {
+    "avatar": "avatar.jpg",
+    "ogImage": "avatar.jpg",
+    "tracks": [
+      "music/track-1.mp3"
+    ],
     "bgType": "image"
   }
 }
