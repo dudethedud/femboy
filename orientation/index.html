@@ -80,7 +80,7 @@ label.chk input{margin-top:4px;accent-color:var(--a);width:18px;height:18px;flex
 (function(){
 'use strict';
 var SALT='sh-orient-2026-v2';
-var KEY='sh-orientation-v2';
+var KEY='sh-orientation-v2b';
 
 // ---------- content ----------
 var PAGES=[
@@ -140,18 +140,33 @@ var PAGES=[
 '<tr><td>See how any command works</td><td><code>,help command</code></td></tr></table></div>'+
 '<div class="card"><p style="margin:0"><b>Purging a spammer?</b> Use <code>,purge @user 50</code>, not <code>,purge 50</code>, so you don\'t wipe everyone else\'s messages too. Screenshot first.</p></div>'},
 
-{t:'Records',h:'<span class="kicker">05 · Commands</span><h2>Evidence, records and fixing mistakes</h2>'+
+{t:'Nicknames',h:'<span class="kicker">05 · Nicknames</span><h2>Nicknames</h2>'+
+'<p class="muted">Mods and up can change nicknames. Trial mods: ask a mod or senior mod.</p>'+
+'<h3>When to change someone\'s nickname</h3><ul><li><b>Slurs, sexual or hateful names.</b> Change it, then warn or jail like you would for a message.</li>'+
+'<li><b>Pretending to be staff</b> ("Mod", "Admin", "Soft Hearts Staff", or copying a staff member\'s name). Change it straight away, since it\'s used to scam people.</li>'+
+'<li><b>Hoisting:</b> names starting with ! or symbols to sit at the top of the member list.</li>'+
+'<li><b>Unreadable or unmentionable names</b> (glitch text, invisible characters) that make it impossible to ping or report them.</li>'+
+'<li><b>Real names or personal info</b> someone put in their name, especially minors. Change it and tell them why privately.</li></ul>'+
 '<div class="tw"><table><tr><th>To do this</th><th>Command</th></tr>'+
-'<tr><td>See someone\'s punishment history</td><td><code>,history @user</code></td></tr>'+
+'<tr><td>Change a nickname</td><td><code>,nickname @user new name</code><br><span class="muted">or hold/right-click their name → Edit Server Profile / Change Nickname</span></td></tr>'+
+'<tr><td>Reset to their username</td><td><code>,nickname @user</code> with no name</td></tr>'+
+'<tr><td>Lock a nickname so they can\'t change it back</td><td><code>,forcenickname @user new name</code></td></tr></table></div>'+
+'<div class="card"><p style="margin:0"><b>Keep it neutral.</b> Change a bad name to something plain like their username or "change me ♡", never a joke or an insult. If a command doesn\'t work as written, run <code>,help nickname</code> to see bleed\'s exact usage.</p></div>'},
+
+{t:'Records',h:'<span class="kicker">06 · Commands</span><h2>Evidence, records and fixing mistakes</h2>'+
+'<div class="tw"><table><tr><th>To do this</th><th>Command</th></tr>'+
+'<tr><td>See someone\'s punishment history</td><td><code>,history @user</code><br><span class="muted">shows every case with its ID, type, reason and who gave it. Check it before you pick a step on the ladder.</span></td></tr>'+
 '<tr><td>See the last deleted message</td><td><code>,snipe</code> or <code>,snipe #channel</code></td></tr>'+
 '<tr><td>See the last edited message</td><td><code>,editsnipe</code></td></tr>'+
 '<tr><td>Fix the reason on a case</td><td><code>,reason caseID new reason</code></td></tr>'+
-'<tr><td>Remove a wrong case <span class="muted">(senior mod / head mod)</span></td><td><code>,history remove @user caseID</code></td></tr></table></div>'+
+'<tr><td>Remove a wrong case <span class="muted">(senior mod / head mod)</span></td><td><code>,history remove @user caseID</code></td></tr>'+
+'<tr><td>Wipe someone\'s whole history <span class="muted">(head mod / owner only, e.g. after a successful appeal)</span></td><td><code>,history removeall @user</code></td></tr></table></div>'+
+'<h3>Reading history</h3><ul><li><b>Count recent cases, not old ones.</b> A warn from months ago matters less than two this week.</li><li><b>Look at who gave each case.</b> If one mod gave all of them, ask a different mod to take this one.</li><li><b>Never remove cases to help a friend.</b> History only works if nobody edits it for favours.</li></ul>'+
 '<h3>When you get it wrong</h3><ul><li><b>Wrong person or wrong call?</b> Undo it straight away (<code>/timeout remove</code>, <code>,unjail</code>), DM them a short sorry, and tell a senior mod.</li>'+
 '<li><b>Wrong reason?</b> Fix it with <code>,reason</code> so the record is accurate for whoever reviews it.</li>'+
 '<li><b>Never hide a mistake.</b> Owning it is what makes a good mod. Hiding it is what gets staff removed.</li></ul>'},
 
-{t:'Ticket commands',h:'<span class="kicker">06 · Commands</span><h2>Tickets</h2>'+
+{t:'Ticket commands',h:'<span class="kicker">07 · Commands</span><h2>Tickets</h2>'+
 '<p class="muted">Ticket commands live under <code>/tickets</code>. Run them inside the ticket channel.</p>'+
 '<div class="tw"><table><tr><th>To do this</th><th>Command</th></tr>'+
 '<tr><td>Take a ticket</td><td><code>/tickets claim</code></td></tr>'+
@@ -161,7 +176,7 @@ var PAGES=[
 '<tr><td>Get a ticket\'s transcript</td><td><code>/transcript</code> case_id</td></tr></table></div>'+
 '<h3>Ticket rules</h3><ul><li><b>Claim before you reply</b>, so two staff don\'t answer at once.</li><li><b>Appealing your own punishment?</b> Unclaim it. Appeals always go to someone else.</li><li><b>Partnership or perk ticket?</b> Move it to the admin team.</li><li><b>Answer within 24 hours.</b> Unclaimed for 12 hours = anyone can take it.</li><li><b>Someone DMs you a report?</b> Ask them to open a ticket so there\'s a record, and so it isn\'t only on you.</li></ul>'},
 
-{t:'Senior commands',h:'<span class="kicker">07 · Commands</span><h2>Senior mod &amp; head mod commands</h2>'+
+{t:'Senior commands',h:'<span class="kicker">08 · Commands</span><h2>Senior mod &amp; head mod commands</h2>'+
 '<p class="muted">Trial mods and mods: you won\'t use these, but you should know what they do so you know what to ask for.</p>'+
 '<div class="tw"><table><tr><th>To do this</th><th>Command</th></tr>'+
 '<tr><td>Ban</td><td><code>/ban</code> member, reason<br><span class="muted">or <code>,ban @user 1 reason</code>: the number deletes their last 1, 24 or 7 days of messages</span></td></tr>'+
@@ -176,7 +191,7 @@ var PAGES=[
 '<tr><td>Let a real member back in after a raid</td><td><code>/antiraid whitelist add</code> user</td></tr></table></div>'+
 '<div class="card"><p style="margin:0"><b>Whoever jailed shouldn\'t be the one who bans.</b> Exception: minors, raids and doxxing get banned straight away and reviewed after.</p></div>'},
 
-{t:'Judgment calls',h:'<span class="kicker">08 · Judgment calls</span><h2>The grey areas</h2>'+
+{t:'Judgment calls',h:'<span class="kicker">09 · Judgment calls</span><h2>The grey areas</h2>'+
 '<h3>Banter or bullying?</h3><p>Friends roasting each other is fine. It becomes bullying when it\'s one-sided, keeps going after someone stops laughing, follows them between channels, or a group piles on. <b>Watch the target, not the jokes.</b> If you can\'t tell, ask them privately.</p>'+
 '<h3>Who started it?</h3><p>When two people argue, the one who started it gets the harsher response. Someone defending themselves, or defending someone else, shouldn\'t be punished first.</p>'+
 '<h3>Context changes the step, not the rule</h3><p>A first-time member gets a reminder. Someone who\'s been warned twice this week skips ahead. That\'s why you check <code>,history</code>.</p>'+
@@ -184,7 +199,7 @@ var PAGES=[
 '<h3>Staff disagreeing</h3><p>Fine, and encouraged, but only in mod-chat. Never undo another mod\'s action without asking them or the head mod first. Members should only ever see one team.</p>'+
 '<h3>When you\'re tired or upset</h3><p>Don\'t moderate angry. If someone gets under your skin, hand it to another mod and step away. Calm calls are the ones that hold up.</p>'},
 
-{t:'Red lines',h:'<span class="kicker">09 · Red lines</span><h2>The situations that matter most</h2>'+
+{t:'Red lines',h:'<span class="kicker">10 · Red lines</span><h2>The situations that matter most</h2>'+
 '<h3>🛡 Keeping minors safe</h3><p>Adult flirting with, dating or asking personal questions of someone under 18, asking for pictures, asking to move to DMs or other apps, asking them to keep secrets.</p>'+
 '<ol><li>Screenshot everything.</li><li><b>Jail the adult straight away.</b> Don\'t warn them first.</li><li>Ping the owner and the head mod or a senior mod.</li><li>Check on the minor privately: they did nothing wrong. Don\'t question them for more than staff need.</li></ol>'+
 '<p class="muted">Someone under 13? Don\'t shame them. Tell a senior mod privately; they\'ll be removed kindly.</p>'+
@@ -196,6 +211,14 @@ var PAGES=[
 ];
 
 var DRILLS=[
+{q:'A new member\'s nickname is "Soft Hearts Mod" and they\'re DMing people.',o:[
+ ['Change their nickname, screenshot the DMs people report, and jail them if they\'re trying to scam or intimidate.',1,'Right. Fake staff names are used for scams, so change it straight away and act on what they\'re doing in DMs.'],
+ ['Ask them nicely to change it.',0,'Pretending to be staff gets the name changed straight away, not a request.'],
+ ['Ignore it, names don\'t break rules.',0,'Impersonating staff is a real risk to members. Change it and check the DMs.']]},
+{q:'You check ,history before warning someone and see 4 warns this month, all given by the same mod.',o:[
+ ['Handle it on the ladder as normal, and mention the pattern to a senior mod in mod-chat.',1,'Right. Their record still counts, but one mod giving every case is worth a quiet look.'],
+ ['Remove the old warns since they might be unfair.',0,'Never remove cases on a hunch. Raise it privately; seniors decide.'],
+ ['Ignore their history and start from a reminder.',0,'History is what tells you which step they\'re on. Use it.']]},
 {q:'Someone reports that a member said something awful, then deleted it before anyone screenshotted it.',o:[
  ['Run ,snipe in that channel straight away and screenshot the result.',1,'Right. Snipe shows the last deleted message, but only briefly, so screenshot it fast.'],
  ['Nothing you can do without a screenshot, so drop it.',0,',snipe can recover the last deleted message. Use it straight away.'],
@@ -299,7 +322,7 @@ function render(){
 
 function renderDrill(){
   var i=state.drill,d=DRILLS[i],ans=state.answers[i];
-  var h='<span class="kicker">10 · Practice · '+(i+1)+' of '+DRILLS.length+'</span><h2>What do you do?</h2>'+
+  var h='<span class="kicker">11 · Practice · '+(i+1)+' of '+DRILLS.length+'</span><h2>What do you do?</h2>'+
    '<p class="muted">Pick the best response. Your first answer on each one is what counts, but you\'ll see why for every option.</p>'+
    '<div class="card"><div class="q">'+esc(d.q)+'</div><div class="opts">';
   var order=shuffled(i,d.o.length);
