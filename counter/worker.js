@@ -109,6 +109,35 @@ export default {
         return json(out, 200, 'public, max-age=600');
       }
 
+      /* ---------------- exclusive tags: pages whose owner wears one of these servers' tags show it too ---------------- */
+      if (req.method === 'GET' && p === '/page-tags') {
+        const key = new Request('https://cache.femboii/page-tags');
+        const cache = globalThis.caches && caches.default, hit = cache && await cache.match(key);
+        if (hit) return json(await hit.json(), 200, 'public, max-age=300');
+        const out = { tags: {} };
+        try {
+          const servers = [];
+          for (const code of EXTRA_TAG_INVITES) {
+            const r = await fetch(`${dapi(env)}/invites/${code}`, { headers: { 'User-Agent': 'DiscordBot (https://femboii.com, 1.0)' } }).catch(() => null);
+            const inv = r && r.ok ? await r.json().catch(() => null) : null;
+            if (inv && inv.guild && /^\d+$/.test(inv.guild.id)) servers.push({ id: inv.guild.id, invite: code, name: String(inv.guild.name || code).slice(0, 60) });
+          }
+          if (servers.length) {
+            const owner = String(env.ADMIN_IDS || '').split(',')[0].trim();
+            const rows = (await DB.prepare("SELECT id, slug FROM accounts WHERE slug IS NOT NULL AND status = 'approved'").all()).results;
+            const people = rows.map(r => [String(r.id), r.slug]);
+            if (owner && !people.some(([id]) => id === owner)) people.push([owner, env.OWNER_SLUG || 'sour']);
+            for (const [id, slug] of people.slice(0, 60)) {
+              const u = await discordApi(env, `/users/${id}`).catch(() => null), pg = u && u.primary_guild;
+              const sv = pg && pg.identity_enabled !== false && pg.tag && servers.find(x => x.id === String(pg.identity_guild_id));
+              if (sv) out.tags[slug] = { tag: String(pg.tag).slice(0, 8), badge: /^[0-9a-f]{32}$/i.test(pg.badge || '') ? `https://cdn.discordapp.com/guild-tag-badges/${sv.id}/${pg.badge}.png?size=32` : null, invite: sv.invite, name: sv.name };
+            }
+          }
+        } catch {}
+        if (cache) ctx.waitUntil(cache.put(key, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600' } })));
+        return json(out, 200, 'public, max-age=300');
+      }
+
       /* ---------------- game icons: Steam store search (Steam has no browser CORS), cached a day ---------------- */
       if (req.method === 'GET' && p === '/game-search') {
         const q = (url.searchParams.get('q') || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -549,6 +578,8 @@ async function discordAlert(env, content) {
   await discordApi(env, `/channels/${env.ALERT_CHANNEL_ID}/messages`, { method: 'POST', body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
 }
 // GitHub (token in the GITHUB_TOKEN secret: fine-grained, this repo only)
+// servers whose (exclusive) tag a page shows when its owner wears it, by invite code
+const EXTRA_TAG_INVITES = ['preem'];
 const REPO = 'dudethedud/femboy';
 async function github(env, path, opts = {}) {
   const r = await fetch((env.GITHUB_API || 'https://api.github.com') + `/repos/${REPO}` + path, { ...opts, headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'femboii-views', 'Content-Type': 'application/json' } });
