@@ -234,11 +234,13 @@ function buildPage(cfgIn, mediaIn = {}, opts = {}) {
     counterApi: SITE_SETTINGS.counterApi, siteKey: SITE_SETTINGS.turnstileSiteKey, showViews: !!cfg.showViews,
   };
 
+  // every page reps the Soft Hearts server tag (real tag + badge filled in at runtime from the worker's /server-tag)
+  const SERVER_TAG = '<a class="stag" id="stag" href="https://discord.gg/femboii" target="_blank" rel="noopener" title="Soft Hearts \u00b7 join the server"><img id="stagB" src="/icon-192.png" alt=""><b id="stagT">soft hearts</b></a>';
   const fontsQ = `family=${F.q}` + (BF.q !== F.q ? `&family=${BF.q}` : '');
   const nameAttr = nameEffect === 'glitch' ? ` data-text="${esc(displayName)}"` : '';
   const headerBlock = `<div class="avatar-wrap ring-${avRing}${cfg.avatarFloat ? ' float' : ''}"><div class="avatar-inner">${m.avatar ? `<img src="${esc(m.avatar)}" alt="">` : `<span class="avatar-letter">${esc((displayName.trim()[0] || '?').toUpperCase())}</span>`}</div>${presence ? '<span class="status" id="st"></span>' : ''}</div>
         <div class="who"><div class="name fx-${nameEffect}"${nameAttr}>${esc(displayName)}</div>
-        ${(username || pronouns || location) ? `<div class="tag">${[username ? `<span>${esc(username)}</span>` : '', pronouns ? `<span class="m">${esc(pronouns)}</span>` : '', location ? `<span class="m">📍 ${esc(location)}</span>` : ''].filter(Boolean).join('<span class="m dot">•</span>')}</div>` : ''}
+        <div class="tag">${[username ? `<span>${esc(username)}</span>` : '', SERVER_TAG, pronouns ? `<span class="m">${esc(pronouns)}</span>` : '', location ? `<span class="m">📍 ${esc(location)}</span>` : ''].filter(Boolean).join('<span class="m dot">•</span>').replace('<span class="m dot">•</span>' + SERVER_TAG, SERVER_TAG)}</div>
         ${presence ? '<div class="cst" id="cst" hidden></div>' : ''}</div>`;
 
   const SCRIPT_END = '</' + 'script>';
@@ -353,6 +355,7 @@ ${cursor === 'image' && m.cursor ? `body,body *{cursor:url("${esc(m.cursor)}") 4
 @keyframes spk{0%{transform:scale(0) rotate(0)}50%{transform:scale(1) rotate(90deg)}100%{transform:scale(0) rotate(180deg)}}
 .tag{margin-top:6px;font-size:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:${align === 'center' && layout !== 'horizontal' ? 'center' : 'flex-start'}}
 .tag .m{color:var(--muted)}
+.tag{align-items:center}.stag{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 4px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:var(--text);text-decoration:none;font-size:12px;line-height:18px;transition:background .2s,transform .2s;cursor:pointer}.stag:hover{background:rgba(var(--rgb),.22);transform:translateY(-1px)}.stag img{width:16px;height:16px;border-radius:4px;object-fit:cover}.stag b{font-weight:700;letter-spacing:.02em}
 .cst{margin-top:8px;font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;justify-content:${align === 'center' && layout !== 'horizontal' ? 'center' : 'flex-start'}}.cst[hidden],.act[hidden]{display:none}.cst img{width:18px;height:18px}
 .act{display:flex;gap:12px;align-items:center;text-align:left;margin:0 0 12px;padding:10px 12px;border-radius:calc(var(--r)*.55);background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.06);animation:actin .5s ease}
 @keyframes actin{from{opacity:0;transform:translateY(6px)}}
@@ -694,6 +697,12 @@ function initViews(){if(!C.counterApi||!vc||!C.slug)return;$('vw').style.display
  if(wantCount)countView()}
 if(C.showViews&&!C.preview&&vc){if(C.counterApi)initViews();else fetch('/site-config.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){
  if(j&&/^https:\/\//.test(j.counterApi||'')){C.counterApi=String(j.counterApi).replace(/\/$/,'');C.siteKey=String(j.turnstileSiteKey||'');initViews()}}).catch(function(){})}
+// server tag: show the server's real tag text + badge
+(function(){var t=$('stagT'),b=$('stagB');if(!t)return;fetch('/site-config.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+ var api=j&&/^https:\/\//.test(j.counterApi||'')?String(j.counterApi).replace(/\/$/,''):'';if(!api)return;
+ return fetch(api+'/server-tag').then(function(r){return r.ok?r.json():null}).then(function(g){if(!g||!g.tag)return;
+  t.textContent=String(g.tag).slice(0,8);if(/^https:\/\/cdn\.discordapp\.com\/[\w\/.-]+(\?[\w=&]*)?$/.test(g.badge||'')){b.src=g.badge;b.style.borderRadius='0'}
+  var a=$('stag');if(a&&g.name)a.title=String(g.name).slice(0,60)+' \u00b7 join the server'})}).catch(function(){})})();
 // staff list: hide anyone whose live rank (from their Discord roles) is just "member"
 var mates=document.querySelectorAll('.mate[data-s]');
 if(mates.length&&!C.preview)fetch('/site-config.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){

@@ -183,17 +183,28 @@ const FLAGS = [
   ['under 13', /\b(?:1[0-2]|[1-9])\s*(?:y\/?o\b|yrs?\b|years?\s*old)/i],
   ['email', /[\w.+-]+@[\w-]+\.[a-z]{2,}/i],
   ['phone number', /(?:\+?\d[\s().-]*){9,}/],
-  ['sexual', /\b(?:nsfw|porn\w*|onlyfans|nudes?|horny|sexy|18\+|lewd|hentai|kinky?)\b/i],
+  ['sexual', /\b(?:nsfw|porn\w*|onlyfans|nudes?|horny|sexy|18\+|lewd|hentai|kinky?|kinks?|smut\w*|r34|rule ?34|milfs?|thots?|ahegao|futa|yiff\w*|seggs|segs|sexting|sex|sexual|orgasm\w*|cum(?:ming|shot|s)?|coom\w*|goon(?:ing|er|ers)|boners?|wank\w*|fap\w*|masturbat\w*|pussy|pussies|tits|titties|boobs?|boobies|dicks?|dickhead|cocks?|penis(?:es)?|vagina|feet ?pics?|bust(?:ing)? a nut|nutting)\b/i],
   ['slur', /\b(?:n[i1!]gg(?:a|er|uh)s?|f[a@]gg?(?:ot)?s?|tr[a@]nn(?:y|ies)|ret[a@]rd(?:ed|s)?|k[i1]kes?|sp[i1]cs?|ch[i1]nks?|dykes?)\b/i],
   ['real name / school / address', /\b(?:my (?:real )?name is|i go to|my school|\w+ (?:high|middle|elementary) school|\d+\s+\w+\s+(?:street|st|avenue|ave|road|rd)\b)/i],
 ];
 const LEET = { '0': 'o', '1': 'i', '!': 'i', '3': 'e', '4': 'a', '@': 'a', '5': 's', '$': 's', '7': 't', '8': 'b' };
 const deleet = t => t.toLowerCase().replace(/[01!34@57$8]/g, c => LEET[c]).replace(/(\w)[.\-_*]+(?=\w\b|\w[.\-_*])/g, '$1');   // n1gg4, n.i.g.g.a
+// "shape" spelling for dodges like IORKiN / j0rkin / peanits / p e n i s: j, l, 1, ! and | look alike, repeats squeezed, spaced letters joined
+const shape = t => deleet(t).replace(/\b(?:[a-z] ){3,}[a-z]\b/g, m => m.replace(/ /g, '')).replace(/[jl|]/g, 'i').replace(/([a-z])\1+/g, '$1');
+const SHAPED = [
+  ['sexual', /\biork\w*|\bierk(?:in\w*|ing)\b|\bierk(?: it| of| my)\b|\bpe+a?n+[aeiu]+[st]+\b|\bpe+n+[aeiu]+[st]+\b|\bpen(?:i|u)s\b|\bpeen\w*|\bdik\b|\bcok\b|\bpusy\b|\bnudes?\b|\bhorny\b|\bseks\b|\bcum\b|\bcoom\w*|\bgon(?:ing|er)\b|\bwank\w*|\bfap\w*|\bporn\w*|\bhentai\b|\bbobs\b|\bbobies\b|\btitis\b/],
+  ['slur', /\bnig(?:a|er|uh|ers|as)\b|\bfag(?:ot)?s?\b|\btrany\b|\bretard\w*/],
+];
+const SHAPE_OK = /\bpeanuts?\b|\bpeonies\b|\bpennies\b|\bpenis(?:ula|ular)\b|\bpentest\w*/; // only for the loose penis patterns
 function checkText(cfg) {
   const flags = [];
   for (const [label, t] of texts(cfg)) for (const [what, re] of FLAGS) {
     const m = re.exec(t) || ((what === 'slur' || what === 'sexual') && re.exec(deleet(t)));
     if (m) flags.push(`${what}? ${label}: "${m[0].trim().slice(0, 40)}"`);
+  }
+  for (const [label, t] of texts(cfg)) {
+    const sh = shape(t.replace(SHAPE_OK, ' ').replace(/\bpeanuts?\b/gi, ' '));
+    for (const [what, re] of SHAPED) { const m = re.exec(sh); if (m && !flags.some(f => f.startsWith(what + '? ' + label + ':'))) flags.push(`${what}? ${label}: "${t.trim().slice(0, 40)}"`); }
   }
   for (const l of Array.isArray(cfg.links) ? cfg.links : []) {
     let host = ''; try { host = new URL(/^https?:\/\//i.test(l.url) ? l.url : 'https://' + l.url).hostname; } catch {}
