@@ -111,7 +111,7 @@ body.cur-dot-ring,body.cur-dot-ring *{cursor:none!important}
 @keyframes spk{0%{transform:scale(0) rotate(0)}50%{transform:scale(1) rotate(90deg)}100%{transform:scale(0) rotate(180deg)}}
 .tag{margin-top:6px;font-size:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start}
 .tag .m{color:var(--muted)}
-.tag{align-items:center}.stag{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 4px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:var(--text);text-decoration:none;font-size:12px;line-height:18px;transition:background .2s,transform .2s;cursor:pointer}.stag:hover{background:rgba(var(--rgb),.22);transform:translateY(-1px)}.stag img{width:16px;height:16px;border-radius:4px;object-fit:cover}.stag b{font-weight:700;letter-spacing:.02em}
+.tag{align-items:center}.stag{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 4px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:var(--text);text-decoration:none;font-size:12px;line-height:18px;transition:background .2s,transform .2s;cursor:pointer}.stag:hover{background:rgba(var(--rgb),.22);transform:translateY(-1px)}.xtag{background:linear-gradient(135deg,rgba(255,215,120,.22),rgba(255,140,200,.18));border-color:rgba(255,215,120,.5);box-shadow:0 0 12px rgba(255,200,120,.25)}.stag+.stag{margin-left:2px}.stag img{width:16px;height:16px;border-radius:4px;object-fit:cover}.stag b{font-weight:700;letter-spacing:.02em}
 .cst{margin-top:8px;font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;justify-content:flex-start}.cst[hidden],.act[hidden]{display:none}.cst img{width:18px;height:18px}
 .act{display:flex;gap:12px;align-items:center;text-align:left;margin:0 0 12px;padding:10px 12px;border-radius:calc(var(--r)*.55);background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.06);animation:actin .5s ease}
 @keyframes actin{from{opacity:0;transform:translateY(6px)}}
@@ -431,7 +431,13 @@ if(C.showViews&&!C.preview&&vc){if(C.counterApi)initViews();else fetch('/site-co
  var api=j&&/^https:\/\//.test(j.counterApi||'')?String(j.counterApi).replace(/\/$/,''):'';if(!api)return;
  return fetch(api+'/server-tag').then(function(r){return r.ok?r.json():null}).then(function(g){if(!g||!g.tag)return;
   t.textContent=String(g.tag).slice(0,8);if(/^https:\/\/cdn\.discordapp\.com\/[\w\/.-]+(\?[\w=&]*)?$/.test(g.badge||'')){b.src=g.badge;b.style.borderRadius='0'}
-  var a=$('stag');if(a&&g.name)a.title=String(g.name).slice(0,60)+' \u00b7 join the server'})}).catch(function(){})})();
+  var a=$('stag');if(a&&g.name)a.title=String(g.name).slice(0,60)+' \u00b7 join the server'}).then(function(){
+  // exclusive tags (e.g. preem): shown only when this page's owner is wearing it on Discord
+  if(!C.slug)return;return fetch(api+'/page-tags').then(function(r){return r.ok?r.json():null}).then(function(d){var x=d&&d.tags&&d.tags[C.slug],s0=$('stag');
+   if(!x||!x.tag||!s0||!/^[a-z0-9-]{2,32}$/i.test(x.invite||''))return;var e=document.createElement('a');e.className='stag xtag';e.href='https://discord.gg/'+x.invite;e.target='_blank';e.rel='noopener';
+   e.title=String(x.name||x.invite).slice(0,60)+' \u00b7 exclusive tag';
+   if(/^https:\/\/cdn\.discordapp\.com\/[\w\/.-]+(\?[\w=&]*)?$/.test(x.badge||'')){var im=document.createElement('img');im.src=x.badge;im.alt='';im.style.borderRadius='0';e.appendChild(im)}
+   var bb=document.createElement('b');bb.textContent=String(x.tag).slice(0,8);e.appendChild(bb);s0.parentNode.insertBefore(e,s0.nextSibling)})})}).catch(function(){})})();
 // staff list: hide anyone whose live rank (from their Discord roles) is just "member"
 var mates=document.querySelectorAll('.mate[data-s]');
 if(mates.length&&!C.preview)fetch('/site-config.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){
