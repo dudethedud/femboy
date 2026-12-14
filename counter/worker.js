@@ -89,6 +89,26 @@ export default {
         return json({ views: row ? row.n : 0 });
       }
 
+      /* ---------------- server tag (every page reps it): found from a member who wears it, cached an hour ---------------- */
+      if (req.method === 'GET' && p === '/server-tag') {
+        const key = new Request('https://cache.femboii/server-tag');
+        const cache = globalThis.caches && caches.default, hit = cache && await cache.match(key);
+        if (hit) return json(await hit.json(), 200, 'public, max-age=600');
+        const out = { name: 'Soft Hearts', tag: null, badge: null };
+        try {
+          const g = await discordApi(env, `/guilds/${env.GUILD_ID}`);
+          if (g && g.name) out.name = String(g.name).slice(0, 60);
+          const pick = u => { const pg = u && u.primary_guild; if (pg && pg.identity_guild_id === String(env.GUILD_ID) && pg.tag) { out.tag = String(pg.tag).slice(0, 8); if (/^[0-9a-f]{32}$/i.test(pg.badge || '')) out.badge = `https://cdn.discordapp.com/guild-tag-badges/${env.GUILD_ID}/${pg.badge}.png?size=32`; return true; } return false; };
+          // the owner first, then people with pages, then (if the bot may list members) anyone
+          const ids = String(env.ADMIN_IDS || '').split(',').map(x => x.trim()).filter(Boolean);
+          const rows = await DB.prepare("SELECT id FROM accounts WHERE slug IS NOT NULL AND status = 'approved' ORDER BY updated DESC LIMIT 15").all().catch(() => ({ results: [] }));
+          for (const id of [...ids, ...rows.results.map(r => String(r.id))]) { if (pick(await discordApi(env, `/users/${id}`).catch(() => null))) break; }
+          if (!out.tag) { const list = await discordApi(env, `/guilds/${env.GUILD_ID}/members?limit=1000`).catch(() => null); for (const m of list || []) if (pick(m.user)) break; }
+        } catch {}
+        if (cache) ctx.waitUntil(cache.put(key, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': out.tag ? 'public, max-age=3600' : 'public, max-age=300' } })));
+        return json(out, 200, 'public, max-age=600');
+      }
+
       /* ---------------- game icons: Steam store search (Steam has no browser CORS), cached a day ---------------- */
       if (req.method === 'GET' && p === '/game-search') {
         const q = (url.searchParams.get('q') || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 60);
