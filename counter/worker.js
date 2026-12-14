@@ -111,16 +111,24 @@ export default {
 
       /* ---------------- exclusive tags: pages whose owner wears one of these servers' tags show it too ---------------- */
       if (req.method === 'GET' && p === '/page-tags') {
-        const key = new Request('https://cache.femboii/page-tags');
-        const cache = globalThis.caches && caches.default, hit = cache && await cache.match(key);
+        const cache = globalThis.caches && caches.default;
+        const K = n => new Request('https://cache.femboii/' + n);
+        const hit = cache && await cache.match(K('page-tags-v2'));
         if (hit) return json(await hit.json(), 200, 'public, max-age=300');
+        const good = cache && await cache.match(K('page-tags-good')).then(r => r && r.json()).catch(() => null);
         const out = { tags: {} };
+        let failed = false;
         try {
           const servers = [];
           for (const code of EXTRA_TAG_INVITES) {
-            const r = await fetch(`${dapi(env)}/invites/${code}`, { headers: { 'User-Agent': 'DiscordBot (https://femboii.com, 1.0)' } }).catch(() => null);
-            const inv = r && r.ok ? await r.json().catch(() => null) : null;
-            if (inv && inv.guild && /^\d+$/.test(inv.guild.id)) servers.push({ id: inv.guild.id, invite: code, name: String(inv.guild.name || code).slice(0, 60) });
+            // a server's id never changes: remember it for a week (with the bot's login, so Discord doesn't rate-limit shared IPs)
+            let sv = cache && await cache.match(K('invite-' + code)).then(r => r && r.json()).catch(() => null);
+            if (!sv) {
+              const inv = await discordApi(env, `/invites/${code}`).catch(() => null);
+              if (inv && inv.guild && /^\d+$/.test(inv.guild.id)) { sv = { id: inv.guild.id, invite: code, name: String(inv.guild.name || code).slice(0, 60) }; if (cache) ctx.waitUntil(cache.put(K('invite-' + code), new Response(JSON.stringify(sv), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=604800' } }))); }
+              else failed = true;
+            }
+            if (sv) servers.push(sv);
           }
           if (servers.length) {
             const owner = String(env.ADMIN_IDS || '').split(',')[0].trim();
@@ -128,14 +136,19 @@ export default {
             const people = rows.map(r => [String(r.id), r.slug]);
             if (owner && !people.some(([id]) => id === owner)) people.push([owner, env.OWNER_SLUG || 'sour']);
             for (const [id, slug] of people.slice(0, 60)) {
-              const u = await discordApi(env, `/users/${id}`).catch(() => null), pg = u && u.primary_guild;
-              const sv = pg && pg.identity_enabled !== false && pg.tag && servers.find(x => x.id === String(pg.identity_guild_id));
+              let u = null;
+              try { u = await discordApi(env, `/users/${id}`); } catch { failed = true; if (good && good.tags && good.tags[slug]) out.tags[slug] = good.tags[slug]; continue; }
+              const pg = u && u.primary_guild, sv = pg && pg.identity_enabled !== false && pg.tag && servers.find(x => x.id === String(pg.identity_guild_id));
               if (sv) out.tags[slug] = { tag: String(pg.tag).slice(0, 8), badge: /^[0-9a-f]{32}$/i.test(pg.badge || '') ? `https://cdn.discordapp.com/guild-tag-badges/${sv.id}/${pg.badge}.png?size=32` : null, invite: sv.invite, name: sv.name };
             }
           }
-        } catch {}
-        if (cache) ctx.waitUntil(cache.put(key, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600' } })));
-        return json(out, 200, 'public, max-age=300');
+        } catch { failed = true; }
+        const res = failed && good && !Object.keys(out.tags).length ? good : out;   // a failed lookup never wipes everyone's tag
+        if (cache) {
+          ctx.waitUntil(cache.put(K('page-tags-v2'), new Response(JSON.stringify(res), { headers: { 'Content-Type': 'application/json', 'Cache-Control': failed ? 'public, max-age=60' : 'public, max-age=600' } })));
+          if (!failed) ctx.waitUntil(cache.put(K('page-tags-good'), new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=604800' } })));
+        }
+        return json(res, 200, 'public, max-age=300');
       }
 
       /* ---------------- game icons: Steam store search (Steam has no browser CORS), cached a day ---------------- */
