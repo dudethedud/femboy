@@ -275,6 +275,23 @@ export default {
           await DB.prepare('DELETE FROM sessions WHERE h = ?').bind(me._h).run();
           return json({ ok: true });
         }
+        // the builder's settings (text only, no files), saved to the account so work survives refreshes and other devices
+        if (p === '/me/draft') {
+          if (req.method === 'GET') {
+            const r = await DB.prepare('SELECT data, updated FROM drafts WHERE id = ?').bind(me.id).first().catch(() => null);
+            return json(r ? { draft: JSON.parse(r.data), updated: r.updated } : { draft: null });
+          }
+          if (req.method === 'POST') {
+            const t = await req.text().catch(() => '');
+            if (t.length > 200_000) return json({ error: 'Your design is too big to save.' }, 413);
+            let d; try { d = JSON.parse(t); } catch { return json({ error: 'bad draft' }, 400); }
+            if (!d || typeof d !== 'object' || Array.isArray(d)) return json({ error: 'bad draft' }, 400);
+            const now = Date.now();
+            await DB.prepare('INSERT INTO drafts (id, data, updated) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data, updated = excluded.updated')
+              .bind(me.id, JSON.stringify(d), now).run();
+            return json({ ok: true, updated: now });
+          }
+        }
         if (req.method === 'POST' && p === '/me/request') {
           if (me.status === 'banned') return json({ error: 'You can\'t make a page.' }, 403);
           if (me.status === 'approved') return json({ error: 'You already have a page.' }, 400);
