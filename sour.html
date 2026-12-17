@@ -338,8 +338,38 @@ body.slashing #slash .s2{animation:slashDown .9s .3s cubic-bezier(.7,0,.2,1) for
 @keyframes slashUp{to{transform:translate(-4%,-105%)}}
 @keyframes slashDown{to{transform:translate(4%,105%)}}
 body.aura #enter.hidden{transition:none}
+/* aura pack v3: embers, beat vignette, page-change slash wipe, magnetic glinting links, death's eyes when idle */
+#auraAsh{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+#auraVig{position:fixed;inset:0;pointer-events:none;z-index:7;box-shadow:inset 0 0 calc(60px + var(--beat) * 140px) calc(var(--beat) * 30px) rgba(var(--rgb),calc(.12 + var(--beat) * .5));transition:box-shadow .08s linear}
+#auraWipe{position:fixed;inset:-20vmax;pointer-events:none;z-index:46;opacity:0}
+#auraWipe::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:22vmax;margin-left:-11vmax;transform:translateX(-85vmax) rotate(14deg);
+ background:linear-gradient(90deg,transparent,rgba(var(--rgb),.0) 20%,rgba(var(--rgb),.55) 70%,#fff 78%,rgba(255,255,255,.9) 79%,transparent 82%);filter:blur(1px)}
+body.wiping #auraWipe{opacity:1}
+body.wiping #auraWipe::before{animation:auraWipe .8s cubic-bezier(.4,0,.3,1) forwards}
+@keyframes auraWipe{to{transform:translateX(85vmax) rotate(14deg)}}
+body.wiping .page.cur .sec,body.wiping .hero.cur .aurabox{animation:auraGlitch .45s steps(2) .18s}
+@keyframes auraGlitch{0%{transform:translateX(-6px) skewX(4deg);filter:drop-shadow(-4px 0 rgba(0,240,255,.6)) drop-shadow(4px 0 rgba(255,0,90,.7))}50%{transform:translateX(5px) skewX(-3deg)}100%{transform:none;filter:none}}
+body.aura .link{position:relative;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s}
+body.aura .link::after{content:'';position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);pointer-events:none;opacity:0}
+body.aura .link:hover::after{opacity:1;animation:auraGlint .7s ease-out}
+@keyframes auraGlint{from{left:-60%}to{left:130%}}
+body.aura .link:hover{box-shadow:0 0 0 1px rgba(var(--rgb),.7),0 12px 34px -10px rgba(var(--rgb),.9);border-color:rgba(var(--rgb),.7)}
+body.aura .link:hover svg{filter:drop-shadow(0 0 6px rgb(var(--rgb)))}
+#auraEyes{position:fixed;inset:0;z-index:58;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at 50% 30%,rgba(0,0,0,.72),rgba(0,0,0,.95) 65%)}
+body.watch #auraEyes{opacity:1;transition:opacity 2.4s ease-in}
+#auraEyes .ey{position:absolute;left:50%;top:30%;display:flex;gap:min(18vw,110px);transform:translate(-50%,-50%)}
+#auraEyes .ey i{display:block;width:min(20vw,120px);height:min(5vw,30px);border-radius:50%;transform:scaleY(.05);
+ background:radial-gradient(ellipse at var(--ex,50%) 50%,#fff 0 6%,#ff4040 14%,#d4001c 34%,rgba(140,0,10,.85) 55%,transparent 72%);
+ box-shadow:0 0 30px 6px rgba(255,20,40,.55),0 0 90px 20px rgba(255,0,30,.25);filter:blur(.4px)}
+#auraEyes .ey i:first-child{rotate:9deg}#auraEyes .ey i:last-child{rotate:-9deg}
+body.watch #auraEyes .ey i{animation:eyeOpen 1.6s 1.4s cubic-bezier(.3,0,.2,1) forwards,eyeBlink 5s 4s infinite}
+@keyframes eyeOpen{to{transform:scaleY(1)}}
+@keyframes eyeBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.06)}}
+#auraEyes p{position:absolute;left:0;right:0;top:calc(30% + min(9vw,60px));margin:0;text-align:center;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.5em;text-transform:uppercase;color:rgba(255,60,70,.85);text-shadow:0 0 14px rgba(255,0,30,.8);opacity:0}
+body.watch #auraEyes p{animation:auraFadeIn 1.5s 3.2s forwards}
+@keyframes auraFadeIn{to{opacity:1}}
 #auraCur{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
-@media (prefers-reduced-motion:reduce){body.aura .sec.in *{animation:none!important}#slash,#auraCur{display:none!important}body.aura .aurabox{transform:none}.aura-glow,.aura-edge,body.aura .name,body.aura .avatar-wrap::before,body.aura .avatar-wrap::after,.opill{animation:none!important}#auraFx{display:none}}
+@media (prefers-reduced-motion:reduce){body.aura .sec.in *{animation:none!important}#slash,#auraCur,#auraAsh,#auraWipe,#auraEyes,#auraVig{display:none!important}body.aura .aurabox{transform:none}.aura-glow,.aura-edge,body.aura .name,body.aura .avatar-wrap::before,body.aura .avatar-wrap::after,.opill{animation:none!important}#auraFx{display:none}}
 @media (max-width:520px){.card{padding:30px 20px 22px}.hdr{}.sec{padding:20px}.v-corner{top:10px;right:12px}}
 </style>
 </head>
@@ -352,7 +382,7 @@ body.aura #enter.hidden{transition:none}
 <div id="vig"></div>
 <div class="ov noise"></div>
 <div id="enter"><div id="et">sour</div><div id="es">click to enter</div></div>
-<div id="slash"><i class="s1"></i><i class="s2"></i><b></b></div><canvas id="auraCur"></canvas>
+<canvas id="auraAsh"></canvas><i id="auraVig"></i><div id="slash"><i class="s1"></i><i class="s2"></i><b></b></div><canvas id="auraCur"></canvas><i id="auraWipe"></i><div id="auraEyes"><div class="ey"><i></i><i></i></div><p>death is watching</p></div>
 
 <section class="hero">
   <div class="aurabox"><canvas id="auraFx"></canvas><i class="aura-glow"></i><div class="card lg bs-subtle" id="card"><i class="aura-edge"></i><i class="aura-spot"></i>
@@ -628,17 +658,56 @@ if(C.showViews&&!C.preview&&vc){if(C.counterApi)initViews();else fetch('/site-co
  function scramble(){if(!nm||!orig)return;var G='ABDEHKMNRSXZ01#$%&*+<>/ΣΨΩ',n=orig.length,fr=0,tot=n*2+12;clearInterval(sT);
   sT=setInterval(function(){fr++;var o='';for(var i=0;i<n;i++)o+=(fr>i*2+8||orig[i]===' ')?orig[i]:G[Math.random()*G.length|0];nm.textContent=o;if(fr>=tot){clearInterval(sT);nm.textContent=orig;nm.style.whiteSpace=''}},38);nm.style.whiteSpace='nowrap'}
  if(nm)nm.addEventListener('pointerenter',function(){var t=Date.now();if(t-sLast>1600){sLast=t;scramble()}});
- // cursor comet (mouse only)
- var cc=$('auraCur');if(cc&&window.matchMedia&&matchMedia('(pointer:fine)').matches){var cx=cc.getContext('2d'),T=[],cw2=0,ch2=0;
+ // overlay canvas: cursor comet (mouse only) + scythe slashes where you click/tap (any pointer)
+ var cc=$('auraCur'),fine=!!(window.matchMedia&&matchMedia('(pointer:fine)').matches);if(cc){var cx=cc.getContext('2d'),T=[],SL=[],SP=[],cw2=0,ch2=0,ovOn=false;
   function cs(){cw2=innerWidth;ch2=innerHeight;cc.width=cw2*dpr;cc.height=ch2*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}cs();window.addEventListener('resize',cs);
-  window.addEventListener('pointermove',function(e){T.push({x:e.clientX,y:e.clientY,l:0})},{passive:true});
-  (function ct(){requestAnimationFrame(ct);if(document.hidden)return;cx.clearRect(0,0,cw2,ch2);if(!T.length)return;
-   for(var i=T.length-1;i>=0;i--){T[i].l++;if(T[i].l>22)T.splice(i,1)}if(T.length>40)T.splice(0,T.length-40);if(!T.length)return;
+  if(fine)window.addEventListener('pointermove',function(e){T.push({x:e.clientX,y:e.clientY,l:0});wake()},{passive:true});
+  addEventListener('pointerdown',function(e){if(bd.classList.contains('locked')||e.target.closest('#sv,input,textarea,select'))return;
+   var r=38+Math.random()*34,rot=Math.random()*6.283,ccx=e.clientX-Math.cos(rot)*r,ccy=e.clientY-Math.sin(rot)*r;SL.push({x:ccx,y:ccy,r:r,a:rot,l:0,dir:Math.random()<.5?1:-1});
+   for(var k=0;k<12;k++){var an=rot+(Math.random()-.5)*2.4,sp=2+Math.random()*5;SP.push({x:e.clientX,y:e.clientY,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-1,l:0,m:24+Math.random()*20})}
+   wake()},{passive:true});
+  function wake(){if(!ovOn){ovOn=true;requestAnimationFrame(ct)}}
+  function ct(){if(!T.length&&!SL.length&&!SP.length){cx.clearRect(0,0,cw2,ch2);ovOn=false;return}requestAnimationFrame(ct);cx.clearRect(0,0,cw2,ch2);
    cx.globalCompositeOperation='lighter';cx.lineCap='round';cx.lineJoin='round';
-   for(var j=1;j<T.length;j++){var a=1-T[j].l/22,w=(j/T.length)*7*a+.5;cx.strokeStyle='rgba('+rgb+','+(a*.7).toFixed(3)+')';cx.lineWidth=w*2.2;cx.beginPath();cx.moveTo(T[j-1].x,T[j-1].y);cx.lineTo(T[j].x,T[j].y);cx.stroke();
-    cx.strokeStyle='rgba(255,255,255,'+(a*.85).toFixed(3)+')';cx.lineWidth=w*.6;cx.stroke()}
-   var hd=T[T.length-1],gg=cx.createRadialGradient(hd.x,hd.y,0,hd.x,hd.y,16+beat*14);gg.addColorStop(0,'rgba(255,255,255,.8)');gg.addColorStop(.3,'rgba('+rgb+',.5)');gg.addColorStop(1,'rgba('+rgb+',0)');
-   cx.fillStyle=gg;cx.beginPath();cx.arc(hd.x,hd.y,16+beat*14,0,6.283);cx.fill();cx.globalCompositeOperation='source-over'})()}
+   for(var i=T.length-1;i>=0;i--){T[i].l++;if(T[i].l>22)T.splice(i,1)}if(T.length>40)T.splice(0,T.length-40);
+   if(T.length){for(var j=1;j<T.length;j++){var a=1-T[j].l/22,w=(j/T.length)*7*a+.5;cx.strokeStyle='rgba('+rgb+','+(a*.7).toFixed(3)+')';cx.lineWidth=w*2.2;cx.beginPath();cx.moveTo(T[j-1].x,T[j-1].y);cx.lineTo(T[j].x,T[j].y);cx.stroke();
+     cx.strokeStyle='rgba(255,255,255,'+(a*.85).toFixed(3)+')';cx.lineWidth=w*.6;cx.stroke()}
+    var hd=T[T.length-1],gg=cx.createRadialGradient(hd.x,hd.y,0,hd.x,hd.y,16+beat*14);gg.addColorStop(0,'rgba(255,255,255,.8)');gg.addColorStop(.3,'rgba('+rgb+',.5)');gg.addColorStop(1,'rgba('+rgb+',0)');
+    cx.fillStyle=gg;cx.beginPath();cx.arc(hd.x,hd.y,16+beat*14,0,6.283);cx.fill()}
+   // scythe slash: a crescent that is drawn in 6 frames, then fades
+   for(var s2=SL.length-1;s2>=0;s2--){var q=SL[s2];q.l++;if(q.l>34){SL.splice(s2,1);continue}
+    var pr=Math.min(1,q.l/6),al=q.l<8?1:1-(q.l-8)/26,span=2.5,st=q.a-q.dir*span/2,steps=18,n2=Math.max(2,Math.round(steps*pr));
+    for(var pass=0;pass<2;pass++){cx.beginPath();for(var k2=0;k2<=n2;k2++){var t=k2/steps,ang=st+q.dir*span*t,rr=q.r*(1+.18*Math.sin(t*3.14)),px2=q.x+Math.cos(ang)*rr,py2=q.y+Math.sin(ang)*rr;k2?cx.lineTo(px2,py2):cx.moveTo(px2,py2)}
+     cx.strokeStyle=pass?'rgba(255,255,255,'+al.toFixed(3)+')':'rgba('+rgb+','+(al*.7).toFixed(3)+')';cx.lineWidth=pass?2:9;cx.shadowBlur=pass?0:18;cx.shadowColor='rgb('+rgb+')';cx.stroke()}
+    cx.shadowBlur=0}
+   for(var s3=SP.length-1;s3>=0;s3--){var sp2=SP[s3];sp2.l++;var a3=1-sp2.l/sp2.m;if(a3<=0){SP.splice(s3,1);continue}sp2.x+=sp2.vx;sp2.y+=sp2.vy;sp2.vx*=.94;sp2.vy=sp2.vy*.94+.12;
+    cx.strokeStyle='rgba(255,'+(140+(sp2.l*3|0))+',150,'+a3.toFixed(3)+')';cx.lineWidth=1.6;cx.beginPath();cx.moveTo(sp2.x,sp2.y);cx.lineTo(sp2.x-sp2.vx*2.2,sp2.y-sp2.vy*2.2);cx.stroke()}
+   cx.globalCompositeOperation='source-over'}}
+ // embers + ash drifting up through the background, faster and brighter on the beat
+ var ac=$('auraAsh');if(ac){var ax=ac.getContext('2d'),E=[],aw=0,ah=0,NE=fine?46:22;
+  function as(){aw=innerWidth;ah=innerHeight;ac.width=aw*dpr;ac.height=ah*dpr;ax.setTransform(dpr,0,0,dpr,0,0)}as();window.addEventListener('resize',as);
+  function ember(y){return{x:Math.random()*aw,y:y==null?ah+10:y,s:.6+Math.random()*2.2,v:.25+Math.random()*.7,w:Math.random()*6.28,ws:.01+Math.random()*.03,h:Math.random()<.7,f:Math.random()*6.28}}
+  for(var e2=0;e2<NE;e2++)E.push(ember(Math.random()*ah));var al2=0;
+  (function at(t){requestAnimationFrame(at);if(document.hidden||t-al2<30)return;al2=t;ax.clearRect(0,0,aw,ah);ax.globalCompositeOperation='lighter';
+   for(var i=0;i<E.length;i++){var p=E[i];p.w+=p.ws;p.f+=.07;p.y-=p.v*(1+beat*3);p.x+=Math.sin(p.w)*.5;if(p.y<-12)E[i]=p=ember();
+    var tw=.55+.45*Math.sin(p.f),r=p.s*(1+beat*.8),c=p.h?rgb:'255,200,170',g=ax.createRadialGradient(p.x,p.y,0,p.x,p.y,r*3.5);g.addColorStop(0,'rgba('+c+','+(tw*.85).toFixed(3)+')');g.addColorStop(1,'rgba('+c+',0)');
+    ax.fillStyle=g;ax.beginPath();ax.arc(p.x,p.y,r*3.5,0,6.283);ax.fill()}ax.globalCompositeOperation='source-over'})(0)}
+ // page change: a light slash wipes across, the new page glitches in and its heading decodes
+ var pgs=[].slice.call(document.querySelectorAll('.hero,.page')),curPg=-1,wT=0;
+ function decode(h){if(!h||h.dataset.dc)return;var o=h.textContent,G='ABDEHKMNRSXZ01#$%&*+<>/ΣΨΩ',fr=0,n=o.length;h.dataset.dc=1;
+  var iv=setInterval(function(){fr++;var out='';for(var i=0;i<n;i++)out+=(fr>i+4||o[i]===' ')?o[i]:G[Math.random()*G.length|0];h.textContent=out;if(fr>n+4){clearInterval(iv);h.textContent=o;delete h.dataset.dc}},34)}
+ if(pgs.length&&'IntersectionObserver' in window){var pio=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var i=pgs.indexOf(e.target);if(i===curPg)return;
+   var first=curPg<0;curPg=i;pgs.forEach(function(p,j){p.classList.toggle('cur',j===i)});if(first||bd.classList.contains('locked'))return;
+   bd.classList.remove('wiping');void bd.offsetWidth;bd.classList.add('wiping');clearTimeout(wT);wT=setTimeout(function(){bd.classList.remove('wiping')},850);decode(e.target.querySelector('h2'))})},{threshold:.55});
+  pgs.forEach(function(p){pio.observe(p)})}
+ // links lean toward the cursor
+ if(fine)[].forEach.call(document.querySelectorAll('.link'),function(l){l.addEventListener('pointermove',function(e){var r=l.getBoundingClientRect();l.style.transform='translate('+((e.clientX-r.left-r.width/2)*.08).toFixed(1)+'px,'+((e.clientY-r.top-r.height/2)*.25).toFixed(1)+'px)'});
+  l.addEventListener('pointerleave',function(){l.style.transform=''})});
+ // go idle for a while and Death starts watching; any input sends him away
+ var eyes=$('auraEyes'),idleT=0;function idle(){clearTimeout(idleT);if(bd.classList.contains('watch'))bd.classList.remove('watch');
+  idleT=setTimeout(function(){var sv=$('sv');if(document.hidden||bd.classList.contains('locked')||(sv&&!sv.hidden)){idle();return}bd.classList.add('watch')},22000)}
+ if(eyes){['pointermove','pointerdown','keydown','wheel','touchstart','scroll'].forEach(function(ev){addEventListener(ev,idle,{passive:true})});idle();
+  if(fine)addEventListener('pointermove',function(e){if(!bd.classList.contains('watch'))return;eyes.style.setProperty('--ex',(40+e.clientX/innerWidth*20).toFixed(1)+'%')},{passive:true})}
  document.querySelectorAll('.sec').forEach(function(sec){var e=document.createElement('i');e.className='aura-edge';sec.insertBefore(e,sec.firstChild);
   var h=sec.querySelector('h2');if(h){var k=(sec.className.match(/sec-(\w+)/)||[])[1]||'';h.setAttribute('data-k',{about:'who',facts:'info',staff:'crew',gal:'photos',favs:'faves',custom:'more'}[k]||k)}
   [].forEach.call(sec.querySelectorAll('.fact,.mate,.game,.album,.gal figure'),function(x,n){x.style.setProperty('--i',n)})});
