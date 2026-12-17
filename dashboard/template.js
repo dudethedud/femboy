@@ -611,12 +611,6 @@ body.aura .mate:hover img,body.aura .mate:hover .ml{transform:scale(1.07)}
 /* aura pack v3: embers, beat vignette, page-change slash wipe, magnetic glinting links, death's eyes when idle */
 #auraAsh{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
 #auraVig{position:fixed;inset:0;pointer-events:none;z-index:7;box-shadow:inset 0 0 160px 24px rgba(var(--rgb),.6);opacity:0;will-change:opacity}
-#auraWipe{position:fixed;inset:-20vmax;pointer-events:none;z-index:46;opacity:0}
-#auraWipe::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:22vmax;margin-left:-11vmax;transform:translateX(-85vmax) rotate(14deg);
- background:linear-gradient(90deg,transparent,rgba(var(--rgb),.0) 20%,rgba(var(--rgb),.55) 70%,#fff 78%,rgba(255,255,255,.9) 79%,transparent 82%);filter:blur(1px)}
-body.wiping #auraWipe{opacity:1}
-body.wiping #auraWipe::before{animation:auraWipe .8s cubic-bezier(.4,0,.3,1) forwards}
-@keyframes auraWipe{to{transform:translateX(85vmax) rotate(14deg)}}
 body.wiping .hero.cur .aurabox{animation:auraGlitch .45s steps(2) .18s}
 @keyframes auraGlitch{0%{transform:translateX(-6px) skewX(4deg);filter:drop-shadow(-4px 0 rgba(0,240,255,.6)) drop-shadow(4px 0 rgba(255,0,90,.7))}50%{transform:translateX(5px) skewX(-3deg)}100%{transform:none;filter:none}}
 body.aura .link{position:relative;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s}
@@ -647,7 +641,7 @@ body.watch #auraEyes .ey i{animation:eyeOpen 1.6s 1.4s cubic-bezier(.3,0,.2,1) f
 body.watch #auraEyes p{animation:auraFadeIn 1.5s 3.2s forwards}
 @keyframes auraFadeIn{to{opacity:1}}
 #auraCur{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
-@media (prefers-reduced-motion:reduce){body.aura .sec.in *{animation:none!important}#slash,#auraCur,#auraAsh,#auraWipe,#auraEyes,#auraVig{display:none!important}body.aura .aurabox{transform:none}.aura-glow,.aura-edge,body.aura .name,body.aura .avatar-wrap::before,body.aura .avatar-wrap::after,.opill{animation:none!important}#auraFx{display:none}}` : ''}
+@media (prefers-reduced-motion:reduce){body.aura .sec.in *{animation:none!important}#slash,#auraCur,#auraAsh,#auraEyes,#auraVig{display:none!important}body.aura .aurabox{transform:none}.aura-glow,.aura-edge,body.aura .name,body.aura .avatar-wrap::before,body.aura .avatar-wrap::after,.opill{animation:none!important}#auraFx{display:none}}` : ''}
 @media (max-width:520px){.card{padding:30px 20px 22px}.hdr{${layout === 'horizontal' ? 'gap:12px' : ''}}.sec{padding:20px}.v-corner{top:10px;right:12px}}
 </style>
 </head>
@@ -662,7 +656,7 @@ ${fog ? '<div class="fog"></div><div class="fog two"></div>' : ''}
 <div id="vig"></div>
 ${overlay === 'scanlines' ? '<div class="ov scan"></div>' : overlay === 'old-tv' ? '<div class="ov tv"></div><div class="ov noise"></div>' : overlay === 'grain' ? '<div class="ov noise"></div>' : ''}
 ${cfg.enterOn !== false ? `<div id="enter"><div id="et">${esc(txt(cfg.enterText || 'click to enter', 40))}</div>${cfg.enterSub ? `<div id="es">${esc(txt(cfg.enterSub, 40))}</div>` : ''}</div>` : ''}
-${opts.owner ? '<canvas id="auraAsh"></canvas><i id="auraVig"></i><div id="slash"><i class="s1"></i><i class="s2"></i><b></b></div><canvas id="auraCur"></canvas><i id="auraWipe"></i><div id="auraEyes"><div class="ey"><i></i><i></i></div><p>death is watching</p></div>' : ''}
+${opts.owner ? '<canvas id="auraAsh"></canvas><i id="auraVig"></i><div id="slash"><i class="s1"></i><i class="s2"></i><b></b></div><canvas id="auraCur"></canvas><div id="auraEyes"><div class="ey"><i></i><i></i></div><p>death is watching</p></div>' : ''}
 ${viewsPos === 'page' ? viewsHtml : ''}
 <section class="hero">
   ${opts.owner ? '<div class="aurabox"><canvas id="auraFx"></canvas><i class="aura-glow"></i><i class="aura-pulse"></i>' : ''}<div class="card${LG} bs-${borderStyle}" id="card">${borderStyle === 'gradient' ? '<i class="cbd"></i>' : ''}${opts.owner ? '<i class="aura-edge"></i><i class="aura-spot"></i>' : ''}
@@ -954,14 +948,10 @@ if(C.showViews&&!C.preview&&vc){if(C.counterApi)initViews();else fetch('/site-co
  function scramble(){if(!nm||!orig)return;var G='ABDEHKMNRSXZ01#$%&*+<>/ΣΨΩ',n=orig.length,fr=0,tot=n*2+12;clearInterval(sT);
   sT=setInterval(function(){fr++;var o='';for(var i=0;i<n;i++)o+=(fr>i*2+8||orig[i]===' ')?orig[i]:G[Math.random()*G.length|0];nm.textContent=o;if(fr>=tot){clearInterval(sT);nm.textContent=orig;nm.style.whiteSpace=''}},38);nm.style.whiteSpace='nowrap'}
  if(nm)nm.addEventListener('pointerenter',function(){var t=Date.now();if(t-sLast>1600){sLast=t;scramble()}});
- // overlay canvas: cursor comet (mouse only) + scythe slashes where you click/tap (any pointer)
+ // overlay canvas: cursor comet (mouse only)
  var cc=$('auraCur'),fine=!!(window.matchMedia&&matchMedia('(pointer:fine)').matches);if(cc){var cx=cc.getContext('2d'),T=[],SL=[],SP=[],cw2=0,ch2=0,ovOn=false;
   var od=Math.min(2,window.devicePixelRatio||1);function cs(){cw2=innerWidth;ch2=innerHeight;cc.width=cw2*od;cc.height=ch2*od;cx.setTransform(od,0,0,od,0,0)}cs();window.addEventListener('resize',cs);
   if(fine)window.addEventListener('pointermove',function(e){T.push({x:e.clientX,y:e.clientY,l:0});wake()},{passive:true});
-  addEventListener('pointerdown',function(e){if(bd.classList.contains('locked')||e.target.closest('#sv,input,textarea,select'))return;
-   var r=38+Math.random()*34,rot=Math.random()*6.283,ccx=e.clientX-Math.cos(rot)*r,ccy=e.clientY-Math.sin(rot)*r;SL.push({x:ccx,y:ccy,r:r,a:rot,l:0,dir:Math.random()<.5?1:-1});
-   for(var k=0;k<12;k++){var an=rot+(Math.random()-.5)*2.4,sp=2+Math.random()*5;SP.push({x:e.clientX,y:e.clientY,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-1,l:0,m:24+Math.random()*20})}
-   wake()},{passive:true});
   function wake(){if(!ovOn){ovOn=true;requestAnimationFrame(ct)}}
   function ct(){if(!T.length&&!SL.length&&!SP.length){cx.clearRect(0,0,cw2,ch2);ovOn=false;return}requestAnimationFrame(ct);cx.clearRect(0,0,cw2,ch2);
    cx.globalCompositeOperation='lighter';cx.lineCap='round';cx.lineJoin='round';

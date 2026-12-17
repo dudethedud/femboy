@@ -558,14 +558,10 @@ if(C.showViews&&!C.preview&&vc){if(C.counterApi)initViews();else fetch('/site-co
  function scramble(){if(!nm||!orig)return;var G='ABDEHKMNRSXZ01#$%&*+<>/ΣΨΩ',n=orig.length,fr=0,tot=n*2+12;clearInterval(sT);
   sT=setInterval(function(){fr++;var o='';for(var i=0;i<n;i++)o+=(fr>i*2+8||orig[i]===' ')?orig[i]:G[Math.random()*G.length|0];nm.textContent=o;if(fr>=tot){clearInterval(sT);nm.textContent=orig;nm.style.whiteSpace=''}},38);nm.style.whiteSpace='nowrap'}
  if(nm)nm.addEventListener('pointerenter',function(){var t=Date.now();if(t-sLast>1600){sLast=t;scramble()}});
- // overlay canvas: cursor comet (mouse only) + scythe slashes where you click/tap (any pointer)
+ // overlay canvas: cursor comet (mouse only)
  var cc=$('auraCur'),fine=!!(window.matchMedia&&matchMedia('(pointer:fine)').matches);if(cc){var cx=cc.getContext('2d'),T=[],SL=[],SP=[],cw2=0,ch2=0,ovOn=false;
   var od=Math.min(2,window.devicePixelRatio||1);function cs(){cw2=innerWidth;ch2=innerHeight;cc.width=cw2*od;cc.height=ch2*od;cx.setTransform(od,0,0,od,0,0)}cs();window.addEventListener('resize',cs);
   if(fine)window.addEventListener('pointermove',function(e){T.push({x:e.clientX,y:e.clientY,l:0});wake()},{passive:true});
-  addEventListener('pointerdown',function(e){if(bd.classList.contains('locked')||e.target.closest('#sv,input,textarea,select'))return;
-   var r=38+Math.random()*34,rot=Math.random()*6.283,ccx=e.clientX-Math.cos(rot)*r,ccy=e.clientY-Math.sin(rot)*r;SL.push({x:ccx,y:ccy,r:r,a:rot,l:0,dir:Math.random()<.5?1:-1});
-   for(var k=0;k<12;k++){var an=rot+(Math.random()-.5)*2.4,sp=2+Math.random()*5;SP.push({x:e.clientX,y:e.clientY,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-1,l:0,m:24+Math.random()*20})}
-   wake()},{passive:true});
   function wake(){if(!ovOn){ovOn=true;requestAnimationFrame(ct)}}
   function ct(){if(!T.length&&!SL.length&&!SP.length){cx.clearRect(0,0,cw2,ch2);ovOn=false;return}requestAnimationFrame(ct);cx.clearRect(0,0,cw2,ch2);
    cx.globalCompositeOperation='lighter';cx.lineCap='round';cx.lineJoin='round';
