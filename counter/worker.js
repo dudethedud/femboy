@@ -6,10 +6,15 @@
      GET  /stats                  -> { views: {slug:n}, ranks: {slug:rank} }   (front page)
      POST /hit  { slug, token }   -> { views, counted }
    Accounts (Log in with Discord; only members of the Soft Hearts server)
-     GET  /auth/login?to=dashboard|admin   -> Discord -> /auth/callback -> back to the site with #session=...
+     GET  /auth/login?to=dashboard|admin|templates|home   -> Discord -> /auth/callback -> back to the site with #session=...
      GET  /me                     -> account, page status, rank          (Authorization: Bearer <session>)
      POST /me/request {slug}      -> ask the owner for femboii.com/<slug>
      POST /me/logout
+     GET/POST /me/draft           -> the builder's autosaved settings
+   Templates (shared looks: colours, fonts, effects, optionally the sharer's live background)
+     GET  /templates?sort=top|new -> { templates:[...] }
+     POST /templates/use {id}     -> counts a use
+     POST /me/templates {name, look, withBg}   POST /me/templates/delete {id}  (own, or any for admins)
    Page submissions (approved accounts only)
      POST /submit/start  { profile, files:[{name,size}] } -> { id, chunk }
      PUT  /submit/chunk?id=&name=&i=   (base64 text of one piece of one file)
@@ -32,11 +37,12 @@
    ============================================================ */
 
 const SLUG_RE = /^[a-z0-9_-]{1,32}$/;
+const TPL_MAX_PER_USER = 8;
 const ID_RE = /^\d{15,21}$/;
 const DAILY_CAP_PER_VISITOR = 40;
 const RANKS = ['owner', 'co-owner', 'admin', 'mod', 'helper', 'staff', 'member'];
 const RESERVED = new Set(['dashboard', 'counter', 'tools', 'profiles', 'index', '404', 'favicon', 'icon-192', 'icon-512',
-  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation']);
+  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation', 'templates', 'tpl', 'site-nav']);
 
 const CHUNK = 1_398_000;                 // raw bytes per piece (a multiple of 3); as base64 that's 1,864,000 chars, under D1's 2 MB row cap
 const MB = 1048576;
@@ -169,6 +175,24 @@ export default {
         return json(out, 200, 'public, max-age=86400');
       }
 
+      /* ---------------- shared templates ---------------- */
+      if (req.method === 'GET' && p === '/templates') {
+        const order = url.searchParams.get('sort') === 'new' ? 'created DESC' : 'uses DESC, created DESC';
+        const r = await DB.prepare(`SELECT id, owner, owner_name, owner_avatar, name, look, bg, poster, bg_type, uses, created FROM templates ORDER BY ${order} LIMIT 300`).all();
+        const templates = (r.results || []).map(t => ({ ...t, look: JSON.parse(t.look) }));
+        return new Response(JSON.stringify({ templates }), { headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+      }
+      if (req.method === 'POST' && p === '/templates/use') {
+        if (!allowed.includes(origin)) return json({ error: 'origin' }, 403);
+        const b = await body(), id = String(b.id || '');
+        if (!/^[a-z0-9]{8,24}$/.test(id)) return json({ error: 'bad id' }, 400);
+        // once per visitor per template per day (salted hash, no IPs kept)
+        const ip = req.headers.get('CF-Connecting-IP') || '', k = 'tu|' + await sha256(`${env.SALT || ''}|${today()}|${ip}|${id}`);
+        const seen = await DB.prepare('INSERT OR IGNORE INTO seen (k, day) VALUES (?, ?)').bind(k, today()).run();
+        if (seen.meta.changes) await DB.prepare('UPDATE templates SET uses = uses + 1 WHERE id = ?').bind(id).run();
+        return json({ ok: true });
+      }
+
       if (req.method === 'GET' && p === '/stats') {
         const [v, r] = await Promise.all([
           DB.prepare('SELECT slug, n FROM views').all(),
@@ -229,7 +253,7 @@ export default {
       /* ---------------- Discord login ---------------- */
       if (req.method === 'GET' && p === '/auth/login') {
         if (!env.DISCORD_APP_ID || !env.DISCORD_CLIENT_SECRET) return Response.redirect(`${site}/dashboard/#error=login-off`, 302);
-        const dest = url.searchParams.get('to') === 'admin' ? 'admin' : 'dashboard';
+        const to = url.searchParams.get('to'), dest = ['admin', 'templates', 'home'].includes(to) ? to : 'dashboard';
         const state = randHex(16);
         await DB.prepare('INSERT INTO oauth_states (s, dest, created) VALUES (?, ?, ?)').bind(state, dest, Date.now()).run();
         const q = new URLSearchParams({ response_type: 'code', client_id: env.DISCORD_APP_ID, scope: 'identify', state,
@@ -238,7 +262,7 @@ export default {
       }
 
       if (req.method === 'GET' && p === '/auth/callback') {
-        const back = (dest, frag) => Response.redirect(`${site}/dashboard/${dest === 'admin' ? 'admin.html' : ''}#${frag}`, 302);
+        const back = (dest, frag) => Response.redirect(`${site}${{ admin: '/dashboard/admin.html', templates: '/templates', home: '/' }[dest] || '/dashboard/'}#${frag}`, 302);
         const state = url.searchParams.get('state') || '', code = url.searchParams.get('code') || '';
         const st = /^[0-9a-f]{32}$/.test(state) ? await DB.prepare('DELETE FROM oauth_states WHERE s = ? AND created > ? RETURNING dest').bind(state, Date.now() - 900_000).first() : null;
         if (!st) return back('dashboard', 'error=expired');
@@ -291,6 +315,40 @@ export default {
               .bind(me.id, JSON.stringify(d), now).run();
             return json({ ok: true, updated: now });
           }
+        }
+        if (req.method === 'POST' && p === '/me/templates') {
+          if (me.status === 'banned') return json({ error: 'You can\'t share templates.' }, 403);
+          const b = await body();
+          const name = String(b.name || '').replace(/\s+/g, ' ').trim();
+          if (name.length < 2 || name.length > 32) return json({ error: 'Give your template a name (2 to 32 characters).' }, 400);
+          if (/[<>"`\\]/.test(name)) return json({ error: 'Use letters, numbers and simple symbols in the name.' }, 400);
+          const bad = badName(name);
+          if (bad) { alert(`🚫 **${md(me.name)}** (<@${me.id}>) tried to share a template called \`${mask(name)}\` (${bad})`); return json({ error: 'That name isn\'t allowed. Pick something else.' }, 400); }
+          const look = cleanLook(b.look);
+          if (!look) return json({ error: 'That template doesn\'t look right. Reload the page and try again.' }, 400);
+          const n = await DB.prepare('SELECT COUNT(*) AS n FROM templates WHERE owner = ?').bind(me.id).first();
+          if (n && n.n >= TPL_MAX_PER_USER) return json({ error: `You can share up to ${TPL_MAX_PER_USER} templates. Delete one first.` }, 400);
+          // the background can only come from the sharer's own live page (files already public in the repo)
+          let bg = null, poster = null, bgType = null;
+          if (b.withBg && me.status === 'approved' && me.slug) {
+            const pj = await fetch(`${site}/profiles/${me.slug}/profile.json`, { cf: { cacheTtl: 60 } }).then(r => r.ok ? r.json() : null).catch(() => null);
+            const M = (pj && pj._media) || {}, ok = v => typeof v === 'string' && /^[a-z0-9_\-\/.]{1,80}$/i.test(v) && !v.includes('..') && !v.startsWith('/');
+            if (ok(M.background)) { bg = `/profiles/${me.slug}/${M.background}`; bgType = M.bgType === 'video' ? 'video' : 'image'; if (ok(M.poster)) poster = `/profiles/${me.slug}/${M.poster}`; }
+          }
+          const id = randHex(6), pub = publicMe(env, me);
+          await DB.prepare('INSERT INTO templates (id, owner, owner_name, owner_avatar, name, look, bg, poster, bg_type, uses, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)')
+            .bind(id, me.id, String(me.name || '').slice(0, 40), pub.avatar, name, JSON.stringify(look), bg, poster, bgType, Date.now()).run();
+          alert(`🎨 **${md(me.name)}** (<@${me.id}>) shared a template: **${md(name)}**${bg ? ' (with their background)' : ''}`);
+          return json({ ok: true, id });
+        }
+        if (req.method === 'POST' && p === '/me/templates/delete') {
+          const b = await body(), id = String(b.id || '');
+          const t = await DB.prepare('SELECT owner, name FROM templates WHERE id = ?').bind(id).first();
+          if (!t) return json({ error: 'That template is already gone.' }, 404);
+          if (t.owner !== me.id && !isAdmin(env, me.id)) return json({ error: 'That isn\'t your template.' }, 403);
+          await DB.prepare('DELETE FROM templates WHERE id = ?').bind(id).run();
+          if (t.owner !== me.id) alert(`🗑️ removed the template **${md(t.name)}** by <@${t.owner}>`);
+          return json({ ok: true });
         }
         if (req.method === 'POST' && p === '/me/request') {
           if (me.status === 'banned') return json({ error: 'You can\'t make a page.' }, 403);
@@ -636,6 +694,17 @@ function badName(s) {
   const words = deleet.split(/[^a-z]+/).filter(Boolean);
   for (const w of words) if (BAD_WORD.includes(w) || BAD_WORD.includes(w.replace(/(.)\1+/g, '$1'))) return 'slur or explicit word';
   return '';
+}
+// a template's look: only plain settings (colours, fonts, choices, numbers, switches), never text or lists
+function cleanLook(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const out = {}; let n = 0;
+  for (const [k, x] of Object.entries(v)) {
+    if (!/^[a-zA-Z][a-zA-Z0-9]{0,29}$/.test(k) || ++n > 150) continue;
+    if (typeof x === 'boolean' || (typeof x === 'number' && Number.isFinite(x))) out[k] = x;
+    else if (typeof x === 'string' && x.length <= 40 && /^[\w #.,()+\-'&]*$/.test(x) && !badName(x)) out[k] = x;
+  }
+  return Object.keys(out).length >= 3 ? out : null;
 }
 const mask = s => String(s).replace(/^(.)(.*)(.)$/, (_, a, b, c) => a + '*'.repeat(b.length) + c);
 // direct message from the bot (fails quietly if they have DMs from server members turned off)

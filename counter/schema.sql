@@ -21,3 +21,7 @@ CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT);
 
 -- the dashboard's autosaved settings per account (text only; files stay in the visitor's browser)
 CREATE TABLE IF NOT EXISTS drafts (id TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL);
+
+-- shared templates: looks only (colours, fonts, effects) + optionally the sharer's live background path
+CREATE TABLE IF NOT EXISTS templates (id TEXT PRIMARY KEY, owner TEXT NOT NULL, owner_name TEXT, owner_avatar TEXT, name TEXT NOT NULL, look TEXT NOT NULL, bg TEXT, poster TEXT, bg_type TEXT, uses INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS templates_owner ON templates(owner);

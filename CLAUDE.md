@@ -5,7 +5,10 @@ Hosted free on **GitHub Pages** from the `main` branch, repo root. Every push to
 
 ## Layout
 ```
-index.html          GENERATED front page: staff hierarchy by rank + live stats (views, online now)
+index.html          GENERATED front page: staff hierarchy by rank + live stats (views, online now) + make-your-page / templates links
+templates.html      GENERATED femboii.com/templates: everyone's shared templates (loaded live from the API), preview + "use" (-> /dashboard/?template=<id>)
+site-nav.js         the shared top bar (logo, Home / Templates / Make your page / Discord, who's logged in + link to their page) on the front page, /templates and the dashboard (`<nav id="sitenav">`, `data-compact` in the dashboard). It also takes a login that came back with #session=
+tpl.js              shared template card + mini preview (`TPL.card`, `TPL.demoCfg`), used by /templates and the dashboard
 404.html            GENERATED: sends old /slug/ links to /slug
 <slug>.html         GENERATED page for femboii.com/<slug> (has <base href="/profiles/<slug>/"> so media paths resolve)
 og.jpg              link-preview banner for femboii.com itself (1200×630, rendered with Playwright: "soft hearts", site icon, discord.gg/femboii)
@@ -42,6 +45,9 @@ profiles/<slug>/    one folder per profile page (source; no html in here)
 
 ## Dashboard login + autosave
 The dashboard opens behind a **login gate** (`#gate`): you log in with Discord before you can build. Work then **saves by itself**: settings (no files) go to the account via the worker's `GET/POST /me/draft` (D1 table `drafts`, max 200 KB, every ~2.5 s after a change and when the tab is hidden), and settings + files go to this browser's IndexedDB as the hidden `__current` record in `femboii-designs` (not listed in My designs, tagged with the Discord id so a shared computer doesn't show someone else's design). On login: this browser's autosave, or the account's copy if it's newer (e.g. another device; local files are matched by list position), or the live page (`loadLive`) if nothing else exists. The header shows a green "Saved" dot.
+
+## Shared templates
+Anyone logged in can share their page's **look** from the dashboard (🎨 Templates → Share my look): only colour/select/range/switch settings (`lookOf()`, same fields as "Use look only"), never text, links or pictures. The worker's `cleanLook()` keeps only plain values (short strings checked with `badName()`), the template name goes through `badName()` too, max 8 per account. "include the background from my live page" stores the path of the sharer's live background (`/profiles/<slug>/...`, looked up by the worker from their profile.json); using such a template downloads that file into the builder like a new upload. Routes: `GET /templates?sort=top|new`, `POST /templates/use` (once per visitor/day), `POST /me/templates`, `POST /me/templates/delete` (own, or any for ADMIN_IDS: sour removes bad ones from /templates). D1 table `templates`. The bot logs 🎨 shares and 🗑️ admin removals. Using one auto-saves the current design to My designs first.
 
 ## Adding a page (anyone in the Soft Hearts server)
 1. They open femboii.com/dashboard, build their page, press **Put it online** and **log in with Discord** (via sour's bot's Discord app; the bot checks they're in the server).

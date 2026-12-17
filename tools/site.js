@@ -25,7 +25,7 @@ function roleOf(r) { return ROLE_IDS.includes(r) ? r : 'member'; }
 
 // slugs that can never be a page (they are folders or files of the site itself)
 const RESERVED = new Set(['dashboard', 'counter', 'tools', 'profiles', 'index', '404', 'favicon', 'icon-192', 'icon-512',
-  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation']);
+  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation', 'templates', 'tpl', 'site-nav']);
 
 function jsData(v) { return JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/\u2028|\u2029/g, ''); }
 const SCRIPT_END = '</' + 'script>';
@@ -51,7 +51,7 @@ html{background:var(--bg)}
 body{min-height:100vh;color:var(--text);font:15px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
   background:radial-gradient(1100px 600px at 50% -10%,rgba(255,45,111,.20),transparent 70%),radial-gradient(900px 500px at 100% 100%,rgba(255,179,207,.07),transparent 70%),var(--bg)}
 a{color:inherit;text-decoration:none}
-.wrap{max-width:1080px;margin:0 auto;padding:64px 22px 48px}
+.wrap{max-width:1080px;margin:0 auto;padding:46px 22px 48px}
 header{text-align:center;margin-bottom:34px}
 .kicker{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--a2);opacity:.8;margin-bottom:12px}
 h1{font-size:clamp(40px,7vw,68px);font-weight:800;letter-spacing:-.035em;line-height:1}
@@ -60,6 +60,13 @@ h1 span{color:var(--a)}
 .join{display:inline-flex;align-items:center;gap:9px;margin-top:22px;padding:12px 20px;border-radius:999px;background:var(--a);color:#fff;font-weight:700;font-size:14px;box-shadow:0 10px 34px -10px rgba(255,45,111,.7);transition:transform .2s,box-shadow .2s}
 .join:hover{transform:translateY(-2px);box-shadow:0 14px 40px -10px rgba(255,45,111,.85)}
 .join svg{width:18px;height:18px;fill:#fff}
+.ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}.ctas .join{margin-top:0}
+.join.ghost{background:rgba(255,179,207,.08);box-shadow:inset 0 0 0 1px rgba(255,179,207,.22);color:var(--text)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:820px;margin:60px auto 0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,45,111,.18);color:var(--a2);font-weight:800;font-size:13px;margin-bottom:10px}
+.step b{display:block;margin-bottom:4px}.step p{color:var(--muted);font-size:13.5px}.step a{color:var(--a2);border-bottom:1px solid rgba(255,179,207,.3)}
+@media (max-width:700px){.steps{grid-template-columns:1fr}}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:620px;margin:0 auto 54px}
 .stat,.card{background:var(--card);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
 .stat{border-radius:18px;padding:16px 10px;text-align:center}
@@ -154,12 +161,13 @@ ${HEAD('soft hearts · femboii.com', 'the staff & members of soft hearts ♡ log
 <style>${CSS}</style>
 </head>
 <body>
+<nav id="sitenav"></nav>
 <div class="wrap">
 <header>
   <div class="kicker">femboii.com</div>
   <h1>soft <span>hearts</span></h1>
   <p class="sub">the people who keep the server running ♡</p>
-  <a class="join" href="https://discord.gg/femboii" target="_blank" rel="noopener">${DISCORD}join the server</a>
+  <div class="ctas"><a class="join" href="/dashboard/">✨ make your page</a><a class="join ghost" href="/templates">🎨 browse templates</a><a class="join ghost" href="https://discord.gg/femboii" target="_blank" rel="noopener">${DISCORD}join the server</a></div>
 </header>
 <div class="stats">
   <div class="stat"><b>${pages.length}</b><span>profiles</span></div>
@@ -167,10 +175,97 @@ ${HEAD('soft hearts · femboii.com', 'the staff & members of soft hearts ♡ log
   <div class="stat on"><b id="s-on">—</b><span>online now</span></div>
 </div>
 ${pages.length ? tiers : '<p class="empty">no profiles yet</p>'}
-<footer>in the server? <a href="/dashboard/">make your own page</a>: log in with Discord, pick a name, and sour approves it ♡</footer>
+<section class="steps">
+  <div class="step"><i>1</i><b>Log in with Discord</b><p>Anyone in <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> can make a page. Your work saves to your account as you go.</p></div>
+  <div class="step"><i>2</i><b>Pick a look</b><p>Start from a <a href="/templates">community template</a> or build your own, then share it for others to use.</p></div>
+  <div class="step"><i>3</i><b>Put it online</b><p>Choose your name and it goes live at femboii.com/yourname in a couple of minutes.</p></div>
+</section>
+<footer><a href="/">home</a> · <a href="/templates">templates</a> · <a href="/dashboard/">make your page</a> · <a href="https://discord.gg/femboii" target="_blank" rel="noopener">discord.gg/femboii</a><br>femboii.com ♡ soft hearts</footer>
 </div>
 <script type="application/json" id="data">${jsData(data)}${SCRIPT_END}
 <script>${HOME_JS}${SCRIPT_END}
+<script src="/site-nav.js" defer>${SCRIPT_END}
+</body>
+</html>
+`;
+}
+
+// femboii.com/templates: everyone's shared looks (loaded live from the API)
+const TPL_CSS = `
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 auto 18px;max-width:1080px}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,179,207,.06);border:1px solid var(--line)}
+.tabs button{font:600 13px Inter,sans-serif;color:var(--muted);background:none;border:0;padding:8px 14px;border-radius:999px;cursor:pointer}
+.tabs button.on{background:var(--a);color:#fff}
+.search{flex:1;max-width:320px;font:500 14px Inter,sans-serif;color:var(--text);background:rgba(255,179,207,.06);border:1px solid var(--line);border-radius:999px;padding:10px 16px;outline:none}
+.search:focus{border-color:rgba(255,45,111,.6)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.msg{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px}.modal[hidden]{display:none}
+.mbox{width:min(1000px,100%);height:min(720px,92vh);display:flex;flex-direction:column;gap:10px}
+.mbar{display:flex;align-items:center;gap:10px}.mbar b{font-size:17px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mbar button,.mbar a{font:600 14px Inter,sans-serif;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,179,207,.08);color:var(--text);cursor:pointer}
+.mbar .p{background:var(--a);border-color:var(--a);color:#fff}
+.mbox iframe{flex:1;width:100%;border:1px solid var(--line);border-radius:16px;background:#000}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d0c1a;border:1px solid var(--a);padding:11px 16px;border-radius:12px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;z-index:90}#toast.show{opacity:1}
+`;
+const TPL_JS = String.raw`(function(){
+function $(i){return document.getElementById(i)}
+var API='',ALL=[],sort='top',ME=null,S='';try{S=localStorage.getItem('femboii-session')||''}catch(e){}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('show')},2600)}
+document.addEventListener('femboii-me',function(e){ME=e.detail;draw()});
+function load(){$('grid').innerHTML='<p class="msg">loading templates…</p>';
+  fetch('/site-config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){API=String(c.counterApi||'').replace(/\/$/,'');
+    return fetch(API+'/templates?sort='+sort)}).then(function(r){return r.json()}).then(function(j){ALL=j.templates||[];TPL.fonts(ALL);draw()})
+  .catch(function(){$('grid').innerHTML='<p class="msg">couldn\'t load templates right now. try again in a bit.</p>'})}
+function draw(){var q=$('q').value.trim().toLowerCase(),g=$('grid');g.innerHTML='';ME=ME||window.FEMBOII_ME||null;
+  var list=ALL.filter(function(t){return !q||(t.name+' '+(t.owner_name||'')).toLowerCase().indexOf(q)>=0});
+  if(!list.length){var m=document.createElement('p');m.className='msg';m.textContent=ALL.length?'nothing matches that.':'no templates yet. be the first to share one!';g.appendChild(m);return}
+  list.forEach(function(t){g.appendChild(TPL.card(t,{view:view,use:use,del:del,me:ME}))})}
+function use(t){location.href='/dashboard/?template='+encodeURIComponent(t.id)}
+function del(t,btn){btn.disabled=true;fetch(API+'/me/templates/delete',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+S},body:JSON.stringify({id:t.id})})
+  .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'failed');ALL=ALL.filter(function(x){return x.id!==t.id});draw();toast('Template deleted')})})
+  .catch(function(e){btn.disabled=false;toast(e.message)})}
+var tjs=null;function gen(){if(tjs)return tjs;tjs=new Promise(function(res,rej){var s=document.createElement('script');s.src='/dashboard/template.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});return tjs}
+var cur=null;function view(t){cur=t;$('mname').textContent=t.name+' · by '+(t.owner_name||'someone');$('pv').hidden=false;
+  gen().then(function(){var m={};if(t.bg&&TPL.PATH.test(t.bg)){m.background=t.bg;m.bgType=t.bg_type==='video'?'video':'image';if(t.poster&&TPL.PATH.test(t.poster))m.poster=t.poster}
+    $('frame').srcdoc=buildPage(TPL.demoCfg(t),m,{preview:true,autostart:true})}).catch(function(){toast('Couldn\'t load the preview')})}
+$('muse').onclick=function(){if(cur)use(cur)};
+function close(){$('pv').hidden=true;$('frame').srcdoc=''}
+$('mclose').onclick=close;$('pv').addEventListener('click',function(e){if(e.target===this)close()});document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+[].forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=function(){sort=b.dataset.s;[].forEach.call(document.querySelectorAll('.tabs button'),function(x){x.classList.toggle('on',x===b)});load()}});
+$('q').addEventListener('input',draw);load();
+})();`;
+
+function buildTemplates() {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+${HEAD('templates · femboii.com', 'page looks shared by the soft hearts server ♡ pick one and make your own femboii.com page.')}
+<meta property="og:url" content="https://femboii.com/templates">
+<meta property="og:image" content="https://femboii.com/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://femboii.com/templates">
+<style>${CSS}${TPL_CSS}</style>
+</head>
+<body>
+<nav id="sitenav"></nav>
+<div class="wrap">
+<header>
+  <div class="kicker">femboii.com</div>
+  <h1>temp<span>lates</span></h1>
+  <p class="sub">looks made by people in the server. pick one, make it yours ♡</p>
+  <div class="ctas"><a class="join" href="/dashboard/?share=1">🎨 share your look</a><a class="join ghost" href="/dashboard/">✨ make your page</a></div>
+</header>
+<div class="bar"><div class="tabs"><button class="on" data-s="top">Popular</button><button data-s="new">New</button></div><input id="q" class="search" type="search" placeholder="search templates or people" autocomplete="off"></div>
+<div class="grid" id="grid"></div>
+<footer><a href="/">home</a> · <a href="/templates">templates</a> · <a href="/dashboard/">make your page</a> · <a href="https://discord.gg/femboii" target="_blank" rel="noopener">discord.gg/femboii</a><br>templates share colours, fonts, effects and sometimes a background. never anyone's text or pictures.</footer>
+</div>
+<div class="modal" id="pv" hidden><div class="mbox"><div class="mbar"><b id="mname"></b><button id="mclose">Close</button><button class="p" id="muse">Use this template</button></div>
+<iframe id="frame" title="template preview" sandbox="allow-scripts allow-same-origin"></iframe></div></div>
+<div id="toast"></div>
+<script src="/tpl.js">${SCRIPT_END}
+<script src="/site-nav.js">${SCRIPT_END}
+<script>${TPL_JS}${SCRIPT_END}
 </body>
 </html>
 `;
@@ -200,4 +295,4 @@ ${HEAD('not found · femboii.com', 'this page does not exist')}
 `;
 }
 
-module.exports = { buildHome, build404, ROLES, ROLE_IDS, roleOf, RESERVED };
+module.exports = { buildHome, build404, buildTemplates, ROLES, ROLE_IDS, roleOf, RESERVED };
