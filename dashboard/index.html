@@ -315,7 +315,9 @@ var S=[
   {id:'showStaff',type:'check',label:'List the other staff pages (owner page; filled in when the site is built)',show:function(c){return c.aboutOn}},
   {id:'staffTitle',type:'text',label:'Staff title',max:40,ph:'staff',show:function(c){return c.aboutOn&&c.showStaff}},
   {id:'galleryTitle',type:'text',label:'Gallery title',max:40,ph:'gallery',show:function(c){return c.aboutOn}},
-  {id:'gallery',type:'list',max:9,add:'+ add picture',cols:'1fr 36px',show:function(c){return c.aboutOn},sub:[{id:'caption',type:'text',max:60,ph:'caption (optional)'},{id:'file',type:'file',kind:'image',label:'picture'}]}]},
+  {id:'galleryStyle',type:'select',label:'Gallery style',options:function(){return opts(CHOICES.galleryStyle,{grid:'grid of photos',albums:'albums by category (story viewer)'})},show:function(c){return c.aboutOn},hint:'Albums: give each picture a category (mountains, beaches…). Visitors tap an album and swipe through it like stories. GIFs work too.'},
+  {id:'gallerySpeed',type:'range',label:'Seconds per photo in the viewer',min:2,max:12,step:1,unit:'s',show:function(c){return c.aboutOn}},
+  {id:'gallery',type:'list',max:40,add:'+ add picture',cols:'1fr 1fr 36px',show:function(c){return c.aboutOn},sub:[{id:'cat',type:'text',max:24,ph:'album (e.g. beaches)'},{id:'caption',type:'text',max:60,ph:'caption (optional)'},{id:'file',type:'file',kind:'image',label:'picture'}]}]},
  {t:'Link preview (Discord embed)',f:[
   {id:'embedDesc',type:'text',label:'Description',max:140,ph:'no one escapes.'},
   {id:'embed',type:'file',kind:'image',label:'Preview image (if empty: background image or pfp)'}]},
