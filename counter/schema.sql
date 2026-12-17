@@ -18,3 +18,6 @@ CREATE TABLE IF NOT EXISTS sessions (h TEXT PRIMARY KEY, uid TEXT NOT NULL, expi
 CREATE INDEX IF NOT EXISTS sessions_uid ON sessions(uid);
 CREATE TABLE IF NOT EXISTS oauth_states (s TEXT PRIMARY KEY, dest TEXT, created INTEGER);
 CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT);
+
+-- the dashboard's autosaved settings per account (text only; files stay in the visitor's browser)
+CREATE TABLE IF NOT EXISTS drafts (id TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL);

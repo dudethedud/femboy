@@ -82,6 +82,13 @@
   .dcard .db{display:flex;gap:6px;flex-wrap:wrap}.dcard .db button{font-size:12px;padding:6px 10px}
   .modal .box.wide{width:min(520px,100%)}
   .mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}.bar{height:8px;border-radius:9px;background:var(--bg);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+  #gate{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:18px;background:radial-gradient(1200px 600px at 50% -10%,rgba(255,45,111,.18),transparent 60%),rgba(8,8,14,.72);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}#gate[hidden]{display:none}
+  #gate .gbox{width:min(420px,100%);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:28px 24px;text-align:center;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+  #gate img.gi{width:76px;height:76px;border-radius:50%;margin:0 auto;box-shadow:0 0 0 3px rgba(255,255,255,.08),0 0 40px rgba(255,45,111,.35)}
+  #gate h2{font-size:22px}#gate ul{list-style:none;text-align:left;display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:var(--muted);margin:2px auto;padding:0}#gate li b{color:var(--text)}
+  #gate .dbtn{display:inline-flex;justify-content:center;align-items:center;gap:10px;padding:13px 18px;border-radius:12px;background:#5865F2;color:#fff;font-weight:700;text-decoration:none;font-size:15px;transition:transform .15s,box-shadow .15s}#gate .dbtn:hover{transform:translateY(-1px);box-shadow:0 10px 30px rgba(88,101,242,.45)}
+  #gate .dbtn svg{width:22px;height:22px;fill:#fff}#gate .warn:empty{display:none}#gate .gwait{font-size:13px;color:var(--muted)}#gate .gwait[hidden],#gate .dbtn[hidden]{display:none}
+  .saved{font-size:12px;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}.saved[hidden]{display:none}.saved.ok::before{content:"";width:7px;height:7px;border-radius:50%;background:#3BD67F;box-shadow:0 0 8px #3BD67F}.saved.busy::before{content:"";width:7px;height:7px;border-radius:50%;background:#F5C451}.saved.bad::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--danger)}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   @media (max-width:900px){.layout{grid-template-columns:1fr}.form{max-height:none;border-right:none;order:2}.preview{position:relative;top:0;height:58vh;order:1;border-bottom:1px solid var(--line)}}
 </style>
@@ -95,13 +102,14 @@
     <button id="resetBtn">Start over</button>
     <a id="loginTop" class="btn" href="#" hidden>Log in with Discord</a>
     <span id="acct" class="acct" hidden><img id="acctImg" alt=""><span id="acctName"></span><button id="logoutBtn" title="Log out">log out</button></span>
+    <span id="savedTag" class="saved" hidden title="Your settings save to your Discord account; pictures and music save in this browser"></span>
     <button id="exportBtn">Download</button>
     <button id="submitBtn" class="primary">Put it online</button>
   </div>
 </header>
 <div class="layout">
   <div class="form" id="form">
-    <div class="note">Build your page and watch the preview. When you're done, hit <b>Put it online</b>: log in with Discord, pick your page name, and send it. It goes live at femboii.com/yourname within a couple of minutes. <b>Download</b> keeps a copy for yourself; load its <b>profile.json</b> here later to edit your page.</div>
+    <div class="note">Build your page and watch the preview. <b>Everything saves by itself</b>: your settings to your Discord account, your pictures and music in this browser (green dot at the top). When you're done, hit <b>Put it online</b>, pick your page name, and send it. It goes live at femboii.com/yourname within a couple of minutes. <b>Download</b> keeps a copy for yourself; load its <b>profile.json</b> here later to edit your page.</div>
     <div class="note warnbox"><b>Stay safe:</b> everything on your page is public. Don't put your real name, age, school, exact location or photos of your face on it.</div>
     <div id="sections"></div>
   </div>
@@ -115,6 +123,15 @@
     <div class="frame-wrap" id="frameWrap"><iframe id="frame" title="preview" sandbox="allow-scripts allow-same-origin" allow="autoplay"></iframe></div>
   </div>
 </div>
+<div id="gate"><div class="gbox">
+  <img class="gi" src="/icon-192.png" alt="">
+  <h2>Log in to start building</h2>
+  <ul><li>💾 <b>Everything saves by itself</b> to your Discord account as you go</li><li>📱 <b>Pick up where you left off</b>, even after a refresh</li><li>🚀 <b>Put it online</b> at femboii.com/yourname in one tap</li></ul>
+  <a class="dbtn" id="gateBtn" href="#"><svg viewBox="0 0 24 24"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.6 19.6 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.1-.8-9.6-3.6-13.6ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>Log in with Discord</a>
+  <div class="gwait" id="gateWait" hidden>Checking your login…</div>
+  <p class="warn" id="gateErr"></p>
+  <p class="hint">You need to be in the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">Soft Hearts</a> server. We only see your Discord name, picture and server roles.</p>
+</div></div>
 <div id="toast"></div>
 <div id="designs" class="modal" hidden><div class="box wide">
   <h2>My designs</h2>
@@ -405,7 +422,7 @@ function visibility(c){allFields.forEach(function(a){if(a.fd.show)a.wrap.classLi
 var timer=null;
 function render(){var c=readCfg();visibility(c);$('urlBar').innerHTML='femboii.com/<b>'+esc(c.slug||'yourname')+'</b>';
   $('frame').srcdoc=buildPage(c,mediaFor(c),{preview:true,autostart:!$('showEnter').checked});
-  try{localStorage.setItem('femboii-builder-v2',JSON.stringify(c))}catch(e){}gameIcons()}
+  try{localStorage.setItem('femboii-builder-v2',JSON.stringify(c))}catch(e){}gameIcons();autoSave()}
 function update(){clearTimeout(timer);timer=setTimeout(render,350)}
 $('form').addEventListener('input',update);$('form').addEventListener('change',update);
 $('replay').onclick=render;$('showEnter').onchange=render;
@@ -443,7 +460,7 @@ try{SESSION=localStorage.getItem('femboii-session')||''}catch(e){}
 (function(){var h=location.hash,m=/^#session=([0-9a-f]{64})$/.exec(h),e=/^#error=([a-z-]+)$/.exec(h);
   if(m){SESSION=m[1];try{localStorage.setItem('femboii-session',SESSION)}catch(x){}}
   if(m||e)history.replaceState(null,'',location.pathname+location.search);
-  if(e)setTimeout(function(){openSub({message:{'not-member':'You need to be in the Soft Hearts server (discord.gg/femboii) to make a page.',cancelled:'Login was cancelled.',expired:'That login took too long. Try again.','login-off':'Logging in isn\'t switched on yet.',bot:'The site\'s Discord bot couldn\'t check the server. Tell sour.'}[e[1]]||'Discord login didn\'t work. Try again.'})},300);
+  if(e)setTimeout(function(){gateErr({message:{'not-member':'You need to be in the Soft Hearts server (discord.gg/femboii) to make a page.',cancelled:'Login was cancelled.',expired:'That login took too long. Try again.','login-off':'Logging in isn\'t switched on yet.',bot:'The site\'s Discord bot couldn\'t check the server. Tell sour.'}[e[1]]||'Discord login didn\'t work. Try again.'})},300);
   else if(m){var re=false;try{re=sessionStorage.getItem('femboii-reopen')==='1';sessionStorage.removeItem('femboii-reopen')}catch(x){}if(re)setTimeout(openSub,300)}})();
 function getApi(){if(API)return Promise.resolve(API);return fetch('/site-config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(s){
   var a=String(s.counterApi||'').replace(/\/$/,'');if(!/^https?:\/\/[a-z0-9.:-]+$/i.test(a))throw new Error('Putting pages online isn\'t switched on yet. Use Download and send the zip to sour.');API=a;return a})}
@@ -452,6 +469,27 @@ function call(path,data,method){return getApi().then(function(a){return fetch(a+
 function setSession(t){SESSION=t;ME=null;try{t?localStorage.setItem('femboii-session',t):localStorage.removeItem('femboii-session')}catch(e){}showAcct()}
 function showAcct(){$('acct').hidden=!ME;$('loginTop').hidden=!!ME;if(ME){$('acctImg').src=ME.avatar||'';$('acctName').textContent=ME.name||''}}
 getApi().then(function(a){$('loginTop').href=a+'/auth/login?to=dashboard'}).catch(function(){});
+/* ---------- login gate + autosave ---------- */
+function showGate(err){$('gate').hidden=false;$('gateWait').hidden=true;$('gateBtn').hidden=false;$('gateErr').textContent=err||'';$('savedTag').hidden=true;
+  getApi().then(function(a){$('gateBtn').href=a+'/auth/login?to=dashboard'}).catch(function(e){$('gateErr').textContent=e.message})}
+function gateErr(e){showGate(e&&e.message)}
+var gateDone=null;
+function gateCheck(){return new Promise(function(res){gateDone=res;
+  if(!SESSION){if($('gateErr').textContent==='')showGate('');return}
+  $('gate').hidden=false;$('gateBtn').hidden=true;$('gateWait').hidden=false;
+  call('/me').then(function(j){if(j.status==='banned'){ME=null;return showGate('Your account can\'t make pages here.')}
+    ME=j;showAcct();$('gate').hidden=true;res()})
+  .catch(function(e){showGate(SESSION?'Couldn\'t reach the femboii server. Refresh the page to try again.':'You were logged out. Log in again.')})})}
+function applyMe(){if(!ME)return;if($('i_discordId')&&$('i_discordId').value!==ME.id){$('i_discordId').value=ME.id;update()}
+  if(ME.status==='approved'&&ME.slug&&$('i_slug').value!==ME.slug){$('i_slug').value=ME.slug;update()}}
+function draftCfg(){var c=readCfg();K(listDefs).forEach(function(l){(c[l]||[]).forEach(function(r){delete r._id})});return c}
+var AS={ready:false,t1:0,t2:0,last:''};
+function setSaved(cls,t){var el=$('savedTag');el.hidden=false;el.className='saved '+cls;el.textContent=t}
+function autoSave(){if(!AS||!AS.ready)return;clearTimeout(AS.t1);AS.t1=setTimeout(function(){saveCurrent().catch(function(){})},1200);
+  if(!ME)return;clearTimeout(AS.t2);if(JSON.stringify(draftCfg())!==AS.last)setSaved('busy','Saving…');AS.t2=setTimeout(pushDraft,2500)}
+function pushDraft(){clearTimeout(AS.t2);if(!AS.ready||!ME)return;var c=draftCfg(),j=JSON.stringify(c);if(j===AS.last){setSaved('ok','Saved');return}
+  call('/me/draft',c).then(function(){AS.last=j;setSaved('ok','Saved')}).catch(function(e){setSaved('bad',/too big/.test(e.message)?'Too big to save online':'Saved on this device only')})}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&AS.ready){saveCurrent().catch(function(){});pushDraft()}});
 function show(id){['stLogin','stRequest','stWait','stBanned','stSend','stUpload'].forEach(function(s){$(s).hidden=s!==id});$('subErr').textContent=''}
 function subFail(e){$('subErr').textContent=(e&&e.message)||'Something went wrong. Try again.'}
 function loadMe(){if(!SESSION)return Promise.resolve(null);return call('/me').then(function(j){ME=j;showAcct();return j}).catch(function(){return null})}
@@ -470,7 +508,7 @@ $('submitBtn').onclick=function(){var c=readCfg();
   if(!String(c.displayName||'').trim()){toast('Add a display name first');$('i_displayName').focus();return}openSub(null)};
 $('loginBtn').addEventListener('click',function(){try{sessionStorage.setItem('femboii-reopen','1')}catch(e){}});
 document.querySelectorAll('#sub .close').forEach(function(b){b.onclick=function(){$('sub').hidden=true}});
-$('logoutBtn').onclick=function(){var t=SESSION;call('/me/logout',{}).catch(function(){}).then(function(){setSession('');try{if(localStorage.getItem('femboii-admin-session')===t)localStorage.removeItem('femboii-admin-session')}catch(e){}toast('Logged out')})};
+$('logoutBtn').onclick=function(){var t=SESSION;call('/me/logout',{}).catch(function(){}).then(function(){setSession('');try{if(localStorage.getItem('femboii-admin-session')===t)localStorage.removeItem('femboii-admin-session')}catch(e){}AS.ready=false;showGate('')})};
 $('reqSlug').addEventListener('input',function(){var v=safeSlug(this.value);if(v!==this.value)this.value=v;$('reqPrev').textContent=v||'yourname'});
 $('reqBtn').onclick=function(){var b=this,v=$('reqSlug').value;if(!v){subFail({message:'Type a name first.'});return}b.disabled=true;
   call('/me/request',{slug:v}).then(function(j){ME=j;route()}).catch(subFail).then(function(){b.disabled=false})};
@@ -572,10 +610,10 @@ function gameIcons(){clearTimeout(GI.t);GI.t=setTimeout(function(){var l=$('l_ga
       if(span){span.textContent='🎮 '+r.c.name+' (found for you)';span.title='Icon found automatically ('+r.c.src+'). Upload your own picture to replace it.'}update()})
     .catch(function(){if(!row.isConnected||gnorm(inp.value)!==q)return;if(media[key]&&media[key].auto)clearFile(key,null);if(span)span.textContent='no icon found, upload one'})
     .then(function(){GI.done[uid]=q;delete GI.busy[uid];gameIcons()});return true})},800)}
-var backupCurrent=function(){return Promise.resolve()};
+var backupCurrent=function(){return Promise.resolve()},restoreDesign=function(){},loadCurrent=function(){return Promise.resolve(null)},saveCurrent=function(){return Promise.reject()};
 /* ---------- my designs (saved in this browser with IndexedDB, files included) ---------- */
 (function(){
-  var DB=null,LOOK_SKIP={aboutOn:1,showStaff:1,presence:1,discordAvatar:1,useVideoSound:1,enterOn:1,slug:1},LOOK_FILES={background:1,embed:1,cursorImg:1};
+  var CUR='__current',DB=null,LOOK_SKIP={aboutOn:1,showStaff:1,presence:1,discordAvatar:1,useVideoSound:1,enterOn:1,slug:1},LOOK_FILES={background:1,embed:1,cursorImg:1};
   function db(){if(DB)return DB;DB=new Promise(function(res,rej){if(!window.indexedDB)return rej(new Error('no storage'));var r=indexedDB.open('femboii-designs',1);
     r.onupgradeneeded=function(){r.result.createObjectStore('designs',{keyPath:'id'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}});
     DB.catch(function(){DB=null});return DB}
@@ -595,15 +633,19 @@ var backupCurrent=function(){return Promise.resolve()};
     var ix=key.indexOf(':');if(ix>0){var row=document.querySelector('.row[data-uid="'+key.slice(ix+1)+'"] .fbox span');if(row)row.textContent=m.file.name}}
   function clearAll(only){K(media).forEach(function(k){if(!only||only[k])clearFile(k,null)});
     document.querySelectorAll('.file').forEach(function(b){if(only&&!only[b.dataset.key])return;b.querySelector('input').value='';b.querySelector('.info').textContent='';b.querySelector('.warn').textContent=''})}
-  function openDesign(d){clearAll();var cur=readCfg(),c=Object.assign({},d.cfg);if(cur.slug)c.slug=cur.slug;writeCfg(c);
+  function openDesign(d,own){clearAll();var cur=readCfg(),c=Object.assign({},d.cfg);if(cur.slug&&!own)c.slug=cur.slug;writeCfg(c);
     K(d.files||{}).forEach(function(k){var key=k,h=k.indexOf('#');
       if(h>0){var rows=$('l_'+k.slice(0,h));var row=rows&&rows.children[+k.slice(h+1)];if(!row)return;key=k.slice(0,h)+':'+row.dataset.uid}putFile(key,d.files[k])});
-    liveOg=d.liveOg||'';render();toast('Opened "'+d.name+'"')}
+    liveOg=d.liveOg||'';render();if(!own)toast('Opened "'+d.name+'"')}
+  restoreDesign=function(d){openDesign(d,true)};
+  loadCurrent=function(){return tx('readonly',function(st){return st.get(CUR)}).then(function(r){return r&&r.cfg?r:null}).catch(function(){return null})};
+  saveCurrent=function(){var s=snapshot();return tx('readwrite',function(st){st.put(Object.assign({id:CUR,name:'current',saved:Date.now(),owner:ME&&ME.id},s))})};
   function useLook(d){var c=readCfg();allFields.forEach(function(a){var fd=a.fd;if(!a.el||LOOK_SKIP[fd.id])return;
       if(['color','select','range','check'].indexOf(fd.type)>=0&&d.cfg[fd.id]!==undefined)c[fd.id]=d.cfg[fd.id]});
     writeCfgKeep(c);clearAll(LOOK_FILES);K(LOOK_FILES).forEach(function(k){if(d.files&&d.files[k])putFile(k,d.files[k])});render();toast('Used the look of "'+d.name+'". Your text stayed the same.')}
   function when(t){var s=(Date.now()-t)/1000;return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<129600?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString()}
-  function list(){return tx('readonly',function(st){return st.getAll()}).then(function(all){var L=$('dList');L.innerHTML='';
+  function mine(all){return all.filter(function(d){return d.id!==CUR})}
+  function list(){return tx('readonly',function(st){return st.getAll()}).then(function(all){all=mine(all);var L=$('dList');L.innerHTML='';
     all.sort(function(a,b){return b.saved-a.saved}).forEach(function(d){var card=document.createElement('div');card.className='dcard';
       var top=document.createElement('div');top.className='dt';var dots=document.createElement('i');
       ['bg','accent','accent2','text'].forEach(function(k){var u=document.createElement('u');u.style.background=/^#[0-9a-f]{6}$/i.test(d.cfg[k]||'')?d.cfg[k]:'#888';dots.appendChild(u)});
@@ -623,14 +665,14 @@ var backupCurrent=function(){return Promise.resolve()};
   $('designsBtn').onclick=function(){$('designs').hidden=false;list().catch(function(){$('dList').textContent='Saving designs doesn\'t work in this browser (private window?). Use Download instead.'})};
   document.querySelector('#designs .dclose').onclick=close;$('designs').addEventListener('click',function(e){if(e.target===this)close()});
   $('dSave').onclick=function(){var name=$('dName').value.trim()||('design '+new Date().toLocaleDateString());
-    tx('readonly',function(st){return st.count()}).then(function(n){if(n>=12){toast('You have 12 saved designs. Delete one first.');return}
+    tx('readonly',function(st){return st.getAll()}).then(function(all){var n=mine(all).length;if(n>=12){toast('You have 12 saved designs. Delete one first.');return}
       var s=snapshot();return save(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name.slice(0,40),saved:Date.now()},s),'Saved "'+name+'" ♡').then(function(){$('dName').value=''})})
     .catch(function(){toast('Couldn\'t save here (private window?)')})};
   $('dName').addEventListener('keydown',function(e){if(e.key==='Enter')$('dSave').click()});
   // auto-save what's on screen before something replaces it (keeps the 3 newest auto-saves)
   backupCurrent=function(why){var s=snapshot(),c=s.cfg;
     var blank=!String(c.displayName||'').trim()&&!K(s.files).length&&!(c.bio||[]).length;if(blank)return Promise.resolve();
-    return tx('readonly',function(st){return st.getAll()}).then(function(all){
+    return tx('readonly',function(st){return st.getAll()}).then(function(all){all=mine(all);
       var same=all.some(function(d){return JSON.stringify(d.cfg)===JSON.stringify(c)&&K(d.files||{}).sort().join()===K(s.files).sort().join()});if(same)return;
       var autos=all.filter(function(d){return d.auto}).sort(function(a,b){return a.saved-b.saved}),drop=[];
       while(autos.length&&(autos.length>=3||all.length-drop.length>=12))drop.push(autos.shift().id);
@@ -640,7 +682,6 @@ var backupCurrent=function(){return Promise.resolve()};
         .then(function(){if(!$('designs').hidden)list();return 'saved'})})
     .catch(function(){})};
 })();
-loadMe().then(function(){showAcct()});
 
 /* ---------- import / reset ---------- */
 $('importFile').addEventListener('change',function(){var f=this.files[0];if(!f)return;if(f.size>300000){toast('That doesn\'t look like a profile.json');return}
@@ -654,7 +695,18 @@ var armed=false;$('resetBtn').onclick=function(){if(!armed){armed=true;this.text
 
 /* ---------- start ---------- */
 var saved=null;try{saved=JSON.parse(localStorage.getItem('femboii-builder-v2')||'null')}catch(e){}
-writeCfg(saved||{});render();
+writeCfg({});render();
+function blankCfg(c){return !c||(!String(c.displayName||'').trim()&&!(c.bio||[]).length&&!(c.links||[]).length)}
+// you log in first; then your work comes back: this browser's autosave (with files), or your account's newer copy, or your live page
+gateCheck().then(function(){return loadCurrent()}).then(function(cur){
+  if(cur&&cur.owner&&cur.owner!==ME.id)cur=null;          // someone else's design on a shared computer
+  if(cur&&cur.cfg)restoreDesign(cur);else if(!blankCfg(saved)){writeCfg(saved);render()}
+  return call('/me/draft').then(function(j){var d=j.draft,localT=cur?cur.saved:0;
+    if(d&&!blankCfg(d)&&(j.updated>localT+3000)&&JSON.stringify(d)!==JSON.stringify(draftCfg())){
+      restoreDesign({cfg:d,files:cur?cur.files:{},liveOg:cur?cur.liveOg:''});toast('Loaded your design from your account ♡');AS.last=JSON.stringify(d)}
+    else if(blankCfg(readCfg())&&ME.status==='approved'&&ME.slug)return loadLive(ME.slug).then(function(){toast('Loaded your live page so you can edit it')}).catch(function(){})
+  }).catch(function(){})})
+.then(function(){applyMe();AS.ready=true;autoSave()});
 })();
 </script>
 </body>
