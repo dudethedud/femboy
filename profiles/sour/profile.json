@@ -115,22 +115,199 @@
   "galleryTitle": "gallery",
   "gallery": [
     {
-      "caption": "death"
+      "cat": "spurs",
+      "caption": "come on you spurs",
+      "credit": "photo: Hzh · CC BY-SA 4.0 · wikimedia commons"
     },
     {
-      "caption": "cyberpunk 2077"
+      "cat": "spurs",
+      "caption": "the south stand",
+      "credit": "photo: Bluejam · CC BY-SA 4.0 · wikimedia commons"
     },
     {
-      "caption": "brawl stars"
+      "cat": "spurs",
+      "caption": "champions league night",
+      "credit": "photo: Daniel · CC BY 2.0 · wikimedia commons"
     },
     {
-      "caption": "high on life"
+      "cat": "spurs",
+      "caption": "tottenham hotspur stadium",
+      "credit": "photo: Acabashi · CC BY-SA 4.0 · wikimedia commons"
     },
     {
-      "caption": "hitman"
+      "cat": "spurs",
+      "caption": "the new home",
+      "credit": "photo: Arne Müseler · CC BY-SA 3.0 de · wikimedia commons"
     },
     {
-      "caption": "the last wish"
+      "cat": "spurs",
+      "caption": "home dressing room",
+      "credit": "photo: Hzh · CC BY-SA 4.0 · wikimedia commons"
+    },
+    {
+      "cat": "spurs",
+      "caption": "white hart lane",
+      "credit": "photo: Forthevline · CC BY-SA 3.0 · wikimedia commons"
+    },
+    {
+      "cat": "spurs",
+      "caption": "spurs in europe, 1981",
+      "credit": "photo: Marcel Antonisse / Nationaal Archief · CC BY-SA 3.0 nl · wikimedia commons"
+    },
+    {
+      "cat": "mountains",
+      "caption": "the matterhorn from domhütte",
+      "credit": "photo: chil (Camptocamp.org), edit: Zacharie Grossen · CC BY-SA 3.0 · wikimedia commons"
+    },
+    {
+      "cat": "mountains",
+      "caption": "matterhorn, zmutt ridge",
+      "credit": "photo: Alex Saunier · CC BY-SA 2.0 fr · wikimedia commons"
+    },
+    {
+      "cat": "mountains",
+      "caption": "peyto lake, banff",
+      "credit": "photo: Ethan Sahagun · CC BY 4.0 · wikimedia commons"
+    },
+    {
+      "cat": "mountains",
+      "caption": "two jack lake, banff",
+      "credit": "photo: Wing-Chi Poon · CC BY-SA 2.5 · wikimedia commons"
+    },
+    {
+      "cat": "mountains",
+      "caption": "dent d'hérens from the matterhorn",
+      "credit": "photo: Oargi · CC BY-SA 2.0 · wikimedia commons"
+    },
+    {
+      "cat": "mountains",
+      "caption": "parker ridge, jasper",
+      "credit": "photo: Aude · CC BY-SA 2.5 · wikimedia commons"
+    },
+    {
+      "cat": "mountains",
+      "caption": "the matterhorn from the south",
+      "credit": "photo: Cortomaltese · CC BY 2.0 · wikimedia commons"
+    },
+    {
+      "cat": "mountains",
+      "caption": "lake minnewanka, banff",
+      "credit": "photo: DXR · CC BY-SA 4.0 · wikimedia commons"
+    },
+    {
+      "cat": "skiing",
+      "caption": "slalom in the snow",
+      "credit": "photo: Jonas Ericcsoon · CC BY-SA 4.0 · wikimedia commons"
+    },
+    {
+      "cat": "skiing",
+      "caption": "deep powder",
+      "credit": "photo: Pittigrilli, edit: Mussklprozz · CC BY-SA 4.0 · wikimedia commons"
+    },
+    {
+      "cat": "skiing",
+      "caption": "telemark landing",
+      "credit": "photo: iyoupapa · CC BY-SA 2.0 · wikimedia commons"
+    },
+    {
+      "cat": "skiing",
+      "caption": "lake louise ski resort",
+      "credit": "photo: ChodHound · CC BY-SA 2.0 · wikimedia commons"
+    },
+    {
+      "cat": "skiing",
+      "caption": "rastkogel slopes",
+      "credit": "photo: Petr Novák · CC BY-SA 2.5 · wikimedia commons"
+    },
+    {
+      "cat": "skiing",
+      "caption": "klein matterhorn cable car",
+      "credit": "photo: Cable1, edit: Papa Lima Whiskey · CC BY-SA 3.0 · wikimedia commons"
+    },
+    {
+      "cat": "skiing",
+      "caption": "breithorn plateau",
+      "credit": "photo: Zermatt photos · CC BY-SA 3.0 · wikimedia commons"
+    },
+    {
+      "cat": "skiing",
+      "caption": "nordic worlds 2017",
+      "credit": "photo: Guillaume Baviere · CC BY-SA 2.0 · wikimedia commons"
+    },
+    {
+      "cat": "skiing",
+      "caption": "mt norquay, banff",
+      "credit": "photo: Qyd · CC BY-SA 2.5 · wikimedia commons"
+    },
+    {
+      "cat": "beaches",
+      "caption": "navagio, greece",
+      "credit": "photo: moorpheus · CC0 · wikimedia commons"
+    },
+    {
+      "cat": "beaches",
+      "caption": "whitehaven beach, australia",
+      "credit": "photo: Damien Dempsey · CC BY 2.0 · wikimedia commons"
+    },
+    {
+      "cat": "beaches",
+      "caption": "bora bora",
+      "credit": "photo: Samuel Etienne · CC BY-SA 3.0 · wikimedia commons"
+    },
+    {
+      "cat": "beaches",
+      "caption": "overwater bungalows, bora bora",
+      "credit": "photo: Didierlefort · CC BY-SA 3.0 · wikimedia commons"
+    },
+    {
+      "cat": "beaches",
+      "caption": "bondi beach, sydney",
+      "credit": "photo: MDRX · CC BY-SA 4.0 · wikimedia commons"
+    },
+    {
+      "cat": "beaches",
+      "caption": "navagio from above",
+      "credit": "photo: dronepicr · CC BY 2.0 · wikimedia commons"
+    },
+    {
+      "cat": "beaches",
+      "caption": "longtail boat, maya bay",
+      "credit": "photo: smmohsinnaseem · CC BY-SA 3.0 · wikimedia commons"
+    },
+    {
+      "cat": "beaches",
+      "caption": "bondi from above",
+      "credit": "photo: Nick Ang · CC BY-SA 4.0 · wikimedia commons"
+    },
+    {
+      "cat": "canada",
+      "caption": "horseshoe falls, niagara",
+      "credit": "photo: Ujjwal Kumar · public domain · wikimedia commons"
+    },
+    {
+      "cat": "canada",
+      "caption": "niagara falls",
+      "credit": "photo: Saffron Blaze · CC BY-SA 3.0 · wikimedia commons"
+    },
+    {
+      "cat": "canada",
+      "caption": "niagara from above",
+      "credit": "photo: ErwinMeier · CC BY-SA 3.0 · wikimedia commons"
+    },
+    {
+      "cat": "canada",
+      "caption": "casa loma, toronto",
+      "credit": "photo: Larry Koester · CC BY 2.0 · wikimedia commons"
+    },
+    {
+      "cat": "canada",
+      "caption": "distillery district, toronto",
+      "credit": "photo: Vladislav Litvinov · CC0 · wikimedia commons"
+    },
+    {
+      "cat": "canada",
+      "caption": "bmo field, toronto",
+      "credit": "photo: Abazz · CC BY-SA 4.0 · wikimedia commons"
     }
   ],
   "embedDesc": "owner of soft hearts ♡",
@@ -164,12 +341,45 @@
       "music/evil-j0rdan.mp3"
     ],
     "gallery": [
-      "gallery/pic-1.jpg",
-      "gallery/pic-2.jpg",
-      "gallery/pic-3.jpg",
-      "gallery/pic-4.jpg",
-      "gallery/pic-5.jpg",
-      "gallery/pic-6.jpg"
+      "gallery/spurs-1.jpg",
+      "gallery/spurs-2.jpg",
+      "gallery/spurs-3.jpg",
+      "gallery/spurs-4.jpg",
+      "gallery/spurs-5.jpg",
+      "gallery/spurs-6.jpg",
+      "gallery/spurs-7.jpg",
+      "gallery/spurs-8.jpg",
+      "gallery/mountains-1.jpg",
+      "gallery/mountains-2.jpg",
+      "gallery/mountains-3.jpg",
+      "gallery/mountains-4.jpg",
+      "gallery/mountains-5.jpg",
+      "gallery/mountains-6.jpg",
+      "gallery/mountains-7.jpg",
+      "gallery/mountains-8.jpg",
+      "gallery/skiing-1.jpg",
+      "gallery/skiing-2.jpg",
+      "gallery/skiing-3.jpg",
+      "gallery/skiing-4.jpg",
+      "gallery/skiing-5.jpg",
+      "gallery/skiing-6.jpg",
+      "gallery/skiing-7.jpg",
+      "gallery/skiing-8.jpg",
+      "gallery/skiing-9.jpg",
+      "gallery/beaches-1.jpg",
+      "gallery/beaches-2.jpg",
+      "gallery/beaches-3.jpg",
+      "gallery/beaches-4.jpg",
+      "gallery/beaches-5.jpg",
+      "gallery/beaches-6.jpg",
+      "gallery/beaches-7.jpg",
+      "gallery/beaches-8.jpg",
+      "gallery/canada-1.jpg",
+      "gallery/canada-2.jpg",
+      "gallery/canada-3.jpg",
+      "gallery/canada-4.jpg",
+      "gallery/canada-5.jpg",
+      "gallery/canada-6.jpg"
     ],
     "ogImage": "og.jpg",
     "games": [
@@ -199,5 +409,7 @@
   ],
   "showStaff": true,
   "staffTitle": "the staff",
-  "_role": "owner"
+  "_role": "owner",
+  "galleryStyle": "albums",
+  "gallerySpeed": 4
 }
