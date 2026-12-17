@@ -81,6 +81,15 @@
   .dcard i{display:flex;gap:3px;flex:none}.dcard i u{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
   .dcard .db{display:flex;gap:6px;flex-wrap:wrap}.dcard .db button{font-size:12px;padding:6px 10px}
   .modal .box.wide{width:min(520px,100%)}
+  .modal .box.xwide{width:min(980px,100%);max-height:92vh}
+  .ttabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ttabs button{font-size:14px;padding:8px 14px;border-radius:999px}.ttabs button.on{background:var(--accent);color:#000;border-color:var(--accent)}
+  .ttabs a{margin-left:auto;font-size:12px;color:var(--muted)}
+  .tpane{display:flex;flex-direction:column;gap:10px;min-height:0}.tpane[hidden]{display:none}
+  .modal input.tq{font-size:14px;letter-spacing:0;text-transform:none;text-align:left}
+  .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;overflow:auto;max-height:58vh;padding:2px}
+  .tgrid .msg{grid-column:1/-1;color:var(--muted);text-align:center;padding:30px 0}
+  header #sitenav{flex:none}
+  #tBgWrap[hidden]{display:none}
   .mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}.bar{height:8px;border-radius:9px;background:var(--bg);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
   #gate{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:18px;background:radial-gradient(1200px 600px at 50% -10%,rgba(255,45,111,.18),transparent 60%),rgba(8,8,14,.72);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}#gate[hidden]{display:none}
   #gate .gbox{width:min(420px,100%);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:28px 24px;text-align:center;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
@@ -95,9 +104,10 @@
 </head>
 <body>
 <header>
-  <h1>femboii.com <span>· profile builder</span></h1>
+  <nav id="sitenav" data-compact></nav>
   <div class="hbtns">
     <label class="btn">Load save file<input id="importFile" type="file" accept=".json,application/json" hidden></label>
+    <button id="tplBtn" title="Use a look someone shared, or share yours">🎨 Templates</button>
     <button id="designsBtn" title="Save this design and go back to older ones">My designs</button>
     <button id="resetBtn">Start over</button>
     <a id="loginTop" class="btn" href="#" hidden>Log in with Discord</a>
@@ -140,6 +150,21 @@
   <div class="dlist" id="dList"></div>
   <div class="mbtns"><button class="dclose">Close</button></div>
 </div></div>
+<div id="tpls" class="modal" hidden><div class="box xwide">
+  <div class="ttabs"><button class="on" data-t="browse">Browse</button><button data-t="share">Share my look</button><a href="/templates" target="_blank" rel="noopener">open the templates page ↗</a></div>
+  <div class="tpane" id="tBrowse">
+    <p class="hint">Using a template changes your colours, fonts and effects (and the background, if it has one). Your text, links and pictures stay. Your current design is auto-saved in My designs first.</p>
+    <input id="tQ" type="text" class="tq" placeholder="search templates or people" autocomplete="off">
+    <div class="tgrid" id="tGrid"></div>
+  </div>
+  <div class="tpane" id="tShare" hidden>
+    <p>Share your page's <b>look</b> so others can use it: colours, fonts, effects and layout. Your text, links and pictures are never shared.</p>
+    <div class="dsave"><input id="tName" type="text" maxlength="32" placeholder="name it (e.g. midnight sakura)" autocomplete="off"><button id="tShareBtn" class="primary">Share</button></div>
+    <label class="f check" id="tBgWrap"><input id="tBg" type="checkbox" checked> include the background from my live page</label>
+    <p class="warn" id="tErr"></p>
+  </div>
+  <div class="mbtns"><button class="tclose">Close</button></div>
+</div></div>
 <div id="sub" class="modal" hidden><div class="box">
   <h2>Put your page online</h2>
   <div class="st" id="stLogin">
@@ -178,6 +203,8 @@
 </div></div>
 
 <script src="template.js"></script>
+<script src="/tpl.js"></script>
+<script src="/site-nav.js"></script>
 <script>
 (function(){
 var $=function(id){return document.getElementById(id)};
@@ -610,7 +637,7 @@ function gameIcons(){clearTimeout(GI.t);GI.t=setTimeout(function(){var l=$('l_ga
       if(span){span.textContent='🎮 '+r.c.name+' (found for you)';span.title='Icon found automatically ('+r.c.src+'). Upload your own picture to replace it.'}update()})
     .catch(function(){if(!row.isConnected||gnorm(inp.value)!==q)return;if(media[key]&&media[key].auto)clearFile(key,null);if(span)span.textContent='no icon found, upload one'})
     .then(function(){GI.done[uid]=q;delete GI.busy[uid];gameIcons()});return true})},800)}
-var backupCurrent=function(){return Promise.resolve()},restoreDesign=function(){},loadCurrent=function(){return Promise.resolve(null)},saveCurrent=function(){return Promise.reject()};
+var lookOf=function(){return {}},applyLook=function(){},backupCurrent=function(){return Promise.resolve()},restoreDesign=function(){},loadCurrent=function(){return Promise.resolve(null)},saveCurrent=function(){return Promise.reject()};
 /* ---------- my designs (saved in this browser with IndexedDB, files included) ---------- */
 (function(){
   var CUR='__current',DB=null,LOOK_SKIP={aboutOn:1,showStaff:1,presence:1,discordAvatar:1,useVideoSound:1,enterOn:1,slug:1},LOOK_FILES={background:1,embed:1,cursorImg:1};
@@ -640,6 +667,10 @@ var backupCurrent=function(){return Promise.resolve()},restoreDesign=function(){
   restoreDesign=function(d){openDesign(d,true)};
   loadCurrent=function(){return tx('readonly',function(st){return st.get(CUR)}).then(function(r){return r&&r.cfg?r:null}).catch(function(){return null})};
   saveCurrent=function(){var s=snapshot();return tx('readwrite',function(st){st.put(Object.assign({id:CUR,name:'current',saved:Date.now(),owner:ME&&ME.id},s))})};
+  lookOf=function(c){var o={};allFields.forEach(function(a){var fd=a.fd;if(!a.el||LOOK_SKIP[fd.id])return;if(['color','select','range','check'].indexOf(fd.type)>=0&&c[fd.id]!==undefined)o[fd.id]=c[fd.id]});return o};
+  applyLook=function(look,files){var c=readCfg();allFields.forEach(function(a){var fd=a.fd;if(!a.el||LOOK_SKIP[fd.id])return;
+      if(['color','select','range','check'].indexOf(fd.type)>=0&&look[fd.id]!==undefined)c[fd.id]=look[fd.id]});
+    writeCfgKeep(c);if(files){clearAll(LOOK_FILES);K(files).forEach(function(k){putFile(k,files[k])})}render()};
   function useLook(d){var c=readCfg();allFields.forEach(function(a){var fd=a.fd;if(!a.el||LOOK_SKIP[fd.id])return;
       if(['color','select','range','check'].indexOf(fd.type)>=0&&d.cfg[fd.id]!==undefined)c[fd.id]=d.cfg[fd.id]});
     writeCfgKeep(c);clearAll(LOOK_FILES);K(LOOK_FILES).forEach(function(k){if(d.files&&d.files[k])putFile(k,d.files[k])});render();toast('Used the look of "'+d.name+'". Your text stayed the same.')}
@@ -683,6 +714,43 @@ var backupCurrent=function(){return Promise.resolve()},restoreDesign=function(){
     .catch(function(){})};
 })();
 
+/* ---------- shared templates ---------- */
+var TP={list:null,busy:false};
+function tplFetch(){return getApi().then(function(a){return fetch(a+'/templates?sort=top')}).then(function(r){return r.json()}).then(function(j){TP.list=j.templates||[];TPL.fonts(TP.list);return TP.list})}
+function tplDraw(){var g=$('tGrid'),q=$('tQ').value.trim().toLowerCase();g.innerHTML='';
+  if(!TP.list){g.innerHTML='<p class="msg">loading…</p>';tplFetch().then(tplDraw).catch(function(){g.innerHTML='<p class="msg">couldn\'t load templates. try again.</p>'});return}
+  var L=TP.list.filter(function(t){return !q||(t.name+' '+(t.owner_name||'')).toLowerCase().indexOf(q)>=0});
+  if(!L.length){var m=document.createElement('p');m.className='msg';m.textContent=TP.list.length?'nothing matches that.':'no templates yet. share yours!';g.appendChild(m);return}
+  L.forEach(function(t){g.appendChild(TPL.card(t,{use:useTemplate,del:tplDelete,me:ME}))})}
+function tplOpen(tab){$('tpls').hidden=false;tplTab(tab||'browse')}
+function tplTab(t){[].forEach.call(document.querySelectorAll('.ttabs button'),function(b){b.classList.toggle('on',b.dataset.t===t)});$('tBrowse').hidden=t!=='browse';$('tShare').hidden=t!=='share';
+  if(t==='browse')tplDraw();else{$('tErr').textContent='';$('tBgWrap').hidden=!(ME&&ME.status==='approved'&&ME.slug);if(!$('tName').value)$('tName').focus()}}
+[].forEach.call(document.querySelectorAll('.ttabs button'),function(b){b.onclick=function(){tplTab(b.dataset.t)}});
+$('tplBtn').onclick=function(){tplOpen('browse')};document.querySelector('#tpls .tclose').onclick=function(){$('tpls').hidden=true};
+$('tpls').addEventListener('click',function(e){if(e.target===this)this.hidden=true});$('tQ').addEventListener('input',tplDraw);
+// a template's background comes from someone's live page: download it and use it like an upload of your own
+function tplFile(path){return fetch(path).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){var ext=(/\.([a-z0-9]+)$/i.exec(path)||[])[1]||'';return {blob:b,name:'template-'+path.split('/').pop(),type:b.type,ext:ext.toLowerCase()}})}
+function useTemplate(t,btn){if(TP.busy)return;TP.busy=true;if(btn){btn.disabled=true;btn.textContent='…'}
+  var files=null,jobs=[];
+  if(t.bg&&TPL.PATH.test(t.bg)){files={};jobs.push(tplFile(t.bg).then(function(f){files.background=f}));if(t.poster&&TPL.PATH.test(t.poster))jobs.push(tplFile(t.poster).then(function(f){files.embed=f}).catch(function(){}))}
+  backupCurrent('before using a template').then(function(){return Promise.all(jobs)}).then(function(){applyLook(t.look||{},files);$('tpls').hidden=true;toast('Using "'+t.name+'" ♡ your old design is in My designs');
+    call('/templates/use',{id:t.id}).catch(function(){})})
+  .catch(function(){toast('Couldn\'t load that template\'s background. Try again.')})
+  .then(function(){TP.busy=false;if(btn){btn.disabled=false;btn.textContent='Use'}})}
+function tplDelete(t,btn){btn.disabled=true;call('/me/templates/delete',{id:t.id}).then(function(){TP.list=TP.list.filter(function(x){return x.id!==t.id});tplDraw();toast('Template deleted')})
+  .catch(function(e){btn.disabled=false;toast(e.message)})}
+$('tShareBtn').onclick=function(){var name=$('tName').value.trim(),b=this;$('tErr').textContent='';
+  if(name.length<2){$('tErr').textContent='Give it a name first.';return}
+  b.disabled=true;call('/me/templates',{name:name,look:lookOf(readCfg()),withBg:!$('tBgWrap').hidden&&$('tBg').checked})
+  .then(function(){$('tName').value='';TP.list=null;toast('Shared "'+name+'" ♡ everyone can use it now');tplTab('browse')})
+  .catch(function(e){$('tErr').textContent=e.message}).then(function(){b.disabled=false})};
+$('tName').addEventListener('keydown',function(e){if(e.key==='Enter')$('tShareBtn').click()});
+// links from /templates: ?template=<id> uses it, ?share=1 opens sharing
+function tplFromUrl(){var q=new URLSearchParams(location.search),id=q.get('template'),sh=q.get('share');if(!id&&!sh)return;
+  history.replaceState(null,'',location.pathname+location.hash);
+  if(sh)return tplOpen('share');
+  tplFetch().then(function(L){var t=L.filter(function(x){return x.id===id})[0];if(t)useTemplate(t);else toast('That template isn\'t there any more')}).catch(function(){})}
+
 /* ---------- import / reset ---------- */
 $('importFile').addEventListener('change',function(){var f=this.files[0];if(!f)return;if(f.size>300000){toast('That doesn\'t look like a profile.json');return}
   var r=new FileReader();r.onload=function(){var c;try{c=JSON.parse(r.result);if(!c||typeof c!=='object'||Array.isArray(c))throw 0}catch(e){toast('Couldn\'t read that file');return}
@@ -706,7 +774,7 @@ gateCheck().then(function(){return loadCurrent()}).then(function(cur){
       restoreDesign({cfg:d,files:cur?cur.files:{},liveOg:cur?cur.liveOg:''});toast('Loaded your design from your account ♡');AS.last=JSON.stringify(d)}
     else if(blankCfg(readCfg())&&ME.status==='approved'&&ME.slug)return loadLive(ME.slug).then(function(){toast('Loaded your live page so you can edit it')}).catch(function(){})
   }).catch(function(){})})
-.then(function(){applyMe();AS.ready=true;autoSave()});
+.then(function(){applyMe();AS.ready=true;autoSave();tplFromUrl()});
 })();
 </script>
 </body>
