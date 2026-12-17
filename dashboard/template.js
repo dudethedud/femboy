@@ -602,7 +602,7 @@ body.aura #enter.hidden{transition:none}
 body.wiping #auraWipe{opacity:1}
 body.wiping #auraWipe::before{animation:auraWipe .8s cubic-bezier(.4,0,.3,1) forwards}
 @keyframes auraWipe{to{transform:translateX(85vmax) rotate(14deg)}}
-body.wiping .page.cur .sec,body.wiping .hero.cur .aurabox{animation:auraGlitch .45s steps(2) .18s}
+body.wiping .hero.cur .aurabox{animation:auraGlitch .45s steps(2) .18s}
 @keyframes auraGlitch{0%{transform:translateX(-6px) skewX(4deg);filter:drop-shadow(-4px 0 rgba(0,240,255,.6)) drop-shadow(4px 0 rgba(255,0,90,.7))}50%{transform:translateX(5px) skewX(-3deg)}100%{transform:none;filter:none}}
 body.aura .link{position:relative;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s}
 body.aura .link::after{content:'';position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);pointer-events:none;opacity:0}
@@ -610,6 +610,14 @@ body.aura .link:hover::after{opacity:1;animation:auraGlint .7s ease-out}
 @keyframes auraGlint{from{left:-60%}to{left:130%}}
 body.aura .link:hover{box-shadow:0 0 0 1px rgba(var(--rgb),.7),0 12px 34px -10px rgba(var(--rgb),.9);border-color:rgba(var(--rgb),.7)}
 body.aura .link:hover svg{filter:drop-shadow(0 0 6px rgb(var(--rgb)))}
+/* boxes glitch apart into strips when you leave a page and fly back together on the next */
+.shards{position:absolute;pointer-events:none;z-index:2}
+body.aura .shards>.sec.lg,.shards>.sec{position:absolute!important;left:0;top:0;margin:0!important;max-width:none!important;opacity:1!important;transform:none;will-change:transform,opacity,filter;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(155deg,rgba(var(--rgb),.42),rgba(var(--crgb),.88) 45%,rgba(var(--rgb),.3))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(var(--rgb),.9),0 0 30px -6px rgba(var(--rgb),.8)!important}
+.shards *{animation:none!important;transition:none!important}
+.shards h2::before{counter-increment:none!important}
+.shards.in .fact,.shards.in .mate,.shards.in .game,.shards.in .album,.shards.in .gal figure{opacity:0!important}
+body.aura .sec.shd .fact,body.aura .sec.shd .mate,body.aura .sec.shd .game,body.aura .sec.shd .album,body.aura .sec.shd .gal figure{animation:none!important;opacity:0}
+body.aura .sec.shd,body.aura .sec.gone{visibility:hidden}
 #auraEyes{position:fixed;inset:0;z-index:58;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at 50% 30%,rgba(0,0,0,.72),rgba(0,0,0,.95) 65%)}
 body.watch #auraEyes{opacity:1;transition:opacity 2.4s ease-in}
 #auraEyes .ey{position:absolute;left:50%;top:30%;display:flex;gap:min(18vw,110px);transform:translate(-50%,-50%)}
@@ -967,9 +975,22 @@ if(C.showViews&&!C.preview&&vc){if(C.counterApi)initViews();else fetch('/site-co
  var pgs=[].slice.call(document.querySelectorAll('.hero,.page')),curPg=-1,wT=0;
  function decode(h){if(!h||h.dataset.dc)return;var o=h.textContent,G='ABDEHKMNRSXZ01#$%&*+<>/ΣΨΩ',fr=0,n=o.length;h.dataset.dc=1;
   var iv=setInterval(function(){fr++;var out='';for(var i=0;i<n;i++)out+=(fr>i+4||o[i]===' ')?o[i]:G[Math.random()*G.length|0];h.textContent=out;if(fr>n+4){clearInterval(iv);h.textContent=o;delete h.dataset.dc}},34)}
+ function shatter(sec,mode){if(!sec||!sec.offsetParent||!sec.animate)return;if(sec._sh){sec._sh.remove();sec._sh=null}
+  var w=sec.offsetWidth,h=sec.offsetHeight,box=document.createElement('div'),n=w<500?5:7,cuts=[0],k;box.className='shards '+mode;box.setAttribute('aria-hidden','true');
+  box.style.cssText='left:'+sec.offsetLeft+'px;top:'+sec.offsetTop+'px;width:'+w+'px;height:'+h+'px';
+  for(k=1;k<n;k++)cuts.push(k/n+(Math.random()-.5)*.08);cuts.push(1);
+  var dur=mode==='in'?720:440;
+  for(k=0;k<n;k++){var c=sec.cloneNode(true);c.classList.remove('shd','gone');c.style.width=w+'px';c.style.clipPath='inset('+(cuts[k]*100).toFixed(2)+'% -40px '+((1-cuts[k+1])*100).toFixed(2)+'% -40px)';box.appendChild(c);
+   var dx=(k%2?1:-1)*(40+Math.random()*120),dy=(Math.random()-.5)*30,sk=(Math.random()-.5)*16,rgbf='drop-shadow('+(-dx*.06).toFixed(1)+'px 0 rgba(0,240,255,.85)) drop-shadow('+(dx*.06).toFixed(1)+'px 0 rgba(255,0,90,.9))',
+    far={transform:'translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) skewX('+sk.toFixed(1)+'deg)',opacity:0,filter:rgbf},
+    mid={transform:'translate('+(-dx*.12).toFixed(1)+'px,0) skewX('+(-sk*.3).toFixed(1)+'deg)',opacity:1,filter:rgbf},home={transform:'none',opacity:1,filter:'none'};
+   c.animate(mode==='in'?[far,mid,home]:[home,mid,far],{duration:dur,delay:Math.random()*(mode==='in'?140:90),easing:mode==='in'?'cubic-bezier(.2,.8,.2,1)':'cubic-bezier(.6,0,.8,.4)',fill:'both'})}
+  sec.parentNode.appendChild(box);sec._sh=box;sec.classList.add(mode==='in'?'shd':'gone');if(mode==='in')sec.classList.remove('gone');
+  setTimeout(function(){if(sec._sh!==box)return;box.remove();sec._sh=null;
+   if(mode==='in'){sec.classList.remove('shd');decode(sec.querySelector('h2'))}},dur+160)}
  if(pgs.length&&'IntersectionObserver' in window){var pio=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var i=pgs.indexOf(e.target);if(i===curPg)return;
-   var first=curPg<0;curPg=i;pgs.forEach(function(p,j){p.classList.toggle('cur',j===i)});if(first||bd.classList.contains('locked'))return;
-   bd.classList.remove('wiping');void bd.offsetWidth;bd.classList.add('wiping');clearTimeout(wT);wT=setTimeout(function(){bd.classList.remove('wiping')},850);decode(e.target.querySelector('h2'))})},{threshold:.55});
+   var first=curPg<0,pv=curPg;curPg=i;pgs.forEach(function(p,j){p.classList.toggle('cur',j===i)});if(first||bd.classList.contains('locked'))return;
+   bd.classList.remove('wiping');void bd.offsetWidth;bd.classList.add('wiping');clearTimeout(wT);wT=setTimeout(function(){bd.classList.remove('wiping')},850);var prev=pgs[pv];if(prev&&prev!==e.target)shatter(prev.querySelector('.sec'),'out');var ns=e.target.querySelector('.sec');if(ns)shatter(ns,'in');else decode(e.target.querySelector('h2'))})},{threshold:.55});
   pgs.forEach(function(p){pio.observe(p)})}
  // links lean toward the cursor
  if(fine)[].forEach.call(document.querySelectorAll('.link'),function(l){l.addEventListener('pointermove',function(e){var r=l.getBoundingClientRect();l.style.transform='translate('+((e.clientX-r.left-r.width/2)*.08).toFixed(1)+'px,'+((e.clientY-r.top-r.height/2)*.25).toFixed(1)+'px)'});
