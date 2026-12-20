@@ -1,0 +1,145 @@
+{
+  "_v": 2,
+  "_role": "mod",
+  "preset": "Lavender",
+  "slug": "red",
+  "displayName": "Red",
+  "username": "red9._",
+  "pronouns": "she/her",
+  "location": "in a tuba",
+  "footer": "tuba / percussionist",
+  "nameSize": 40,
+  "bodyFont": "Inter",
+  "textAlign": "center",
+  "cardPos": "center",
+  "layout": "classic",
+  "cardWidth": 450,
+  "cardRadius": 26,
+  "cardOpacity": 0.36,
+  "cardBlur": 17,
+  "cardBorder": true,
+  "glow": 1,
+  "tilt": true,
+  "entrance": "rise",
+  "avatarSize": 170,
+  "avatarShape": "square",
+  "avatarRing": "sparkle",
+  "avatarFloat": true,
+  "bgBrightness": 0.6,
+  "bgBlur": 0,
+  "overlay": "none",
+  "particleAmount": 3,
+  "cursor": "dot-ring",
+  "trail": "hearts",
+  "badgeShape": "rounded",
+  "badges": [
+    {
+      "text": "",
+      "tip": "Celeste Enjoyer"
+    },
+    {
+      "text": "",
+      "tip": "Ultrakill Grinder"
+    },
+    {
+      "text": "",
+      "tip": "Transfem"
+    }
+  ],
+  "bio": [
+    "Yo!"
+  ],
+  "typewriter": false,
+  "titles": [],
+  "links": [
+    {
+      "type": "discord",
+      "url": "discord.gg/femboii",
+      "label": "join the server"
+    },
+    {
+      "type": "steam",
+      "url": "https://steamcommunity.com/id/thatredspyy/",
+      "label": "my steam page"
+    }
+  ],
+  "linkStyle": "icons",
+  "tracks": [
+    {
+      "name": "Eye Of The Tiger Marching Band Ver."
+    },
+    {
+      "name": "Crazy Train Marching Band Ver."
+    },
+    {
+      "name": "Enter Sandman Marching Band Ver."
+    },
+    {
+      "name": "House Of The Rising Sun Marching Band Ver."
+    }
+  ],
+  "useVideoSound": false,
+  "player": "full",
+  "volume": 0.4,
+  "discordId": "385922163645087744",
+  "presence": true,
+  "discordAvatar": false,
+  "fadeIn": 0,
+  "crossfade": 1.5,
+  "showViews": true,
+  "viewsPos": "corner",
+  "glass": "classic",
+  "scrollStyle": "pages",
+  "enterOn": true,
+  "enterText": "click to enter",
+  "enterSub": "",
+  "enterStyle": "black",
+  "aboutOn": false,
+  "aboutTitle": "about me",
+  "aboutText": "",
+  "facts": [],
+  "gallery": [],
+  "galleryStyle": "grid",
+  "gallerySpeed": 4,
+  "gamesTitle": "favourite games",
+  "games": [],
+  "showStaff": false,
+  "staffTitle": "staff",
+  "embedDesc": "",
+  "animBg": "none",
+  "cardBorderStyle": "gradient",
+  "clickFx": "ripple",
+  "favsTitle": "favourites",
+  "favs": [],
+  "customTitle": "",
+  "customText": "",
+  "accent": "#c1121f",
+  "accent2": "#ff3cac",
+  "bg": "#280000",
+  "text": "#fe9ecf",
+  "muted": "#8c84a8",
+  "card": "#800000",
+  "nameFont": "Cinzel",
+  "particles": "rain",
+  "fog": true,
+  "nameEffect": "shimmer",
+  "videoTrackName": "",
+  "factsTitle": "",
+  "galleryTitle": "",
+  "_media": {
+    "avatar": "avatar.jpg",
+    "ogImage": "avatar.jpg",
+    "badges": [
+      "badges/badge-1.png",
+      "badges/badge-2.png",
+      "badges/badge-3.png"
+    ],
+    "tracks": [
+      "music/track-1.mp3",
+      "music/track-2.mp3",
+      "music/track-3.mp3",
+      "music/track-4.mp3"
+    ],
+    "bgType": "image"
+  }
+}
