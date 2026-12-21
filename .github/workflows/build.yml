@@ -25,7 +25,7 @@ jobs:
       - run: node tools/build.js --all
       - name: Commit the rebuilt pages
         run: |
-          git add -A -- '*.html'
+          git add -A -- '*.html' sitemap.xml
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
           git -c user.name="femboii build" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Rebuild pages"
           git push

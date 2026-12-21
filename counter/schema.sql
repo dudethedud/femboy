@@ -25,3 +25,12 @@ CREATE TABLE IF NOT EXISTS drafts (id TEXT PRIMARY KEY, data TEXT NOT NULL, upda
 -- shared templates: looks only (colours, fonts, effects) + optionally the sharer's live background path
 CREATE TABLE IF NOT EXISTS templates (id TEXT PRIMARY KEY, owner TEXT NOT NULL, owner_name TEXT, owner_avatar TEXT, name TEXT NOT NULL, look TEXT NOT NULL, bg TEXT, poster TEXT, bg_type TEXT, uses INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS templates_owner ON templates(owner);
+
+-- server directory (femboii.com/servers): one row per Discord server; status pending | approved | rejected | removed
+CREATE TABLE IF NOT EXISTS dir (slug TEXT PRIMARY KEY, guild TEXT NOT NULL UNIQUE, owner TEXT NOT NULL, invite TEXT NOT NULL, name TEXT, icon TEXT, banner TEXT, descr TEXT, tags TEXT,
+  members INTEGER NOT NULL DEFAULT 0, online INTEGER NOT NULL DEFAULT 0, votes INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'pending', reason TEXT,
+  featured INTEGER NOT NULL DEFAULT 0, created INTEGER, approved INTEGER, bumped INTEGER NOT NULL DEFAULT 0, counts_at INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS dir_status ON dir(status);
+CREATE INDEX IF NOT EXISTS dir_owner ON dir(owner);
+CREATE TABLE IF NOT EXISTS dir_votes (k TEXT PRIMARY KEY, day TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS dir_votes_day ON dir_votes(day);

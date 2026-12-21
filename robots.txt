@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /dashboard/admin.html
+Sitemap: https://femboii.com/sitemap.xml
