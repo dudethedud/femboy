@@ -35,7 +35,8 @@
      GET /admin/roles      POST /admin/roles {map}    POST /admin/refresh-ranks
      GET /admin/subs       GET /admin/sub?id=          GET /admin/chunk?id=&name=&i=
      GET /admin/dir        POST /admin/dir/approve {slug}  /admin/dir/reject {slug,reason}  /admin/dir/remove {slug}
-     POST /admin/dir/feature {slug,on}   POST /admin/dir/add {invite,tags,description}  (listed straight away)
+     POST /admin/dir/feature {slug,on}   POST /admin/dir/add {invite,tags,description,nobuild}  (listed straight away)
+     POST /admin/dir/preview {invites:[...]} (bulk add: looks up to 40 invites)   POST /admin/dir/rebuild (rebuild the pages once after a bulk add)
 
    Vars:    SITE, DISCORD_APP_ID, GUILD_ID, ALERT_CHANNEL_ID, ADMIN_IDS (comma separated Discord user ids)
    Secrets: TURNSTILE_SECRET, SALT, ACTION_KEY, ADMIN_KEY, DISCORD_CLIENT_SECRET, DISCORD_BOT_TOKEN
@@ -718,6 +719,26 @@ export default {
         }
         if (req.method === 'POST' && p.startsWith('/admin/dir/')) {
           const b = await body(), slug = String(b.slug || ''), now = Date.now();
+          if (p === '/admin/dir/preview') {
+            // bulk add, step 1: look each invite up so sour can see what he's adding (40 max: Workers allow 50 outside calls per request)
+            const codes = [...new Set((Array.isArray(b.invites) ? b.invites : []).map(inviteCode).filter(Boolean))].slice(0, 40);
+            const known = new Set((await DB.prepare('SELECT guild FROM dir').all()).results.map(r => r.guild));
+            const out = [];
+            for (const code of codes) {
+              let inv; try { inv = await discordApi(env, `/invites/${encodeURIComponent(code)}?with_counts=true&with_expiration=true`); } catch { out.push({ invite: code, problem: 'Discord didn\'t answer, try again' }); continue; }
+              if (!inv || !inv.guild || !ID_RE.test(String(inv.guild.id || ''))) { out.push({ invite: code, problem: 'invite doesn\'t work' }); continue; }
+              const g = inv.guild, h = x => /^(a_)?[0-9a-f]{32}$/.test(String(x || '')) ? x : null;
+              const nsfw = [1, 3].includes(Number(g.nsfw_level)) || !!g.nsfw;
+              const name = String(g.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+              out.push({ invite: code, name, members: Number(inv.approximate_member_count) || 0, online: Number(inv.approximate_presence_count) || 0,
+                icon: h(g.icon) ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.${g.icon.startsWith('a_') ? 'gif' : 'png'}?size=64` : null,
+                description: String(g.description || '').replace(/\s+/g, ' ').trim().slice(0, 400),
+                problem: nsfw ? 'marked NSFW by Discord' : known.has(String(g.id)) ? 'already in the directory' : badName(name) ? 'name has blocked words' : '',
+                expires: !!inv.expires_at });
+            }
+            return json({ servers: out });
+          }
+          if (p === '/admin/dir/rebuild') { ctx.waitUntil(startDirBuild(env)); return json({ ok: true }); }
           if (p === '/admin/dir/add') {
             const v = await checkListing(env, b, true);
             if (v.error) return json({ error: v.error }, 400);
@@ -727,7 +748,7 @@ export default {
             await DB.prepare(`INSERT INTO dir (slug, guild, owner, invite, name, icon, banner, descr, tags, members, online, votes, status, featured, created, approved, bumped, counts_at)
               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'approved', ?, ?, ?, ?, ?)`)
               .bind(s2, v.guild, owner, v.invite, v.name, v.icon, v.banner, v.descr, JSON.stringify(v.tags), v.members, v.online, b.featured ? 1 : 0, now, now, now, now).run();
-            ctx.waitUntil(startDirBuild(env));
+            if (!b.nobuild) ctx.waitUntil(startDirBuild(env));
             return json({ ok: true, slug: s2 });
           }
           const r = await DB.prepare('SELECT slug, owner, name, status FROM dir WHERE slug = ?').bind(slug).first();
