@@ -13,6 +13,7 @@ tpl.js              shared template card + mini preview (`TPL.card`, `TPL.demoCf
 <slug>.html         GENERATED page for femboii.com/<slug> (has <base href="/profiles/<slug>/"> so media paths resolve)
 og.jpg              link-preview banner for femboii.com itself (1200×630, rendered with Playwright: "soft hearts", site icon, discord.gg/femboii)
 CNAME               "femboii.com" for GitHub Pages — never delete or edit
+privacy/, terms/, tiktok/callback/, soft-pages.css   static pages for the soft hearts social-media posting app (dudethedud/bio autoposter/site/): privacy policy (+ #data-deletion), terms, and the TikTok OAuth redirect page that shows the login code (no network, strict CSP). The developer apps (Meta, Google, X, TikTok) link to these URLs: keep them working. Their names are in RESERVED
 site-config.json    API settings shared by every page (counterApi = the Worker URL, also used for submissions; turnstileSiteKey)
 favicon.ico, apple-touch-icon.png, icon-192/512.png, site.webmanifest   site icon (manga girl with a straw, chosen by sour; small sizes are a face crop); pages with an avatar use it as their tab icon instead
 dashboard/          the profile builder at femboii.com/dashboard
