@@ -25,7 +25,7 @@ function roleOf(r) { return ROLE_IDS.includes(r) ? r : 'member'; }
 
 // slugs that can never be a page (they are folders or files of the site itself)
 const RESERVED = new Set(['dashboard', 'counter', 'tools', 'profiles', 'index', '404', 'favicon', 'icon-192', 'icon-512',
-  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation', 'templates', 'tpl', 'site-nav']);
+  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation', 'templates', 'tpl', 'site-nav', 'servers', 's', 'listed']);
 
 function jsData(v) { return JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/\u2028|\u2029/g, ''); }
 const SCRIPT_END = '</' + 'script>';
@@ -295,4 +295,263 @@ ${HEAD('not found · femboii.com', 'this page does not exist')}
 `;
 }
 
-module.exports = { buildHome, build404, buildTemplates, ROLES, ROLE_IDS, roleOf, RESERVED };
+
+/* ============================================================
+   Server directory: femboii.com/servers (list, add your server, vote, bump) and
+   femboii.com/s/<slug> (one Google-friendly page per listed server).
+   The list comes live from the API (/dir); s/servers.json is a snapshot written by tools/directory.js
+   so the static html already contains every server (search engines read it without running JS).
+   ============================================================ */
+const DIR_TAG_NAMES = { femboy: 'femboy', lgbtq: 'LGBTQ+', furry: 'furry', chill: 'chill', friends: 'friends', gaming: 'gaming', art: 'art', anime: 'anime',
+  music: 'music', vc: 'voice chat', events: 'events', roleplay: 'roleplay', support: 'support', memes: 'memes' };
+const CDN = /^https:\/\/cdn\.discordapp\.com\/(icons|banners)\/\d{15,21}\/(a_)?[0-9a-f]{32}\.(png|gif)\?size=\d{2,4}$/;
+const dirSlug = s => /^[a-z0-9-]{1,48}$/.test(String(s || '')) ? s : '';
+const invCode = s => /^[a-zA-Z0-9-]{2,40}$/.test(String(s || '')) ? s : '';
+const cdn = u => CDN.test(String(u || '')) ? u : '';
+const fmtN = n => Number(n || 0).toLocaleString('en-US');
+function cleanServer(s) {
+  if (!s || !dirSlug(s.slug) || !invCode(s.invite)) return null;
+  return { slug: s.slug, name: String(s.name || s.slug).slice(0, 60), invite: s.invite, description: String(s.description || '').slice(0, 400),
+    tags: (Array.isArray(s.tags) ? s.tags : []).filter(t => DIR_TAG_NAMES[t]).slice(0, 5), members: Number(s.members) || 0, online: Number(s.online) || 0,
+    votes: Number(s.votes) || 0, featured: !!s.featured, icon: cdn(s.icon), banner: cdn(s.banner) };
+}
+const DIR_CSS = `
+.dhead h1 span{background:linear-gradient(90deg,var(--a),#FF8FB8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.trust{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;font-size:12.5px;color:var(--muted)}
+.trust span{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,179,207,.05)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 auto 22px;max-width:900px}
+.chip{font:600 12.5px Inter,sans-serif;color:var(--muted);background:rgba(255,179,207,.05);border:1px solid var(--line);padding:7px 12px;border-radius:999px;cursor:pointer}
+.chip.on{color:#fff;background:rgba(255,45,111,.22);border-color:rgba(255,45,111,.6)}
+h2.sec{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--a2);margin:6px 0 12px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:34px}
+.sv{position:relative;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line);
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);transition:transform .25s,border-color .25s,box-shadow .25s}
+.sv:hover{transform:translateY(-3px);border-color:rgba(255,45,111,.5);box-shadow:0 18px 44px -22px rgba(255,45,111,.6)}
+.sv.ft{border-color:rgba(255,45,111,.55);box-shadow:0 20px 60px -30px rgba(255,45,111,.9)}
+.sv .bn{height:84px;background:linear-gradient(120deg,rgba(255,45,111,.45),rgba(120,60,200,.35));background-size:cover;background-position:center}
+.sv .bd{padding:0 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.sv .top{display:flex;align-items:flex-end;gap:12px;margin-top:-30px}
+.sv .ic{width:64px;height:64px;border-radius:18px;flex:none;object-fit:cover;background:#2a1226;border:3px solid #170a15;display:grid;place-items:center;font-weight:800;font-size:24px;color:var(--a2)}
+.sv .nm{font-weight:800;font-size:17px;letter-spacing:-.01em;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:4px}
+.sv .nm a:hover{text-decoration:underline}
+.cnt{display:flex;gap:12px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cnt i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:#3BD671}.cnt i.m{background:#9a8a96}
+.tg{display:flex;flex-wrap:wrap;gap:5px}.tg span{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(255,45,111,.12);color:var(--a2)}
+.ds{color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.act{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.act a,.act button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:700 13.5px Inter,sans-serif;padding:10px 12px;border-radius:12px;border:0;cursor:pointer;color:#fff;background:var(--a)}
+.act .vote{flex:0 0 auto;background:rgba(255,179,207,.08);box-shadow:inset 0 0 0 1px rgba(255,179,207,.2);color:var(--text);min-width:78px}
+.act .vote.done{color:var(--a2);box-shadow:inset 0 0 0 1px rgba(255,45,111,.6)}
+.badge-ft{position:absolute;top:10px;left:10px;font:800 10.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:rgba(14,6,16,.75);color:var(--a2);border:1px solid rgba(255,45,111,.5)}
+.mine{max-width:760px;margin:0 auto 34px}.mine[hidden]{display:none}
+.mrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;flex-wrap:wrap}
+.mrow img{width:36px;height:36px;border-radius:10px}.mrow b{flex:1;min-width:120px}.mrow small{color:var(--muted)}
+.mrow button{font:600 12.5px Inter,sans-serif;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,179,207,.08);color:var(--text);cursor:pointer}
+.st{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}.st.pending{background:rgba(240,178,50,.15);color:#F0B232}.st.approved{background:rgba(59,214,113,.14);color:#3BD671}.st.rejected,.st.removed{background:rgba(255,107,122,.14);color:#FF6B7A}
+.form{width:min(560px,100%);max-height:92vh;overflow:auto;background:#170a15;border:1px solid var(--line);border-radius:20px;padding:22px}
+.form h3{font-size:20px;margin-bottom:4px}.form p{color:var(--muted);font-size:13.5px}
+.form label{display:block;font-weight:600;font-size:13px;margin:16px 0 6px}
+.form input[type=text],.form textarea{width:100%;font:500 14px Inter,sans-serif;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;outline:none}
+.form textarea{min-height:110px;resize:vertical}.form input:focus,.form textarea:focus{border-color:rgba(255,45,111,.6)}
+.form .row2{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.form .row2 button{font:700 14px Inter,sans-serif;padding:11px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(255,179,207,.08);color:var(--text);cursor:pointer}
+.form .row2 .p{background:var(--a);border-color:var(--a);color:#fff}.form .err{color:#FF6B7A;font-size:13px;min-height:1.2em;margin-top:10px}
+.form .ok{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted);margin-top:14px}.form .ok input{margin-top:3px}
+.form .n{float:right;color:var(--muted);font-weight:500}
+.static{columns:2;gap:24px;color:var(--muted);font-size:13px;max-width:760px;margin:0 auto}.static a{color:var(--a2)}
+@media (max-width:560px){.sgrid{grid-template-columns:1fr}.static{columns:1}}
+/* one server's page */
+.sp{max-width:760px;margin:0 auto}
+.sp .hero{border-radius:24px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.sp .bn{height:180px;background:linear-gradient(120deg,rgba(255,45,111,.5),rgba(120,60,200,.4));background-size:cover;background-position:center}
+.sp .in{padding:0 22px 22px}.sp .top{display:flex;align-items:flex-end;gap:16px;margin-top:-46px;flex-wrap:wrap}
+.sp .ic{width:104px;height:104px;border-radius:28px;border:4px solid #170a15;background:#2a1226;object-fit:cover;display:grid;place-items:center;font-size:40px;font-weight:800;color:var(--a2)}
+.sp h1{font-size:clamp(28px,5vw,40px);text-align:left;padding-bottom:6px}
+.sp .cnt{font-size:14px;margin:10px 0}.sp .desc{white-space:pre-line;color:var(--text);font-size:15.5px;margin:14px 0 18px}
+.sp .act a,.sp .act button{padding:13px 16px;font-size:15px}
+.box{margin-top:18px;padding:16px 18px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.box h2{font-size:14px;margin-bottom:6px}.box p{color:var(--muted);font-size:13px}.box code{display:block;margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font:12px/1.5 ui-monospace,monospace;color:var(--a2);word-break:break-all;user-select:all}
+.back{display:inline-block;color:var(--muted);font-size:13.5px;margin-bottom:16px}.back:hover{color:var(--text)}
+`;
+// shared runtime for both pages: reads #data, talks to the API, never puts text in as HTML
+const DIR_JS = String.raw`(function(){
+function $(i){return document.getElementById(i)}
+var D=JSON.parse($('data').textContent),API='',S='',ME=null,SORT='top',TAG='',ALL=D.servers||[];
+try{S=localStorage.getItem('femboii-session')||''}catch(e){}
+var CDN=/^https:\/\/cdn\.discordapp\.com\/(icons|banners)\/\d{15,21}\/(a_)?[0-9a-f]{32}\.(png|gif)\?size=\d{2,4}$/;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function fmt(n){return Number(n||0).toLocaleString('en-US')}
+function toast(t){var e=$('toast');if(!e)return;e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('show')},3200)}
+function call(path,data){return fetch(API+path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+S},body:data?JSON.stringify(data):undefined})
+  .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var e=new Error(j.error||('error '+r.status));e.status=r.status;throw e}return j})})}
+function login(){location.href=API+'/auth/login?to=servers'}
+function voted(slug){try{return localStorage.getItem('fv|'+slug+'|'+new Date().toISOString().slice(0,10))==='1'}catch(e){return false}}
+function vote(s,b){if(!S)return login();b.disabled=true;
+  call('/dir/vote',{slug:s.slug}).then(function(j){s.votes=j.votes;b.lastChild.textContent=' '+fmt(j.votes);b.classList.add('done');try{localStorage.setItem('fv|'+s.slug+'|'+new Date().toISOString().slice(0,10),'1')}catch(e){}toast('Voted for '+s.name+' ♡')})
+  .catch(function(e){if(e.status===401){S='';return login()}b.classList.toggle('done',e.status===429);toast(e.message)}).then(function(){b.disabled=false})}
+function icon(s,cls){if(CDN.test(s.icon||'')){var i=el('img',cls);i.src=s.icon;i.alt='';i.loading='lazy';i.onerror=function(){i.replaceWith(el('div',cls,(s.name.trim()[0]||'?').toUpperCase()))};return i}return el('div',cls,(s.name.trim()[0]||'?').toUpperCase())}
+function counts(s){var c=el('div','cnt'),o=el('span'),m=el('span');o.appendChild(el('i'));o.appendChild(document.createTextNode(fmt(s.online)+' online'));m.appendChild(el('i','m'));m.appendChild(document.createTextNode(fmt(s.members)+' members'));c.appendChild(o);c.appendChild(m);return c}
+function tags(s){var t=el('div','tg');(s.tags||[]).forEach(function(x){t.appendChild(el('span','',D.names[x]||x))});return t}
+function actions(s){var a=el('div','act'),j=el('a','','Join');j.href='https://discord.gg/'+encodeURIComponent(s.invite);j.target='_blank';j.rel='noopener nofollow';
+  var v=el('button','vote'+(voted(s.slug)?' done':''));v.type='button';v.title='vote (once a day)';v.appendChild(document.createTextNode('▲'));v.appendChild(document.createTextNode(' '+fmt(s.votes)));v.onclick=function(){vote(s,v)};
+  a.appendChild(j);a.appendChild(v);return a}
+function card(s){var c=el('article','sv'+(s.featured?' ft':'')),bn=el('div','bn');if(CDN.test(s.banner||''))bn.style.backgroundImage='url("'+s.banner+'")';c.appendChild(bn);
+  if(s.featured)c.appendChild(el('span','badge-ft','★ featured'));
+  var bd=el('div','bd'),top=el('div','top'),nm=el('div','nm'),a=el('a','',s.name);a.href='/s/'+s.slug;nm.appendChild(a);top.appendChild(icon(s,'ic'));top.appendChild(nm);bd.appendChild(top);
+  bd.appendChild(counts(s));bd.appendChild(tags(s));bd.appendChild(el('p','ds',s.description));bd.appendChild(actions(s));c.appendChild(bd);return c}
+function draw(){var g=$('grid');if(!g)return;var q=($('q').value||'').trim().toLowerCase();g.innerHTML='';
+  var list=ALL.filter(function(s){return (!TAG||(s.tags||[]).indexOf(TAG)>=0)&&(!q||(s.name+' '+s.description+' '+(s.tags||[]).join(' ')).toLowerCase().indexOf(q)>=0)});
+  var ft=ALL.filter(function(s){return s.featured}),fg=$('fgrid');fg.innerHTML='';$('fsec').hidden=!ft.length||!!q||!!TAG;ft.forEach(function(s){fg.appendChild(card(s))});
+  if(!list.length){g.appendChild(el('p','msg',ALL.length?'no servers match that.':'no servers listed yet. add yours!'));return}
+  list.forEach(function(s){g.appendChild(card(s))})}
+function load(){call('/dir?sort='+SORT).then(function(j){ALL=j.servers||[];draw()}).catch(function(){draw()})}
+// my listings
+function mine(){if(!S||!$('mine'))return;call('/me/servers').then(function(j){var m=$('mlist');m.innerHTML='';$('mine').hidden=!j.servers.length;
+  j.servers.forEach(function(s){var r=el('div','mrow');r.appendChild(icon(s,''));var b=el('b','',s.name);r.appendChild(b);
+    var st=el('span','st '+s.status,{pending:'waiting for review',approved:'listed',rejected:'not approved',removed:'removed'}[s.status]||s.status);r.appendChild(st);
+    if(s.reason)r.appendChild(el('small','',s.reason));
+    if(s.status==='approved'){var bu=el('button','','⬆ bump');bu.onclick=function(){bu.disabled=true;call('/me/servers/bump',{slug:s.slug}).then(function(){toast('Bumped! Your server is at the top of "bumped" ♡')}).catch(function(e){toast(e.message)}).then(function(){bu.disabled=false})};r.appendChild(bu);
+      var pg=el('a','','page');pg.href='/s/'+s.slug;pg.style.cssText='font-size:13px;color:var(--a2)';r.appendChild(pg)}
+    if(s.status!=='removed'){var ed=el('button','','edit');ed.onclick=function(){openForm(s)};r.appendChild(ed);
+      var dl=el('button','','delete');dl.onclick=function(){if(!confirm('Take '+s.name+' off femboii.com/servers?'))return;call('/me/servers/delete',{slug:s.slug}).then(function(){toast('Deleted');mine();load()}).catch(function(e){toast(e.message)})};r.appendChild(dl)}
+    m.appendChild(r)})}).catch(function(e){if(e.status===401){S='';try{localStorage.removeItem('femboii-session')}catch(x){}}})}
+// add / edit form
+var PICK=[];
+function openForm(s){if(!S)return login();var f=$('form');f.hidden=false;$('ferr').textContent='';$('finv').value=s?'discord.gg/'+s.invite:'';$('fdesc').value=s?s.description:'';$('fok').checked=!!s;
+  PICK=s?(s.tags||[]).slice():[];drawTags();count()}
+function drawTags(){var t=$('ftags');t.innerHTML='';Object.keys(D.names).forEach(function(k){var b=el('button','chip'+(PICK.indexOf(k)>=0?' on':''),D.names[k]);b.type='button';
+  b.onclick=function(){var i=PICK.indexOf(k);if(i>=0)PICK.splice(i,1);else if(PICK.length<5)PICK.push(k);else toast('Up to 5 tags');drawTags()};t.appendChild(b)})}
+function count(){$('fn').textContent=$('fdesc').value.trim().length+'/400'}
+function send(){var e=$('ferr');e.textContent='';if(!$('fok').checked){e.textContent='Please confirm your server is SFW and follows Discord\'s rules.';return}
+  var b=$('fsend');b.disabled=true;b.textContent='checking…';
+  call('/me/servers',{invite:$('finv').value,tags:PICK,description:$('fdesc').value}).then(function(){$('form').hidden=true;toast('Sent! sour checks every server by hand. You\'ll get a DM when it\'s listed ♡');mine()})
+  .catch(function(x){if(x.status===401){S='';return login()}e.textContent=x.message}).then(function(){b.disabled=false;b.textContent='Send for review'})}
+fetch('/site-config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){API=String(c.counterApi||'').replace(/\/$/,'');
+  if(!/^(https:\/\/[a-z0-9.-]+|http:\/\/localhost:\d+)$/i.test(API))return;
+  if(D.one){call('/dir/server?slug='+encodeURIComponent(D.one.slug)).then(function(j){var s=j.server;$('on').textContent=fmt(s.online);$('mem').textContent=fmt(s.members);$('vn').textContent=' '+fmt(s.votes);D.one.votes=s.votes}).catch(function(){});return}
+  load();mine()});
+if(D.one){var vb=$('vote');if(voted(D.one.slug))vb.classList.add('done');vb.onclick=function(){vote(D.one,vb)};
+  var cp=$('copy');if(cp)cp.onclick=function(){var u=location.origin+'/s/'+D.one.slug;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link copied ♡')}).catch(function(){prompt('Copy this link:',u)})}}
+else{
+  [].forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=function(){SORT=b.dataset.s;[].forEach.call(document.querySelectorAll('.tabs button'),function(x){x.classList.toggle('on',x===b)});load()}});
+  var chips=$('chips');[''].concat(Object.keys(D.names)).forEach(function(k){var b=el('button','chip'+(k===TAG?' on':''),k?D.names[k]:'all');b.type='button';b.onclick=function(){TAG=k;[].forEach.call(chips.children,function(x){x.classList.toggle('on',x===b)});draw()};chips.appendChild(b)});
+  $('q').addEventListener('input',draw);$('add').onclick=function(){openForm(null)};$('fclose').onclick=function(){$('form').hidden=true};$('fsend').onclick=send;$('fdesc').addEventListener('input',count);
+  $('form').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
+  if(/[?&]add=1/.test(location.search)&&S)openForm(null);
+  draw()}
+})();`;
+
+function serverCardStatic(s) {
+  return `<li><a href="/s/${s.slug}">${esc(s.name)}</a> · ${fmtN(s.members)} members</li>`;
+}
+function buildServers(listIn) {
+  const list = (listIn || []).map(cleanServer).filter(Boolean);
+  const data = { servers: list, names: DIR_TAG_NAMES };
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+${HEAD('femboy discord servers · femboii.com', 'find SFW femboy, LGBTQ+ and furry Discord servers. every server is checked by hand. vote for your favourites or add your own.')}
+<meta property="og:url" content="https://femboii.com/servers">
+<meta property="og:image" content="https://femboii.com/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://femboii.com/servers">
+<style>${CSS}${TPL_CSS}${DIR_CSS}</style>
+</head>
+<body>
+<nav id="sitenav"></nav>
+<div class="wrap">
+<header class="dhead">
+  <div class="kicker">femboii.com</div>
+  <h1>femboy <span>servers</span></h1>
+  <p class="sub">find a comfy discord to call home ♡ vote for your favourites, or add your own.</p>
+  <div class="ctas"><button class="join" id="add" type="button">＋ add your server</button><a class="join ghost" href="https://discord.gg/femboii" target="_blank" rel="noopener">${DISCORD}join soft hearts</a></div>
+  <div class="trust"><span>✓ every server checked by hand</span><span>✓ SFW only</span><span>✓ live member counts</span></div>
+</header>
+<section class="mine" id="mine" hidden><h2 class="sec">your servers</h2><div id="mlist"></div></section>
+<section id="fsec" hidden><h2 class="sec">★ featured</h2><div class="sgrid" id="fgrid"></div></section>
+<div class="bar"><div class="tabs"><button class="on" data-s="top">Top voted</button><button data-s="members">Biggest</button><button data-s="bumped">Bumped</button><button data-s="new">New</button></div>
+<input id="q" class="search" type="search" placeholder="search servers" autocomplete="off"></div>
+<div class="chips" id="chips"></div>
+<div class="sgrid" id="grid"></div>
+<noscript><ul class="static">${list.map(serverCardStatic).join('')}</ul></noscript>
+<footer><a href="/">home</a> · <a href="/servers">servers</a> · <a href="/templates">templates</a> · <a href="/dashboard/">make your page</a> · <a href="https://discord.gg/femboii" target="_blank" rel="noopener">discord.gg/femboii</a><br>
+only SFW servers that follow Discord's rules are listed. see something wrong? tell us in discord.gg/femboii.</footer>
+</div>
+<div class="modal" id="form" hidden><div class="form" role="dialog" aria-labelledby="ft">
+  <h3 id="ft">Add your server</h3><p>sour checks every server by hand before it's listed. you'll get a DM from the Soft Hearts bot when it's up.</p>
+  <label for="finv">Invite link <span class="n">must never expire</span></label><input id="finv" type="text" placeholder="discord.gg/yourserver" autocomplete="off" maxlength="80">
+  <label>Tags <span class="n">up to 5</span></label><div class="chips" id="ftags" style="justify-content:flex-start;margin:0"></div>
+  <label for="fdesc">Description <span class="n" id="fn">0/400</span></label><textarea id="fdesc" maxlength="400" placeholder="what makes your server special? events, vibe, who it's for…"></textarea>
+  <div class="ok"><input type="checkbox" id="fok"><label for="fok" style="margin:0;font-weight:500">My server is SFW (no NSFW channels), welcomes everyone 13+ safely, and follows Discord's rules.</label></div>
+  <p class="err" id="ferr"></p>
+  <div class="row2"><button id="fclose" type="button">Cancel</button><button class="p" id="fsend" type="button">Send for review</button></div>
+</div></div>
+<div id="toast"></div>
+<script type="application/json" id="data">${jsData(data)}${SCRIPT_END}
+<script>${DIR_JS}${SCRIPT_END}
+<script src="/site-nav.js" defer>${SCRIPT_END}
+</body>
+</html>
+`;
+}
+
+function buildServerPage(sIn, othersIn) {
+  const s = cleanServer(sIn); if (!s) return '';
+  const others = (othersIn || []).map(cleanServer).filter(x => x && x.slug !== s.slug).slice(0, 6);
+  const url = `https://femboii.com/s/${s.slug}`;
+  const tagTxt = s.tags.map(t => DIR_TAG_NAMES[t]).join(', ');
+  const desc = `${s.name}: ${tagTxt ? tagTxt + ' ' : ''}Discord server with ${fmtN(s.members)} members. ${s.description}`.replace(/\s+/g, ' ').slice(0, 155);
+  const ic = s.icon ? `<img class="ic" src="${esc(s.icon)}" alt="${esc(s.name)} icon">` : `<div class="ic">${esc((s.name.trim()[0] || '?').toUpperCase())}</div>`;
+  const bn = s.banner ? ` style="background-image:url(&quot;${esc(s.banner)}&quot;)"` : '';
+  const ld = { '@context': 'https://schema.org', '@type': 'WebPage', name: `${s.name} Discord server`, url, description: desc,
+    breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Servers', item: 'https://femboii.com/servers' }, { '@type': 'ListItem', position: 2, name: s.name, item: url }] } };
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+${HEAD(`${s.name} · Discord server · femboii.com`, desc)}
+<meta property="og:url" content="${url}">
+${s.icon ? `<meta property="og:image" content="${esc(s.icon.replace(/size=\d+$/, 'size=512'))}">` : '<meta property="og:image" content="https://femboii.com/og.jpg">'}
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="${url}">
+<script type="application/ld+json">${jsData(ld)}${SCRIPT_END}
+<style>${CSS}${TPL_CSS}${DIR_CSS}</style>
+</head>
+<body>
+<nav id="sitenav"></nav>
+<div class="wrap"><div class="sp">
+<a class="back" href="/servers">← all servers</a>
+<article class="hero"><div class="bn"${bn}></div><div class="in">
+  <div class="top">${ic}<h1>${esc(s.name)}</h1></div>
+  <div class="cnt"><span><i></i><b id="on">${fmtN(s.online)}</b> online</span><span><i class="m"></i><b id="mem">${fmtN(s.members)}</b> members</span></div>
+  <div class="tg">${s.tags.map(t => `<span>${esc(DIR_TAG_NAMES[t])}</span>`).join('')}</div>
+  <p class="desc">${esc(s.description)}</p>
+  <div class="act"><a href="https://discord.gg/${esc(s.invite)}" target="_blank" rel="noopener nofollow">Join ${esc(s.name)}</a><button class="vote" id="vote" type="button" title="vote (once a day)">▲<span id="vn"> ${fmtN(s.votes)}</span></button></div>
+</div></article>
+<div class="box"><h2>Own this server? Get more votes ♡</h2><p>Share this page in your announcements so members vote every day. Higher votes = higher on femboii.com/servers.</p>
+  <code>vote for us every day ♡ ${url}</code>
+  <p style="margin-top:12px">For a website, add the badge:</p>
+  <code>&lt;a href="${url}"&gt;&lt;img src="https://femboii.com/listed.svg" alt="Listed on femboii.com" height="32"&gt;&lt;/a&gt;</code>
+  <div class="act" style="margin-top:12px;max-width:260px"><button id="copy" type="button" class="vote" style="flex:1">copy link</button></div></div>
+${others.length ? `<h2 class="sec" style="margin-top:34px">more servers</h2><ul class="static" style="max-width:none">${others.map(serverCardStatic).join('')}</ul>` : ''}
+</div>
+<footer><a href="/servers">all servers</a> · <a href="/servers?add=1">add your server</a> · <a href="/">femboii.com</a> · <a href="https://discord.gg/femboii" target="_blank" rel="noopener">discord.gg/femboii</a><br>listings are checked by hand. member counts come from Discord.</footer>
+</div>
+<div id="toast"></div>
+<script type="application/json" id="data">${jsData({ one: { slug: s.slug, name: s.name, votes: s.votes }, names: DIR_TAG_NAMES })}${SCRIPT_END}
+<script>${DIR_JS}${SCRIPT_END}
+<script src="/site-nav.js" defer>${SCRIPT_END}
+</body>
+</html>
+`;
+}
+
+function buildSitemap(paths) {
+  const day = new Date().toISOString().slice(0, 10);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${[...new Set(paths)].map(p => `  <url><loc>https://femboii.com${esc(p)}</loc><lastmod>${day}</lastmod></url>`).join('\n')}
+</urlset>
+`;
+}
+
+module.exports = { buildHome, build404, buildTemplates, buildServers, buildServerPage, buildSitemap, cleanServer, ROLES, ROLE_IDS, roleOf, RESERVED };

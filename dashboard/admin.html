@@ -41,6 +41,16 @@
   </div>
 
   <div class="card">
+    <h2>Server directory <span class="muted" style="font-size:12px;font-weight:400">(femboii.com/servers · SFW only · pending ones first)</span> <button id="dreload" style="margin-left:8px;padding:3px 9px;font-size:12px">refresh</button></h2>
+    <table><thead><tr><th>server</th><th>members</th><th>listed by</th><th>status</th><th></th></tr></thead><tbody id="dirs"><tr><td colspan="5" class="muted">log in first</td></tr></tbody></table>
+    <details style="margin-top:12px"><summary class="muted">add a server yourself (listed straight away)</summary>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px"><input id="dInv" placeholder="invite link, e.g. discord.gg/femboii">
+        <input id="dTags" placeholder="tags, comma separated: femboy, lgbtq, furry, chill, friends, gaming, art, anime, music, vc, events, roleplay, support, memes">
+        <textarea id="dDesc" placeholder="description (30 to 400 characters)"></textarea>
+        <div class="row"><label class="muted"><input type="checkbox" id="dFt"> featured</label><button class="primary" id="dAdd">Add to the directory</button></div></div></details>
+  </div>
+
+  <div class="card">
     <h2>Old page requests <span class="muted" style="font-size:12px;font-weight:400">(names are approved automatically now; offensive ones are blocked and logged in Discord)</span></h2>
     <table><thead><tr><th>person</th><th>wants</th><th>rank</th><th>asked</th><th></th></tr></thead><tbody id="reqs"><tr><td colspan="5" class="muted">log in first</td></tr></tbody></table>
   </div>
@@ -109,6 +119,7 @@ function load(){if(!KEY)return;
       var c=document.createElement('td'),sel=document.createElement('select');sel.dataset.id=r.id;
       RANKS.forEach(function(k){var o=document.createElement('option');o.value=k==='member'?'':k;o.textContent=k==='member'?'(no rank)':k;sel.appendChild(o)});
       sel.value=MAP[r.id]||'';c.appendChild(sel);tr.appendChild(c);tb.appendChild(tr)})}).catch(function(e){err(e.message)});
+  loadDir();
   req('/admin/subs').then(function(j){var tb=$('subs');if(!j.subs.length)empty(tb,6,'nothing yet');else tb.innerHTML='';
     j.subs.forEach(function(s){var tr=document.createElement('tr');tr.appendChild(td(s.slug));tr.appendChild(td(s.role));
       var label={uploading:'uploading…',ready:'waiting for GitHub',taken:'making pull request',pr:'ready to publish',merged:'published',rejected:'rejected',failed:'failed',replaced:'replaced by newer',expired:'upload abandoned'}[s.status]||s.status;
@@ -121,6 +132,24 @@ function load(){if(!KEY)return;
       if(s.pr&&/^https:\/\/github\.com\//.test(s.pr)){var a=document.createElement('a');a.href=s.pr;a.target='_blank';a.rel='noopener';a.textContent=' pull request';c.appendChild(a)}
       tr.appendChild(c);tb.appendChild(tr)})}).catch(function(e){err(e.message)})}
 
+function loadDir(){req('/admin/dir').then(function(j){var tb=$('dirs');if(!j.servers.length){empty(tb,5,'no servers listed yet');return}tb.innerHTML='';
+  j.servers.forEach(function(s){var tr=document.createElement('tr'),c0=document.createElement('td');c0.className='person';
+    if(/^https:\/\/cdn\.discordapp\.com\//.test(s.icon||'')){var i=document.createElement('img');i.src=s.icon;i.alt='';c0.appendChild(i)}
+    var b=document.createElement('b');b.textContent=s.name;c0.appendChild(b);var inv=document.createElement('a');inv.href='https://discord.gg/'+encodeURIComponent(s.invite);inv.target='_blank';inv.rel='noopener';inv.textContent=' discord.gg/'+s.invite;c0.appendChild(inv);
+    var dd=document.createElement('div');dd.className='muted';dd.style.cssText='font-size:12px;white-space:pre-line;max-width:420px';dd.textContent=(s.tags||[]).join(' · ')+'\n'+s.description;c0.appendChild(dd);tr.appendChild(c0);
+    tr.appendChild(td(Number(s.members).toLocaleString()+' ('+Number(s.online).toLocaleString()+' on)','muted'));tr.appendChild(td(s.owner_name||s.owner,'muted'));
+    var st=td(s.status+(s.featured?' ★':''),'st-'+({pending:'requested',approved:'approved',rejected:'declined',removed:'banned'}[s.status]||''));if(s.reason)st.title=s.reason;tr.appendChild(st);
+    var c=document.createElement('td');
+    if(s.status==='pending'){c.appendChild(btn('approve',function(){actDir('/admin/dir/approve',{slug:s.slug})},'primary'));c.appendChild(document.createTextNode(' '));
+      c.appendChild(btn('reject',function(){var r=prompt('Why? (they get it in a DM; leave empty for no reason)','');if(r===null)return;actDir('/admin/dir/reject',{slug:s.slug,reason:r})}))}
+    if(s.status==='approved'){c.appendChild(btn(s.featured?'unfeature':'feature',function(){actDir('/admin/dir/feature',{slug:s.slug,on:!s.featured})}));c.appendChild(document.createTextNode(' '));
+      var pg=document.createElement('a');pg.href='/s/'+s.slug;pg.target='_blank';pg.textContent='page ';c.appendChild(pg)}
+    if(s.status!=='removed')c.appendChild(btn('remove',function(){if(confirm('Remove '+s.name+' from the directory for good? It can\'t be listed again.'))actDir('/admin/dir/remove',{slug:s.slug,reason:'removed by the site owner'})},'danger'));
+    tr.appendChild(c);tb.appendChild(tr)})}).catch(function(e){err(e.message)})}
+function actDir(path,data){err('');return req(path,data).then(loadDir).catch(function(e){err(e.message)})}
+$('dreload').onclick=loadDir;
+$('dAdd').onclick=function(){var b=this;b.disabled=true;req('/admin/dir/add',{invite:$('dInv').value,tags:$('dTags').value.split(',').map(function(t){return t.trim().toLowerCase()}).filter(Boolean),description:$('dDesc').value,featured:$('dFt').checked})
+  .then(function(){$('dInv').value='';$('dDesc').value='';loadDir()}).catch(function(e){err(e.message)}).then(function(){b.disabled=false})};
 api().then(function(a){$('loginBtn').href=a+'/auth/login?to=admin'}).catch(function(e){err(e.message)});
 $('saveKey').onclick=function(){KEY=$('key').value.trim();try{localStorage.setItem('femboii-admin',KEY)}catch(e){}load()};
 $('forget').onclick=function(){KEY='';$('key').value='';try{localStorage.removeItem('femboii-admin')}catch(e){}location.reload()};

@@ -21,10 +21,19 @@
      POST /submit/finish { id }
    Intake (the GitHub Action, Authorization: Bearer ACTION_KEY)
      GET /queue   POST /queue/take {id}   GET /queue/sub?id=   GET /queue/chunk?id=&name=&i=   POST /queue/done {id,ok,pr,msg}
+   Server directory (femboii.com/servers): SFW femboy / LGBTQ+ Discord servers, every listing reviewed by the owner
+     GET  /dir?sort=top|members|new|bumped&tag=   -> { featured:[...], servers:[...], tags:[...] }   (approved only)
+     GET  /dir/server?slug=       -> one approved listing
+     POST /dir/vote {slug}        -> once per Discord account per server per day (Authorization: Bearer <session>)
+     GET  /me/servers   POST /me/servers {invite, tags, description}   POST /me/servers/bump {slug}   POST /me/servers/delete {slug}
+     Anyone can log in for this (GET /auth/login?to=servers): people outside Soft Hearts get a 'guest' account that can
+     only list servers and vote, never make a page.
    Admin (owner: Discord login with an id in ADMIN_IDS, or Authorization: Bearer ADMIN_KEY)
      GET /admin/accounts   POST /admin/approve {id}   POST /admin/decline {id,reason}   POST /admin/ban {id}   POST /admin/unban {id}
      GET /admin/roles      POST /admin/roles {map}    POST /admin/refresh-ranks
      GET /admin/subs       GET /admin/sub?id=          GET /admin/chunk?id=&name=&i=
+     GET /admin/dir        POST /admin/dir/approve {slug}  /admin/dir/reject {slug,reason}  /admin/dir/remove {slug}
+     POST /admin/dir/feature {slug,on}   POST /admin/dir/add {invite,tags,description}  (listed straight away)
 
    Vars:    SITE, DISCORD_APP_ID, GUILD_ID, ALERT_CHANNEL_ID, ADMIN_IDS (comma separated Discord user ids)
    Secrets: TURNSTILE_SECRET, SALT, ACTION_KEY, ADMIN_KEY, DISCORD_CLIENT_SECRET, DISCORD_BOT_TOKEN
@@ -42,7 +51,7 @@ const ID_RE = /^\d{15,21}$/;
 const DAILY_CAP_PER_VISITOR = 40;
 const RANKS = ['owner', 'co-owner', 'admin', 'mod', 'helper', 'staff', 'member'];
 const RESERVED = new Set(['dashboard', 'counter', 'tools', 'profiles', 'index', '404', 'favicon', 'icon-192', 'icon-512',
-  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation', 'templates', 'tpl', 'site-nav']);
+  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation', 'templates', 'tpl', 'site-nav', 'servers', 's', 'listed', 'robots', 'sitemap']);
 
 const CHUNK = 1_398_000;                 // raw bytes per piece (a multiple of 3); as base64 that's 1,864,000 chars, under D1's 2 MB row cap
 const MB = 1048576;
@@ -253,7 +262,7 @@ export default {
       /* ---------------- Discord login ---------------- */
       if (req.method === 'GET' && p === '/auth/login') {
         if (!env.DISCORD_APP_ID || !env.DISCORD_CLIENT_SECRET) return Response.redirect(`${site}/dashboard/#error=login-off`, 302);
-        const to = url.searchParams.get('to'), dest = ['admin', 'templates', 'home'].includes(to) ? to : 'dashboard';
+        const to = url.searchParams.get('to'), dest = ['admin', 'templates', 'home', 'servers'].includes(to) ? to : 'dashboard';
         const state = randHex(16);
         await DB.prepare('INSERT INTO oauth_states (s, dest, created) VALUES (?, ?, ?)').bind(state, dest, Date.now()).run();
         const q = new URLSearchParams({ response_type: 'code', client_id: env.DISCORD_APP_ID, scope: 'identify', state,
@@ -262,7 +271,7 @@ export default {
       }
 
       if (req.method === 'GET' && p === '/auth/callback') {
-        const back = (dest, frag) => Response.redirect(`${site}${{ admin: '/dashboard/admin.html', templates: '/templates', home: '/' }[dest] || '/dashboard/'}#${frag}`, 302);
+        const back = (dest, frag) => Response.redirect(`${site}${{ admin: '/dashboard/admin.html', templates: '/templates', home: '/', servers: '/servers' }[dest] || '/dashboard/'}#${frag}`, 302);
         const state = url.searchParams.get('state') || '', code = url.searchParams.get('code') || '';
         const st = /^[0-9a-f]{32}$/.test(state) ? await DB.prepare('DELETE FROM oauth_states WHERE s = ? AND created > ? RETURNING dest').bind(state, Date.now() - 900_000).first() : null;
         if (!st) return back('dashboard', 'error=expired');
@@ -276,17 +285,94 @@ export default {
         if (!u || !ID_RE.test(String(u.id || ''))) { await logFail(env, `user ${ur.status} ${JSON.stringify(u).slice(0, 200)}`); return back(st.dest, 'error=discord'); }
         let member;
         try { member = await guildMember(env, u.id); } catch (e) { await logFail(env, `member lookup: ${e.message}`); return back(st.dest, 'error=bot'); }
-        if (!member) { await logFail(env, `not a member (or bot not in server) ${u.id}`); return back(st.dest, 'error=not-member'); }
-        const rank = await rankOf(env, u.id, member.roles);
+        // the server directory is for everyone: people outside Soft Hearts get a 'guest' account (list servers + vote only)
+        if (!member && st.dest !== 'servers') { await logFail(env, `not a member (or bot not in server) ${u.id}`); return back(st.dest, 'error=not-member'); }
+        const rank = member ? await rankOf(env, u.id, member.roles) : 'member';
         const name = String(u.global_name || u.username || '').slice(0, 40);
         const avatar = /^(a_)?[0-9a-f]{32}$/.test(String(u.avatar || '')) ? u.avatar : '';
         const now = Date.now();
-        await DB.prepare(`INSERT INTO accounts (id, name, avatar, rank, status, created, updated, starts) VALUES (?, ?, ?, ?, 'none', ?, ?, 0)
+        await DB.prepare(`INSERT INTO accounts (id, name, avatar, rank, status, created, updated, starts) VALUES (?, ?, ?, ?, ?, ?, ?, 0)
           ON CONFLICT(id) DO UPDATE SET name = excluded.name, avatar = excluded.avatar, rank = excluded.rank, updated = excluded.updated`)
-          .bind(u.id, name, avatar, rank, now, now).run();
+          .bind(u.id, name, avatar, rank, member ? 'none' : 'guest', now, now).run();
+        if (member) await DB.prepare("UPDATE accounts SET status = 'none' WHERE id = ? AND status = 'guest'").bind(u.id).run();   // joined since
         const session = randHex(32);
         await DB.prepare('INSERT INTO sessions (h, uid, expires) VALUES (?, ?, ?)').bind(await sha256('s|' + session), u.id, now + SESSION_DAYS * 86400_000).run();
         return back(st.dest, `session=${session}`);
+      }
+
+      /* ---------------- server directory (femboii.com/servers) ---------------- */
+      if (req.method === 'GET' && p === '/dir') {
+        const sort = url.searchParams.get('sort'), tag = String(url.searchParams.get('tag') || '');
+        const order = { members: 'members DESC', new: 'approved DESC', bumped: 'bumped DESC' }[sort] || 'votes DESC, members DESC';
+        const rows = (await DB.prepare(`SELECT * FROM dir WHERE status = 'approved' ORDER BY ${order} LIMIT 500`).all()).results;
+        ctx.waitUntil(refreshCounts(env, 4));   // keep member counts fresh a few at a time
+        const list = rows.map(dirPublic).filter(s => !DIR_TAGS.includes(tag) || s.tags.includes(tag));
+        return json({ featured: list.filter(s => s.featured), servers: list, tags: DIR_TAGS }, 200, 'public, max-age=60');
+      }
+      if (req.method === 'GET' && p === '/dir/server') {
+        const r = await DB.prepare("SELECT * FROM dir WHERE slug = ? AND status = 'approved'").bind(String(url.searchParams.get('slug') || '')).first();
+        return r ? json({ server: dirPublic(r) }, 200, 'public, max-age=60') : json({ error: 'not found' }, 404);
+      }
+      if (req.method === 'POST' && p === '/dir/vote') {
+        if (!allowed.includes(origin)) return json({ error: 'origin' }, 403);
+        const me = await sessionUser(env, req);
+        if (!me) return json({ error: 'Log in with Discord to vote.' }, 401);
+        if (me.status === 'banned') return json({ error: 'You can\'t vote.' }, 403);
+        const b = await body(), slug = String(b.slug || '');
+        const s = await DB.prepare("SELECT slug FROM dir WHERE slug = ? AND status = 'approved'").bind(slug).first();
+        if (!s) return json({ error: 'That server isn\'t listed.' }, 404);
+        const ins = await DB.prepare('INSERT OR IGNORE INTO dir_votes (k, day) VALUES (?, ?)').bind(`${me.id}|${slug}|${today()}`, today()).run();
+        if (!ins.meta.changes) return json({ error: 'You already voted for this server today. Come back tomorrow ♡', voted: true }, 429);
+        const r = await DB.prepare('UPDATE dir SET votes = votes + 1 WHERE slug = ? RETURNING votes').bind(slug).first();
+        if (Math.random() < 0.05) ctx.waitUntil(DB.prepare('DELETE FROM dir_votes WHERE day < ?').bind(today()).run());
+        return json({ ok: true, votes: r ? r.votes : 0 });
+      }
+      if (p.startsWith('/me/servers')) {
+        if (!allowed.includes(origin)) return json({ error: 'origin' }, 403);
+        const me = await sessionUser(env, req);
+        if (!me) return json({ error: 'Please log in again.' }, 401);
+        if (me.status === 'banned') return json({ error: 'You can\'t list servers.' }, 403);
+        if (req.method === 'GET' && p === '/me/servers') {
+          const rows = (await DB.prepare('SELECT * FROM dir WHERE owner = ? ORDER BY created DESC').bind(me.id).all()).results;
+          return json({ servers: rows.map(r => ({ ...dirPublic(r), status: r.status, reason: r.reason || null })) });
+        }
+        if (req.method === 'POST' && p === '/me/servers') {
+          const b = await body();
+          const v = await checkListing(env, b);
+          if (v.error) { if (v.flag) alert(`🚫 **${md(me.name)}** (<@${me.id}>) tried to list a server: ${md(v.flag)}`); return json({ error: v.error }, 400); }
+          const mine = await DB.prepare("SELECT COUNT(*) AS n FROM dir WHERE owner = ? AND status != 'removed'").bind(me.id).first();
+          const existing = await DB.prepare('SELECT slug, owner, status FROM dir WHERE guild = ?').bind(v.guild).first();
+          if (existing && existing.owner !== me.id) return json({ error: existing.status === 'removed' ? 'That server can\'t be listed.' : 'That server is already listed by someone else. If it\'s yours, ask in discord.gg/femboii.' }, 409);
+          if (existing && existing.status === 'removed') return json({ error: 'That server can\'t be listed.' }, 403);
+          if (!existing && mine && mine.n >= DIR_MAX_PER_USER) return json({ error: `You can list up to ${DIR_MAX_PER_USER} servers.` }, 400);
+          const now = Date.now();
+          const slug = existing ? existing.slug : await freeDirSlug(env, v.name);
+          // every new listing and every change goes to sour for review before it shows
+          await DB.prepare(`INSERT INTO dir (slug, guild, owner, invite, name, icon, banner, descr, tags, members, online, votes, status, featured, created, bumped, counts_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'pending', 0, ?, ?, ?)
+            ON CONFLICT(guild) DO UPDATE SET invite = excluded.invite, name = excluded.name, icon = excluded.icon, banner = excluded.banner, descr = excluded.descr,
+              tags = excluded.tags, members = excluded.members, online = excluded.online, status = 'pending', reason = NULL, counts_at = excluded.counts_at`)
+            .bind(slug, v.guild, me.id, v.invite, v.name, v.icon, v.banner, v.descr, JSON.stringify(v.tags), v.members, v.online, now, now, now).run();
+          alert(`📇 **${md(me.name)}** (<@${me.id}>) ${existing ? 'changed' : 'listed'} **${md(v.name)}** (${v.members.toLocaleString('en-US')} members) for femboii.com/servers. Check it: ${site}/dashboard/admin.html`);
+          return json({ ok: true, slug, status: 'pending' });
+        }
+        if (req.method === 'POST' && (p === '/me/servers/bump' || p === '/me/servers/delete')) {
+          const b = await body(), slug = String(b.slug || '');
+          const r = await DB.prepare('SELECT slug, owner, status, bumped, name FROM dir WHERE slug = ?').bind(slug).first();
+          if (!r || r.owner !== me.id) return json({ error: 'That isn\'t your listing.' }, 403);
+          if (p === '/me/servers/delete') {
+            if (r.status === 'removed') return json({ error: 'That listing was removed by the site owner.' }, 403);
+            await DB.prepare('DELETE FROM dir WHERE slug = ?').bind(slug).run();
+            if (r.status === 'approved') ctx.waitUntil(startDirBuild(env));
+            return json({ ok: true });
+          }
+          if (r.status !== 'approved') return json({ error: 'Your listing has to be approved before you can bump it.' }, 400);
+          const wait = r.bumped + BUMP_EVERY - Date.now();
+          if (wait > 0) return json({ error: `You can bump again in ${Math.ceil(wait / 3600_000)} h.`, next: r.bumped + BUMP_EVERY }, 429);
+          await DB.prepare('UPDATE dir SET bumped = ? WHERE slug = ?').bind(Date.now(), slug).run();
+          return json({ ok: true, next: Date.now() + BUMP_EVERY });
+        }
+        return json({ error: 'not found' }, 404);
       }
 
       /* ---------------- my account ---------------- */
@@ -317,7 +403,7 @@ export default {
           }
         }
         if (req.method === 'POST' && p === '/me/templates') {
-          if (me.status === 'banned') return json({ error: 'You can\'t share templates.' }, 403);
+          if (me.status === 'banned' || me.status === 'guest') return json({ error: me.status === 'guest' ? 'Join the Soft Hearts server (discord.gg/femboii) to share templates.' : 'You can\'t share templates.' }, 403);
           const b = await body();
           const name = String(b.name || '').replace(/\s+/g, ' ').trim();
           if (name.length < 2 || name.length > 32) return json({ error: 'Give your template a name (2 to 32 characters).' }, 400);
@@ -352,6 +438,7 @@ export default {
         }
         if (req.method === 'POST' && p === '/me/request') {
           if (me.status === 'banned') return json({ error: 'You can\'t make a page.' }, 403);
+          if (me.status === 'guest') return json({ error: 'Join the Soft Hearts server (discord.gg/femboii), then log in again to make a page.' }, 403);
           if (me.status === 'approved') return json({ error: 'You already have a page.' }, 400);
           const b = await body();
           const slug = String(b.slug || '').toLowerCase().trim();
@@ -604,6 +691,45 @@ export default {
           alert(`🗑️ **femboii.com/${slug}** was taken down by sour${b.ban ? ' and its owner was banned' : ''}.`);
           return json({ ok: true, removed: gone.length });
         }
+        if (req.method === 'GET' && p === '/admin/dir') {
+          const { results } = await DB.prepare("SELECT d.*, a.name AS owner_name FROM dir d LEFT JOIN accounts a ON a.id = d.owner ORDER BY CASE d.status WHEN 'pending' THEN 0 ELSE 1 END, d.created DESC LIMIT 500").all();
+          return json({ servers: results.map(r => ({ ...dirPublic(r), status: r.status, reason: r.reason, owner: r.owner, owner_name: r.owner_name || '' })) });
+        }
+        if (req.method === 'POST' && p.startsWith('/admin/dir/')) {
+          const b = await body(), slug = String(b.slug || ''), now = Date.now();
+          if (p === '/admin/dir/add') {
+            const v = await checkListing(env, b, true);
+            if (v.error) return json({ error: v.error }, 400);
+            if (await DB.prepare('SELECT slug FROM dir WHERE guild = ?').bind(v.guild).first()) return json({ error: 'That server is already in the directory.' }, 409);
+            const me = await sessionUser(env, req), owner = me ? me.id : String(env.ADMIN_IDS || '').split(',')[0].trim();
+            const s2 = await freeDirSlug(env, v.name);
+            await DB.prepare(`INSERT INTO dir (slug, guild, owner, invite, name, icon, banner, descr, tags, members, online, votes, status, featured, created, approved, bumped, counts_at)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'approved', ?, ?, ?, ?, ?)`)
+              .bind(s2, v.guild, owner, v.invite, v.name, v.icon, v.banner, v.descr, JSON.stringify(v.tags), v.members, v.online, b.featured ? 1 : 0, now, now, now, now).run();
+            ctx.waitUntil(startDirBuild(env));
+            return json({ ok: true, slug: s2 });
+          }
+          const r = await DB.prepare('SELECT slug, owner, name, status FROM dir WHERE slug = ?').bind(slug).first();
+          if (!r) return json({ error: 'No such listing.' }, 404);
+          if (p === '/admin/dir/approve') {
+            await DB.prepare("UPDATE dir SET status = 'approved', reason = NULL, approved = COALESCE(approved, ?), bumped = ? WHERE slug = ?").bind(now, now, slug).run();
+            ctx.waitUntil(startDirBuild(env));
+            ctx.waitUntil(discordDM(env, r.owner, `Your server **${md(r.name)}** is now listed on ${site}/servers ♡\nIts page: ${site}/s/${slug} (it shows up in a few minutes). Share it so people vote for you, and bump it every 6 hours.`));
+          } else if (p === '/admin/dir/reject') {
+            const why = String(b.reason || '').slice(0, 200);
+            await DB.prepare("UPDATE dir SET status = 'rejected', reason = ? WHERE slug = ?").bind(why || null, slug).run();
+            if (r.status === 'approved') ctx.waitUntil(startDirBuild(env));
+            ctx.waitUntil(discordDM(env, r.owner, `Your server **${md(r.name)}** wasn't added to ${site}/servers${why ? ': ' + why : ''}. You can fix it and send it again.`));
+          } else if (p === '/admin/dir/remove') {
+            // stays in the table as 'removed' so the same server can't simply be listed again
+            await DB.prepare("UPDATE dir SET status = 'removed', featured = 0, reason = ? WHERE slug = ?").bind(String(b.reason || '').slice(0, 200) || null, slug).run();
+            ctx.waitUntil(startDirBuild(env));
+            alert(`🗑️ **${md(r.name)}** was removed from femboii.com/servers by sour.`);
+          } else if (p === '/admin/dir/feature') {
+            await DB.prepare('UPDATE dir SET featured = ? WHERE slug = ?').bind(b.on ? 1 : 0, slug).run();
+          } else return json({ error: 'not found' }, 404);
+          return json({ ok: true });
+        }
         if (req.method === 'GET' && p === '/admin/sub') return subDetails(env, json, url.searchParams.get('id'));
         if (req.method === 'GET' && p === '/admin/chunk') return chunkResponse(env, json, url.searchParams, cors);
         return json({ error: 'not found' }, 404);
@@ -765,4 +891,76 @@ async function cleanup(env) {
     env.DB.prepare('DELETE FROM chunks WHERE sub = ?').bind(r.id),
     env.DB.prepare("UPDATE subs SET status = CASE WHEN status = 'uploading' THEN 'expired' ELSE status END, files = '[]', profile = CASE WHEN created < ? THEN '{}' ELSE profile END WHERE id = ?").bind(now - 14 * 86400_000, r.id),
   ]));
+}
+
+/* ---------------- server directory helpers ---------------- */
+const DIR_TAGS = ['femboy', 'lgbtq', 'furry', 'chill', 'friends', 'gaming', 'art', 'anime', 'music', 'vc', 'events', 'roleplay', 'support', 'memes'];
+const DIR_MAX_PER_USER = 3;
+const BUMP_EVERY = 6 * 3600_000;
+const DIR_WORKFLOW = 'directory.yml';
+// discord.gg/abc, discord.com/invite/abc, or just abc
+function inviteCode(v) {
+  const s = String(v || '').trim().replace(/^https?:\/\//i, '').replace(/^(www\.)?(discord\.gg|discord(app)?\.com\/invite)\//i, '').replace(/[?#].*$/, '').replace(/\/$/, '');
+  return /^[a-zA-Z0-9-]{2,40}$/.test(s) ? s : '';
+}
+// checks a listing: the invite must be permanent and the server SFW (Discord's own NSFW level), text clean
+async function checkListing(env, b, admin = false) {
+  const code = inviteCode(b.invite);
+  if (!code) return { error: 'Paste your server\'s invite link (like discord.gg/yourserver).' };
+  let inv;
+  try { inv = await discordApi(env, `/invites/${encodeURIComponent(code)}?with_counts=true&with_expiration=true`); } catch { return { error: 'Discord didn\'t answer. Try again in a minute.' }; }
+  if (!inv || !inv.guild || !ID_RE.test(String(inv.guild.id || ''))) return { error: 'That invite doesn\'t work. Check it hasn\'t expired.' };
+  if (inv.expires_at && !admin) return { error: 'That invite expires. Make one that never expires (Invite People → Edit invite link → Expire after: Never).' };
+  const g = inv.guild;
+  // 1 = explicit, 3 = age restricted
+  if ([1, 3].includes(Number(g.nsfw_level)) || g.nsfw) return { error: 'Only SFW servers can be listed.', flag: `NSFW server ${String(g.name || '').slice(0, 60)} (${g.id})` };
+  const name = String(g.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const descr = String(b.description || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
+  if (descr.length < 30 || descr.length > 400) return { error: 'Write a description of 30 to 400 characters.' };
+  const badN = badName(name), badD = badText(descr);
+  if (badN || badD) return { error: 'Your server name or description has words that aren\'t allowed here.', flag: `${badN || badD}: ${mask(name)}` };
+  const tags = [...new Set((Array.isArray(b.tags) ? b.tags : []).map(String))].filter(t => DIR_TAGS.includes(t)).slice(0, 5);
+  if (!tags.length) return { error: 'Pick at least one tag.' };
+  const hash = h => /^(a_)?[0-9a-f]{32}$/.test(String(h || '')) ? h : null;
+  return { invite: code, guild: String(g.id), name, descr, tags, icon: hash(g.icon), banner: hash(g.banner) || hash(g.splash),
+    members: Number(inv.approximate_member_count) || 0, online: Number(inv.approximate_presence_count) || 0 };
+}
+// the same filter as page names, but word by word over longer text
+function badText(t) {
+  for (const line of String(t).toLowerCase().split(/[\s,.!?;:()"'/]+/)) { const b = line && badName(line); if (b) return b; }
+  return badName(String(t).replace(/\s+/g, ''));
+}
+function dirPublic(r) {
+  let tags = []; try { tags = JSON.parse(r.tags || '[]'); } catch {}
+  const img = (kind, h, size) => h ? `https://cdn.discordapp.com/${kind}/${r.guild}/${h}.${h.startsWith('a_') ? 'gif' : 'png'}?size=${size}` : null;
+  return { slug: r.slug, name: r.name, invite: r.invite, description: r.descr, tags, members: r.members, online: r.online, votes: r.votes,
+    featured: !!r.featured, icon: img('icons', r.icon, 128), banner: img('banners', r.banner, 600), approved: r.approved || null, bumped: r.bumped || null };
+}
+async function freeDirSlug(env, name) {
+  const base = (String(name).replace(/(discord)?\.gg\/\S+/gi, '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40)) || 'server';
+  for (let i = 0; i < 50; i++) {
+    const s = i ? `${base.slice(0, 36)}-${i + 1}` : base;
+    if (!(await env.DB.prepare('SELECT 1 FROM dir WHERE slug = ?').bind(s).first())) return s;
+  }
+  return base.slice(0, 30) + '-' + randHex(3);
+}
+// refresh member/online counts of the stalest listings (6 h), and drop listings whose invite stopped working
+async function refreshCounts(env, n) {
+  try {
+    const { results } = await env.DB.prepare("SELECT slug, invite FROM dir WHERE status = 'approved' AND counts_at < ? ORDER BY counts_at LIMIT ?").bind(Date.now() - 6 * 3600_000, n).all();
+    for (const r of results) {
+      const inv = await discordApi(env, `/invites/${encodeURIComponent(r.invite)}?with_counts=true`).catch(() => undefined);
+      if (inv === undefined) continue;   // Discord hiccup: try again later
+      if (!inv || !inv.guild) { await env.DB.prepare("UPDATE dir SET status = 'rejected', reason = 'The invite stopped working. Send a new one.', counts_at = ? WHERE slug = ?").bind(Date.now(), r.slug).run(); continue; }
+      if ([1, 3].includes(Number(inv.guild.nsfw_level))) { await env.DB.prepare("UPDATE dir SET status = 'removed', reason = 'NSFW', counts_at = ? WHERE slug = ?").bind(Date.now(), r.slug).run(); continue; }
+      await env.DB.prepare('UPDATE dir SET members = ?, online = ?, name = ?, counts_at = ? WHERE slug = ?')
+        .bind(Number(inv.approximate_member_count) || 0, Number(inv.approximate_presence_count) || 0, String(inv.guild.name || '').slice(0, 60), Date.now(), r.slug).run();
+    }
+  } catch {}
+}
+// rebuild the Google-friendly server pages (s/<slug>.html + sitemap.xml) after a listing changes
+async function startDirBuild(env) {
+  if (!env.GITHUB_TOKEN) return;
+  try { await github(env, `/actions/workflows/${DIR_WORKFLOW}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main' }) }); }
+  catch (e) { await logFail(env, 'dir build ' + e.message); }
 }
