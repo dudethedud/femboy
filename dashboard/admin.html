@@ -15,7 +15,7 @@
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
   input,select,button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 11px}
   button{cursor:pointer;background:var(--panel2)}button.primary{background:var(--accent);border-color:var(--accent);font-weight:600}button:disabled{opacity:.5}button.danger{color:var(--danger);border-color:rgba(255,107,122,.45)}
-  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:140px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row[hidden]{display:none}.row input{flex:1;min-width:140px}
   table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:500}
   td button{padding:4px 9px;font-size:12px}
   .muted{color:var(--muted)}.err{color:var(--danger);min-height:1em}.st-pr,.st-ready,.st-merged{color:var(--ok)}.st-rejected{color:var(--muted)}.flag{color:var(--danger);font-size:12px;margin-top:4px;white-space:normal;max-width:420px}.st-failed,.st-expired{color:var(--danger)}
@@ -43,6 +43,14 @@
   <div class="card">
     <h2>Server directory <span class="muted" style="font-size:12px;font-weight:400">(femboii.com/servers · SFW only · pending ones first)</span> <button id="dreload" style="margin-left:8px;padding:3px 9px;font-size:12px">refresh</button></h2>
     <table><thead><tr><th>server</th><th>members</th><th>listed by</th><th>status</th><th></th></tr></thead><tbody id="dirs"><tr><td colspan="5" class="muted">log in first</td></tr></tbody></table>
+    <details style="margin-top:12px" open><summary class="muted">bulk add (paste many invites, check them, add them all at once)</summary>
+      <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px">
+        <textarea id="bInv" style="min-height:110px" placeholder="paste invite links, one per line (up to 40)&#10;discord.gg/femboynation4&#10;discord.gg/femboy-paradise"></textarea>
+        <input id="bTags" value="femboy, lgbtq" placeholder="tags for all of them (you can change each one below)">
+        <div class="row"><button id="bPrev">Check these invites</button><span class="muted" id="bMsg"></span></div>
+        <div id="bList"></div>
+        <div class="row" id="bGo" hidden><button class="primary" id="bAdd">Add the ticked servers</button><span class="muted">look at each server before you tick it: only SFW, 13+ safe servers.</span></div>
+      </div></details>
     <details style="margin-top:12px"><summary class="muted">add a server yourself (listed straight away)</summary>
       <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px"><input id="dInv" placeholder="invite link, e.g. discord.gg/femboii">
         <input id="dTags" placeholder="tags, comma separated: femboy, lgbtq, furry, chill, friends, gaming, art, anime, music, vc, events, roleplay, support, memes">
@@ -148,6 +156,28 @@ function loadDir(){req('/admin/dir').then(function(j){var tb=$('dirs');if(!j.ser
     tr.appendChild(c);tb.appendChild(tr)})}).catch(function(e){err(e.message)})}
 function actDir(path,data){err('');return req(path,data).then(loadDir).catch(function(e){err(e.message)})}
 $('dreload').onclick=loadDir;
+var BULK=[];
+function tagList(v){return String(v||'').split(',').map(function(t){return t.trim().toLowerCase()}).filter(Boolean)}
+$('bPrev').onclick=function(){var b=this,lines=$('bInv').value.split(/[\n,\s]+/).filter(Boolean);if(!lines.length)return;b.disabled=true;$('bMsg').textContent='checking '+Math.min(lines.length,40)+' invites…';
+  req('/admin/dir/preview',{invites:lines}).then(function(j){BULK=j.servers;drawBulk();$('bMsg').textContent=j.servers.length+' checked'}).catch(function(e){err(e.message);$('bMsg').textContent=''}).then(function(){b.disabled=false})};
+function drawBulk(){var L=$('bList');L.innerHTML='';var dt=$('bTags').value;
+  BULK.forEach(function(s,i){var row=document.createElement('div');row.style.cssText='display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line,#333);border-radius:12px;margin-bottom:8px;flex-wrap:wrap';
+    var cb=document.createElement('input');cb.type='checkbox';cb.checked=!s.problem;cb.disabled=!!s.problem;cb.style.marginTop='4px';s._cb=cb;row.appendChild(cb);
+    if(/^https:\/\/cdn\.discordapp\.com\//.test(s.icon||'')){var im=document.createElement('img');im.src=s.icon;im.alt='';im.style.cssText='width:36px;height:36px;border-radius:10px';row.appendChild(im)}
+    var col=document.createElement('div');col.style.cssText='flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px';
+    var h=document.createElement('div'),nm=document.createElement('b');nm.textContent=s.name||s.invite;h.appendChild(nm);
+    var a=document.createElement('a');a.href='https://discord.gg/'+encodeURIComponent(s.invite);a.target='_blank';a.rel='noopener';a.textContent='  discord.gg/'+s.invite;h.appendChild(a);
+    var meta=document.createElement('span');meta.className='muted';meta.textContent=s.name?'  '+Number(s.members).toLocaleString()+' members, '+Number(s.online).toLocaleString()+' online'+(s.expires?' · invite expires!':''):'';h.appendChild(meta);col.appendChild(h);
+    if(s.problem){var pr=document.createElement('div');pr.style.color='#FF6B7A';pr.textContent='✗ '+s.problem;col.appendChild(pr)}
+    else{var tg=document.createElement('input');tg.value=dt;tg.placeholder='tags';s._tags=tg;col.appendChild(tg);
+      var ds=document.createElement('textarea');ds.style.minHeight='60px';ds.value=s.description&&s.description.length>=30?s.description:((s.name||'This server')+': a friendly SFW femboy & LGBTQ+ community. Owners can log in to write their own description.');ds.maxLength=400;s._desc=ds;col.appendChild(ds)}
+    row.appendChild(col);L.appendChild(row)});
+  $('bGo').hidden=!BULK.some(function(s){return !s.problem})}
+$('bAdd').onclick=function(){var b=this,todo=BULK.filter(function(s){return !s.problem&&s._cb.checked});if(!todo.length)return;if(!confirm('Add '+todo.length+' servers to femboii.com/servers?'))return;
+  b.disabled=true;var ok=0,bad=[],i=0;
+  (function next(){if(i>=todo.length){$('bMsg').textContent='added '+ok+(bad.length?', failed: '+bad.join(' · '):'');req('/admin/dir/rebuild',{}).catch(function(){});b.disabled=false;BULK=BULK.filter(function(s){return todo.indexOf(s)<0||bad.some(function(x){return x.indexOf(s.invite)===0})});drawBulk();loadDir();return}
+    var s=todo[i++];$('bMsg').textContent='adding '+i+' of '+todo.length+'…';
+    req('/admin/dir/add',{invite:s.invite,tags:tagList(s._tags.value),description:s._desc.value,nobuild:true}).then(function(){ok++}).catch(function(e){bad.push(s.invite+': '+e.message)}).then(next)})()};
 $('dAdd').onclick=function(){var b=this;b.disabled=true;req('/admin/dir/add',{invite:$('dInv').value,tags:$('dTags').value.split(',').map(function(t){return t.trim().toLowerCase()}).filter(Boolean),description:$('dDesc').value,featured:$('dFt').checked})
   .then(function(){$('dInv').value='';$('dDesc').value='';loadDir()}).catch(function(e){err(e.message)}).then(function(){b.disabled=false})};
 api().then(function(a){$('loginBtn').href=a+'/auth/login?to=admin'}).catch(function(e){err(e.message)});
