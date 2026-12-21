@@ -144,6 +144,8 @@ h2.sec{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:upperca
 .sp .act a,.sp .act button{padding:13px 16px;font-size:15px}
 .box{margin-top:18px;padding:16px 18px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
 .box h2{font-size:14px;margin-bottom:6px}.box p{color:var(--muted);font-size:13px}.box code{display:block;margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font:12px/1.5 ui-monospace,monospace;color:var(--a2);word-break:break-all;user-select:all}
+.rep{font:600 12.5px Inter,sans-serif;color:var(--muted);background:none;border:0;cursor:pointer;padding:6px 4px}.rep:hover{color:#FF6B7A}
+.badge-ft.home{left:auto;right:10px;color:#fff;border-color:rgba(255,179,207,.4)}
 .back{display:inline-block;color:var(--muted);font-size:13.5px;margin-bottom:16px}.back:hover{color:var(--text)}
 </style>
 </head>
@@ -156,19 +158,20 @@ h2.sec{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:upperca
   <div class="cnt"><span><i></i><b id="on">322</b> online</span><span><i class="m"></i><b id="mem">1,730</b> members</span></div>
   <div class="tg"><span>femboy</span><span>LGBTQ+</span><span>furry</span><span>chill</span><span>friends</span></div>
   <p class="desc">the comfiest SFW femboy &amp; LGBTQ+ hangout ♡ weekly events, custom profile pages at femboii.com, and staff who actually care.</p>
-  <div class="act"><a href="https://discord.gg/femboii" target="_blank" rel="noopener nofollow">Join Soft Hearts ♡ .gg/femboii ⸝⸝ Femboys ⸝⸝ Furries ⸝⸝ Puppyboys</a><button class="vote" id="vote" type="button" title="vote (once a day)">▲<span id="vn"> 0</span></button></div>
+  <div class="act"><a href="https://discord.gg/femboii" target="_blank" rel="noopener nofollow">Join Soft Hearts ♡ .gg/femboii ⸝⸝ Femboys ⸝⸝ Furries ⸝⸝ Puppyboys</a><button class="vote" id="vote" type="button" title="vote (once a day)">▲<span id="vn"> 1</span></button></div>
 </div></article>
 <div class="box"><h2>Own this server? Get more votes ♡</h2><p>Share this page in your announcements so members vote every day. Higher votes = higher on femboii.com/servers.</p>
   <code>vote for us every day ♡ https://femboii.com/s/soft-hearts-femboys-furries-puppyboys</code>
   <p style="margin-top:12px">For a website, add the badge:</p>
   <code>&lt;a href="https://femboii.com/s/soft-hearts-femboys-furries-puppyboys"&gt;&lt;img src="https://femboii.com/listed.svg" alt="Listed on femboii.com" height="32"&gt;&lt;/a&gt;</code>
   <div class="act" style="margin-top:12px;max-width:260px"><button id="copy" type="button" class="vote" style="flex:1">copy link</button></div></div>
+<p style="margin-top:14px;text-align:right"><button id="report" type="button" class="rep">⚑ report this server</button></p>
 
 </div>
-<footer><a href="/servers">all servers</a> · <a href="/servers?add=1">add your server</a> · <a href="/">femboii.com</a> · <a href="https://discord.gg/femboii" target="_blank" rel="noopener">discord.gg/femboii</a><br>listings are checked by hand. member counts come from Discord.</footer>
+<footer><a href="/servers">all servers</a> · <a href="/servers?add=1">add your server</a> · <a href="/">femboii.com</a><br>listings are checked by hand. member counts come from Discord.<br>made with ♡ by <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a></footer>
 </div>
 <div id="toast"></div>
-<script type="application/json" id="data">{"one":{"slug":"soft-hearts-femboys-furries-puppyboys","name":"Soft Hearts ♡ .gg/femboii ⸝⸝ Femboys ⸝⸝ Furries ⸝⸝ Puppyboys","votes":0},"names":{"femboy":"femboy","lgbtq":"LGBTQ+","furry":"furry","chill":"chill","friends":"friends","gaming":"gaming","art":"art","anime":"anime","music":"music","vc":"voice chat","events":"events","roleplay":"roleplay","support":"support","memes":"memes"}}</script>
+<script type="application/json" id="data">{"one":{"slug":"soft-hearts-femboys-furries-puppyboys","name":"Soft Hearts ♡ .gg/femboii ⸝⸝ Femboys ⸝⸝ Furries ⸝⸝ Puppyboys","votes":1},"names":{"femboy":"femboy","lgbtq":"LGBTQ+","furry":"furry","chill":"chill","friends":"friends","gaming":"gaming","art":"art","anime":"anime","music":"music","vc":"voice chat","events":"events","roleplay":"roleplay","support":"support","memes":"memes"}}</script>
 <script>(function(){
 function $(i){return document.getElementById(i)}
 var D=JSON.parse($('data').textContent),API='',S='',ME=null,SORT='top',TAG='',ALL=D.servers||[];
@@ -190,13 +193,14 @@ function tags(s){var t=el('div','tg');(s.tags||[]).forEach(function(x){t.appendC
 function actions(s){var a=el('div','act'),j=el('a','','Join');j.href='https://discord.gg/'+encodeURIComponent(s.invite);j.target='_blank';j.rel='noopener nofollow';
   var v=el('button','vote'+(voted(s.slug)?' done':''));v.type='button';v.title='vote (once a day)';v.appendChild(document.createTextNode('▲'));v.appendChild(document.createTextNode(' '+fmt(s.votes)));v.onclick=function(){vote(s,v)};
   a.appendChild(j);a.appendChild(v);return a}
-function card(s){var c=el('article','sv'+(s.featured?' ft':'')),bn=el('div','bn');if(CDN.test(s.banner||''))bn.style.backgroundImage='url("'+s.banner+'")';c.appendChild(bn);
-  if(s.featured)c.appendChild(el('span','badge-ft','★ featured'));
+function card(s){var c=el('article','sv'+(s.top||s.featured?' ft':'')),bn=el('div','bn');if(CDN.test(s.banner||''))bn.style.backgroundImage='url("'+s.banner+'")';c.appendChild(bn);
+  if(s.top)c.appendChild(el('span','badge-ft',['','🥇','🥈','🥉'][s.top]+' #'+s.top+' this month'));else if(s.featured)c.appendChild(el('span','badge-ft','★ featured'));
+  if(s.home)c.appendChild(el('span','badge-ft home','♡ runs femboii.com'));
   var bd=el('div','bd'),top=el('div','top'),nm=el('div','nm'),a=el('a','',s.name);a.href='/s/'+s.slug;nm.appendChild(a);top.appendChild(icon(s,'ic'));top.appendChild(nm);bd.appendChild(top);
   bd.appendChild(counts(s));bd.appendChild(tags(s));bd.appendChild(el('p','ds',s.description));bd.appendChild(actions(s));c.appendChild(bd);return c}
 function draw(){var g=$('grid');if(!g)return;var q=($('q').value||'').trim().toLowerCase();g.innerHTML='';
   var list=ALL.filter(function(s){return (!TAG||(s.tags||[]).indexOf(TAG)>=0)&&(!q||(s.name+' '+s.description+' '+(s.tags||[]).join(' ')).toLowerCase().indexOf(q)>=0)});
-  var ft=ALL.filter(function(s){return s.featured}),fg=$('fgrid');fg.innerHTML='';$('fsec').hidden=!ft.length||!!q||!!TAG;ft.forEach(function(s){fg.appendChild(card(s))});
+  var ft=ALL.filter(function(s){return s.top||s.featured}).sort(function(a,b){return (a.top||9)-(b.top||9)}),fg=$('fgrid');fg.innerHTML='';$('fsec').hidden=!ft.length||!!q||!!TAG;ft.forEach(function(s){fg.appendChild(card(s))});
   if(!list.length){g.appendChild(el('p','msg',ALL.length?'no servers match that.':'no servers listed yet. add yours!'));return}
   list.forEach(function(s){g.appendChild(card(s))})}
 function load(){call('/dir?sort='+SORT).then(function(j){ALL=j.servers||[];draw()}).catch(function(){draw()})}
@@ -219,13 +223,15 @@ function drawTags(){var t=$('ftags');t.innerHTML='';Object.keys(D.names).forEach
 function count(){$('fn').textContent=$('fdesc').value.trim().length+'/400'}
 function send(){var e=$('ferr');e.textContent='';if(!$('fok').checked){e.textContent='Please confirm your server is SFW and follows Discord\'s rules.';return}
   var b=$('fsend');b.disabled=true;b.textContent='checking…';
-  call('/me/servers',{invite:$('finv').value,tags:PICK,description:$('fdesc').value}).then(function(){$('form').hidden=true;toast('Sent! sour checks every server by hand. You\'ll get a DM when it\'s listed ♡');mine()})
+  call('/me/servers',{invite:$('finv').value,tags:PICK,description:$('fdesc').value}).then(function(){$('form').hidden=true;toast('Sent! The femboii.com team checks every server by hand. You\'ll get a DM when it\'s listed ♡');mine()})
   .catch(function(x){if(x.status===401){S='';return login()}e.textContent=x.message}).then(function(){b.disabled=false;b.textContent='Send for review'})}
 fetch('/site-config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){API=String(c.counterApi||'').replace(/\/$/,'');
   if(!/^(https:\/\/[a-z0-9.-]+|http:\/\/localhost:\d+)$/i.test(API))return;
   if(D.one){call('/dir/server?slug='+encodeURIComponent(D.one.slug)).then(function(j){var s=j.server;$('on').textContent=fmt(s.online);$('mem').textContent=fmt(s.members);$('vn').textContent=' '+fmt(s.votes);D.one.votes=s.votes}).catch(function(){});return}
   load();mine()});
 if(D.one){var vb=$('vote');if(voted(D.one.slug))vb.classList.add('done');vb.onclick=function(){vote(D.one,vb)};
+  var rp=$('report');if(rp)rp.onclick=function(){var r=prompt('What\'s wrong with '+D.one.name+'? (NSFW, hateful, scam, dead invite…)','');if(r===null)return;
+    if(r.trim().length<3){toast('Say what\'s wrong in a few words.');return}rp.disabled=true;call('/dir/report',{slug:D.one.slug,reason:r}).then(function(){toast('Thanks, the team will check it.')}).catch(function(e){toast(e.message)}).then(function(){rp.disabled=false})};
   var cp=$('copy');if(cp)cp.onclick=function(){var u=location.origin+'/s/'+D.one.slug;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link copied ♡')}).catch(function(){prompt('Copy this link:',u)})}}
 else{
   [].forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=function(){SORT=b.dataset.s;[].forEach.call(document.querySelectorAll('.tabs button'),function(x){x.classList.toggle('on',x===b)});load()}});
