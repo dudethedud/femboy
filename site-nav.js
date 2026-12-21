@@ -6,7 +6,7 @@
   var compact = nav.hasAttribute('data-compact'), path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
   var here = path === '/' ? 'home' : /^\/templates\/?$/.test(path) ? 'templates' : /^\/pages\/?$/.test(path) ? 'pages' : /^\/(servers\/?|s\/.*)$/.test(path) ? 'servers' : /^\/dashboard/.test(path) ? 'build' : '';
   var css = '#sitenav{display:flex;align-items:center;gap:6px;font:600 14px/1 Inter,system-ui,sans-serif;color:#FBEFF5;position:relative;z-index:40}'
-    + '#sitenav:not(.compact){position:sticky;top:0;padding:12px max(16px,calc(50% - 540px));background:rgba(14,6,16,.72);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid rgba(255,179,207,.1)}'
+    + '#sitenav:not(.compact){position:sticky;top:0;padding:12px max(16px,calc(50% - 540px));background:rgba(14,6,16,.95);border-bottom:1px solid rgba(255,179,207,.1)}'
     + '#sitenav a{color:inherit;text-decoration:none}'
     + '#sitenav .sn-logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.02em;font-size:16px;margin-right:10px;white-space:nowrap}'
     + '#sitenav .sn-logo img{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,45,111,.35),0 0 16px rgba(255,45,111,.35)}'
