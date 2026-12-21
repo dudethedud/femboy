@@ -25,6 +25,8 @@
      GET  /dir?sort=top|members|new|bumped&tag=   -> { featured:[...], servers:[...], tags:[...] }   (approved only)
      GET  /dir/server?slug=       -> one approved listing
      POST /dir/vote {slug}        -> once per Discord account per server per day (Authorization: Bearer <session>)
+     POST /dir/report {slug, reason} -> sends a report to the alert channel (no login; once per visitor per server per day)
+     Featured row = the 3 most voted servers this month (earned) + any the owner features by hand.
      GET  /me/servers   POST /me/servers {invite, tags, description}   POST /me/servers/bump {slug}   POST /me/servers/delete {slug}
      Anyone can log in for this (GET /auth/login?to=servers): people outside Soft Hearts get a 'guest' account that can
      only list servers and vote, never make a page.
@@ -306,8 +308,15 @@ export default {
         const order = { members: 'members DESC', new: 'approved DESC', bumped: 'bumped DESC' }[sort] || 'votes DESC, members DESC';
         const rows = (await DB.prepare(`SELECT * FROM dir WHERE status = 'approved' ORDER BY ${order} LIMIT 500`).all()).results;
         ctx.waitUntil(refreshCounts(env, 4));   // keep member counts fresh a few at a time
-        const list = rows.map(dirPublic).filter(s => !DIR_TAGS.includes(tag) || s.tags.includes(tag));
-        return json({ featured: list.filter(s => s.featured), servers: list, tags: DIR_TAGS }, 200, 'public, max-age=60');
+        // this month's votes decide the top 3 (featured spots are earned, not bought)
+        const mv = (await DB.prepare(`SELECT substr(k, instr(k, '|') + 1, length(k) - instr(k, '|') - 11) AS slug, COUNT(*) AS n FROM dir_votes WHERE day >= ? GROUP BY slug`).bind(monthStart()).all()).results;
+        const month = Object.fromEntries(mv.map(r => [r.slug, r.n]));
+        const approvedSlugs = new Set(rows.map(r => r.slug));
+        const top = Object.entries(month).filter(([sl, n]) => n > 0 && approvedSlugs.has(sl)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([sl]) => sl);
+        const list = rows.map(r => ({ ...dirPublic(r), month: month[r.slug] || 0, top: top.indexOf(r.slug) + 1, home: r.guild === String(env.GUILD_ID || '') }))
+          .filter(s => !DIR_TAGS.includes(tag) || s.tags.includes(tag));
+        const featured = list.filter(s => s.top || s.featured).sort((a, b) => (a.top || 9) - (b.top || 9));
+        return json({ featured, servers: list, tags: DIR_TAGS }, 200, 'public, max-age=60');
       }
       if (req.method === 'GET' && p === '/dir/server') {
         const r = await DB.prepare("SELECT * FROM dir WHERE slug = ? AND status = 'approved'").bind(String(url.searchParams.get('slug') || '')).first();
@@ -324,8 +333,20 @@ export default {
         const ins = await DB.prepare('INSERT OR IGNORE INTO dir_votes (k, day) VALUES (?, ?)').bind(`${me.id}|${slug}|${today()}`, today()).run();
         if (!ins.meta.changes) return json({ error: 'You already voted for this server today. Come back tomorrow ♡', voted: true }, 429);
         const r = await DB.prepare('UPDATE dir SET votes = votes + 1 WHERE slug = ? RETURNING votes').bind(slug).first();
-        if (Math.random() < 0.05) ctx.waitUntil(DB.prepare('DELETE FROM dir_votes WHERE day < ?').bind(today()).run());
+        if (Math.random() < 0.05) ctx.waitUntil(DB.prepare('DELETE FROM dir_votes WHERE day < ?').bind(monthStart()).run());   // keep this month for the top 3
         return json({ ok: true, votes: r ? r.votes : 0 });
+      }
+      if (req.method === 'POST' && p === '/dir/report') {
+        if (!allowed.includes(origin)) return json({ error: 'origin' }, 403);
+        const b = await body(), slug = String(b.slug || ''), reason = String(b.reason || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+        if (reason.length < 3) return json({ error: 'Say what\'s wrong in a few words.' }, 400);
+        const s = await DB.prepare("SELECT slug, name, invite FROM dir WHERE slug = ? AND status = 'approved'").bind(slug).first();
+        if (!s) return json({ error: 'That server isn\'t listed.' }, 404);
+        // once per visitor per server per day (salted hash, no IPs kept)
+        const ip = req.headers.get('CF-Connecting-IP') || '', k = 'rp|' + await sha256(`${env.SALT || ''}|${today()}|${ip}|${slug}`);
+        const seen = await DB.prepare('INSERT OR IGNORE INTO seen (k, day) VALUES (?, ?)').bind(k, today()).run();
+        if (seen.meta.changes) alert(`🚩 **Report** for **${md(s.name)}** (${site}/s/${s.slug} · discord.gg/${md(s.invite)}): ${md(reason).slice(0, 300)}\nRemove it in ${site}/dashboard/admin.html if it breaks the rules.`);
+        return json({ ok: true });
       }
       if (p.startsWith('/me/servers')) {
         if (!allowed.includes(origin)) return json({ error: 'origin' }, 403);
@@ -898,6 +919,7 @@ const DIR_TAGS = ['femboy', 'lgbtq', 'furry', 'chill', 'friends', 'gaming', 'art
 const DIR_MAX_PER_USER = 3;
 const BUMP_EVERY = 6 * 3600_000;
 const DIR_WORKFLOW = 'directory.yml';
+const monthStart = () => today().slice(0, 8) + '01';
 // discord.gg/abc, discord.com/invite/abc, or just abc
 function inviteCode(v) {
   const s = String(v || '').trim().replace(/^https?:\/\//i, '').replace(/^(www\.)?(discord\.gg|discord(app)?\.com\/invite)\//i, '').replace(/[?#].*$/, '').replace(/\/$/, '');
