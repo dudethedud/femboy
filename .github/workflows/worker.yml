@@ -1,0 +1,96 @@
+# Deploys counter/worker.js to the Cloudflare Worker "femboii-views" whenever it changes on main
+# (so merging a PR that touches the worker ships it; no more manual deploys).
+#
+# Only the code is uploaded. The Worker's settings stay as they are:
+#   - "keep_bindings" keeps every existing plain-text variable (SITE, ADMIN_IDS, DISCORD_APP_ID, GUILD_ID,
+#     ALERT_CHANNEL_ID, ...) and every secret (TURNSTILE_SECRET, SALT, ADMIN_KEY, ACTION_KEY,
+#     DISCORD_CLIENT_SECRET, DISCORD_BOT_TOKEN, GITHUB_TOKEN) exactly as they are in Cloudflare,
+#   - the D1 binding DB -> femboii-views is declared again below.
+# The job checks the Worker's bindings before and after, and fails if any of them went missing.
+#
+# Needs the repo secret CLOUDFLARE_API_TOKEN: a Cloudflare API token with "Workers Scripts: Edit"
+# and "D1: Edit" on the account. The account id is not secret; set the repo variable
+# CLOUDFLARE_ACCOUNT_ID to override it.
+name: deploy worker
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'counter/worker.js'
+      - '.github/workflows/worker.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: worker-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '0b553f3fc5a2f7cacd8636772cfed98b' }}
+      SCRIPT: femboii-views
+      D1_ID: b0424483-a9fc-4511-903a-ba3a763551c2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the worker loads
+        run: node -e "import('./counter/worker.js').then(m => { if (!m.default || typeof m.default.fetch !== 'function') throw new Error('no default export with fetch()'); console.log('worker.js loads') })"
+      - name: Check the token is there
+        run: |
+          if [ -z "$CF_TOKEN" ]; then echo "::error::The repo secret CLOUDFLARE_API_TOKEN is missing"; exit 1; fi
+      - name: Bindings before
+        run: |
+          curl -sS --fail-with-body -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/scripts/$SCRIPT/settings" > before.json
+          python3 - <<'PY'
+          import json
+          b = json.load(open('before.json'))['result']['bindings']
+          names = sorted(f"{x['type']}:{x['name']}" for x in b)
+          print('bindings now:', ', '.join(names))
+          assert any(x['type'] == 'd1' and x['name'] == 'DB' for x in b), 'the live Worker has no D1 binding DB'
+          json.dump(names, open('before-names.json', 'w'))
+          PY
+      - name: Deploy
+        run: |
+          cat > meta.json <<EOF
+          {"main_module":"worker.js","compatibility_date":"2026-11-01",
+           "bindings":[{"type":"d1","name":"DB","id":"$D1_ID"}],
+           "keep_bindings":["secret_text","plain_text"]}
+          EOF
+          curl -sS -X PUT -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/scripts/$SCRIPT" \
+            -F "metadata=@meta.json;type=application/json" \
+            -F "worker.js=@counter/worker.js;type=application/javascript+module;filename=worker.js" > deploy.json
+          python3 - <<'PY'
+          import json, sys
+          j = json.load(open('deploy.json'))
+          if not j.get('success'):
+              print('::error::deploy failed:', json.dumps(j.get('errors')))
+              sys.exit(1)
+          print('deployed', j['result'].get('id'), j['result'].get('modified_on'))
+          PY
+      - name: Bindings after (all still there?)
+        run: |
+          curl -sS --fail-with-body -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/scripts/$SCRIPT/settings" > after.json
+          python3 - <<'PY'
+          import json, sys
+          before = set(json.load(open('before-names.json')))
+          after = {f"{x['type']}:{x['name']}" for x in json.load(open('after.json'))['result']['bindings']}
+          lost = sorted(before - after)
+          print('bindings after:', ', '.join(sorted(after)))
+          if lost:
+              print('::error::these bindings went missing:', ', '.join(lost))
+              sys.exit(1)
+          print(f'all {len(before)} bindings kept')
+          PY
+      - name: Smoke test
+        run: |
+          sleep 5
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://$SCRIPT.femboii.workers.dev/stats")
+          echo "/stats -> $code"
+          [ "$code" = 200 ]
