@@ -69,9 +69,9 @@ h1 span{color:var(--a)}
 .sub a.inl{color:var(--a2);border-bottom:1px solid rgba(255,179,207,.3)}
 .step b{display:block;margin-bottom:4px}.step p{color:var(--muted);font-size:13.5px}.step a{color:var(--a2);border-bottom:1px solid rgba(255,179,207,.3)}
 @media (max-width:700px){.steps{grid-template-columns:1fr}}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:620px;margin:0 auto 54px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:12px;max-width:620px;margin:0 auto 54px}
 .stat,.card{background:var(--card);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
-.stat{border-radius:18px;padding:16px 10px;text-align:center}
+.stat{border-radius:18px;padding:16px 10px;text-align:center}.stat[hidden]{display:none}
 .stat b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .stat span{font-size:12px;color:var(--muted);letter-spacing:.04em}
 .stat.on b{color:#3BD671}
@@ -126,8 +126,9 @@ D.pages.forEach(function(p){if(!p.discordId)return;left++;
   fetch('https://api.lanyard.rest/v1/users/'+p.discordId).then(function(r){return r.json()}).then(function(j){
     var st=j&&j.success&&j.data&&j.data.discord_status;if(['online','idle','dnd','offline'].indexOf(st)<0)return;
     var d=$('d-'+p.slug);if(d){d.className='dot '+st;d.style.display='block';d.title=st==='dnd'?'do not disturb':st}
-    if(st!=='offline')on++}).catch(function(){}).then(function(){if(--left===0)$('s-on').textContent=on})});
-if(!left)$('s-on').textContent='0';
+    if(st!=='offline')on++}).catch(function(){}).then(function(){if(--left===0)setOn(on)})});
+function setOn(n){$('s-on').textContent=n;if(!n)$('s-on').parentNode.hidden=true}
+if(!left)setOn(0);
 })();`;
 
 const FOOTER = `<footer><a href="/">home</a> · <a href="/servers">servers</a> · <a href="/pages">pages</a> · <a href="/templates">templates</a> · <a href="/dashboard/">make your page</a><br>femboii.com is run by the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> community ♡</footer>`;
@@ -547,6 +548,7 @@ function card(s){var c=el('article','sv'+(s.top||s.featured?' ft':'')),bn=el('di
 function draw(){var g=$('grid');if(!g)return;var q=($('q').value||'').trim().toLowerCase();g.innerHTML='';
   var list=ALL.filter(function(s){return (!TAG||(s.tags||[]).indexOf(TAG)>=0)&&(!q||(s.name+' '+s.description+' '+(s.tags||[]).join(' ')).toLowerCase().indexOf(q)>=0)});
   var ft=ALL.filter(function(s){return s.top||s.featured}).sort(function(a,b){return (a.top||9)-(b.top||9)}),fg=$('fgrid');fg.innerHTML='';$('fsec').hidden=!ft.length||!!q||!!TAG;ft.forEach(function(s){fg.appendChild(card(s))});
+  if(!$('fsec').hidden)list=list.filter(function(s){return !(s.top||s.featured)});
   if(!list.length){g.appendChild(el('p','msg',ALL.length?'no servers match that.':'no servers listed yet. add yours!'));return}
   list.forEach(function(s){g.appendChild(card(s))})}
 function load(){call('/dir?sort='+SORT).then(function(j){ALL=j.servers||[];draw()}).catch(function(){draw()})}

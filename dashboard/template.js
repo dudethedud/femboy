@@ -263,6 +263,7 @@ function buildPage(cfgIn, mediaIn = {}, opts = {}) {
 ${base}
 <title>${esc(displayName)}</title>
 <meta property="og:title" content="${esc(displayName)}${username ? ' — ' + esc(username) : ''}">
+<meta name="description" content="${esc(embedDesc || (displayName + "'s page on femboii.com"))}">
 <meta property="og:description" content="${esc(embedDesc)}">
 <meta name="theme-color" content="${accent}">
 <meta property="og:type" content="profile">
@@ -494,6 +495,10 @@ footer.ft{margin-top:16px;font-size:10px;letter-spacing:.3em;color:var(--muted);
 #cd,#cr{position:fixed;top:0;left:0;z-index:100;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);display:none}
 #cd{width:6px;height:6px;background:var(--a);box-shadow:0 0 10px var(--a)}#cr{width:30px;height:30px;border:1px solid rgba(var(--rgb),.6);transition:width .2s,height .2s}
 body.cur-dot-ring #cd,body.cur-dot-ring #cr{display:block}#cr.hover{width:46px;height:46px}
+.mky{position:fixed;left:12px;bottom:12px;z-index:20;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.12);font:600 11px/1 system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .8s .6s}
+body:not(.locked) .mky{opacity:.72;pointer-events:auto}.mky:hover{opacity:1}
+.mky a{color:rgba(255,255,255,.85);text-decoration:none;padding:6px 9px;border-radius:999px}.mky a:hover{color:#fff}
+.mky .mk2{background:rgba(var(--rgb),.25);box-shadow:inset 0 0 0 1px rgba(var(--rgb),.7);color:#fff}
 #ts{position:fixed;bottom:0;left:0;width:0;height:0;overflow:hidden}
 /* ---- full-screen pages + dots ---- */
 ${scrollStyle === 'pages' && hasMore ? `html{scroll-snap-type:y mandatory;scroll-behavior:smooth;scrollbar-width:none}html::-webkit-scrollbar{display:none}
@@ -693,6 +698,7 @@ ${hasMore ? (() => {
   return body + dots + viewer;
 })() : ''}
 ${tracks.length ? '<audio id="au" preload="auto"></audio>' : ''}
+${opts.preview ? '' : `<div class="mky"><a href="${esc(SITE_SETTINGS.siteUrl.replace(/\/$/, '') + '/')}">♡ femboii.com</a><a class="mk2" href="${esc(SITE_SETTINGS.siteUrl.replace(/\/$/, '') + '/dashboard/')}">make yours</a></div>`}
 <canvas id="tr"></canvas><div id="cd"></div><div id="cr"></div><div id="ts"></div>
 <script>var C=${jsData(runtime)};
 ${RUNTIME_JS}

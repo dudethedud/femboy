@@ -39,9 +39,9 @@ h1 span{color:var(--a)}
 .sub a.inl{color:var(--a2);border-bottom:1px solid rgba(255,179,207,.3)}
 .step b{display:block;margin-bottom:4px}.step p{color:var(--muted);font-size:13.5px}.step a{color:var(--a2);border-bottom:1px solid rgba(255,179,207,.3)}
 @media (max-width:700px){.steps{grid-template-columns:1fr}}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:620px;margin:0 auto 54px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:12px;max-width:620px;margin:0 auto 54px}
 .stat,.card{background:var(--card);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
-.stat{border-radius:18px;padding:16px 10px;text-align:center}
+.stat{border-radius:18px;padding:16px 10px;text-align:center}.stat[hidden]{display:none}
 .stat b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .stat span{font-size:12px;color:var(--muted);letter-spacing:.04em}
 .stat.on b{color:#3BD671}
