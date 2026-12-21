@@ -1,6 +1,7 @@
 /* ============================================================
    Site-level pages, built by tools/build.js:
-     buildHome(pages)  -> /index.html  (the staff hierarchy + live stats)
+     buildHome(pages, dir) -> /index.html (about the whole site: top servers + profile pages)
+     buildPages(pages) -> /pages.html (every profile page by rank + live stats)
      build404(pages)   -> /404.html    (sends old /slug/ links to /slug)
    Same security rules as template.js: all text through esc(), page data
    only as JSON (jsData), runtime JS is a constant string.
@@ -25,7 +26,7 @@ function roleOf(r) { return ROLE_IDS.includes(r) ? r : 'member'; }
 
 // slugs that can never be a page (they are folders or files of the site itself)
 const RESERVED = new Set(['dashboard', 'counter', 'tools', 'profiles', 'index', '404', 'favicon', 'icon-192', 'icon-512',
-  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation', 'templates', 'tpl', 'site-nav', 'servers', 's', 'listed']);
+  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation', 'templates', 'tpl', 'site-nav', 'servers', 's', 'listed', 'pages']);
 
 function jsData(v) { return JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/\u2028|\u2029/g, ''); }
 const SCRIPT_END = '</' + 'script>';
@@ -65,6 +66,7 @@ h1 span{color:var(--a)}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:820px;margin:60px auto 0}
 .step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,45,111,.18);color:var(--a2);font-weight:800;font-size:13px;margin-bottom:10px}
+.sub a.inl{color:var(--a2);border-bottom:1px solid rgba(255,179,207,.3)}
 .step b{display:block;margin-bottom:4px}.step p{color:var(--muted);font-size:13.5px}.step a{color:var(--a2);border-bottom:1px solid rgba(255,179,207,.3)}
 @media (max-width:700px){.steps{grid-template-columns:1fr}}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:620px;margin:0 auto 54px}
@@ -128,6 +130,8 @@ D.pages.forEach(function(p){if(!p.discordId)return;left++;
 if(!left)$('s-on').textContent='0';
 })();`;
 
+const FOOTER = `<footer><a href="/">home</a> · <a href="/servers">servers</a> · <a href="/pages">pages</a> · <a href="/templates">templates</a> · <a href="/dashboard/">make your page</a><br>femboii.com is run by the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> community ♡</footer>`;
+
 function cardHtml(p) {
   const nm = String(p.name || p.slug).slice(0, 40), un = String(p.username || '').slice(0, 32);
   const av = p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : `<span class="l">${esc((nm.trim()[0] || '?').toUpperCase())}</span>`;
@@ -136,7 +140,7 @@ function cardHtml(p) {
 <div class="meta"><span class="pill" data-r="1">${esc(ROLES[ROLE_IDS.indexOf(p.role)][1])}</span><span class="vw" id="v-${p.slug}">${EYE}<span></span></span></div></a>`;
 }
 
-function buildHome(pagesIn) {
+function buildPages(pagesIn) {
   const pages = pagesIn.filter(p => safeSlug(p.slug) === p.slug).map(p => Object.assign({}, p, { role: roleOf(p.role) }));
   const tiers = ROLES.map(([id, , plural], i) => {
     const list = pages.filter(p => p.role === id).sort((a, b) => String(a.name).localeCompare(String(b.name)));
@@ -147,17 +151,17 @@ function buildHome(pagesIn) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-${HEAD('soft hearts · femboii.com', 'the staff & members of soft hearts ♡ log in with discord and make your own page. discord.gg/femboii')}
-<meta property="og:url" content="https://femboii.com/">
+${HEAD('profile pages · femboii.com', 'profile pages made by the soft hearts community, grouped by rank. see who is online and make your own page.')}
+<meta property="og:url" content="https://femboii.com/pages">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="femboii.com">
 <meta property="og:image" content="https://femboii.com/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="soft hearts · femboii.com">
+<meta property="og:image:alt" content="femboii.com">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://femboii.com/og.jpg">
-<link rel="canonical" href="https://femboii.com/">
+<link rel="canonical" href="https://femboii.com/pages">
 <style>${CSS}</style>
 </head>
 <body>
@@ -165,9 +169,9 @@ ${HEAD('soft hearts · femboii.com', 'the staff & members of soft hearts ♡ log
 <div class="wrap">
 <header>
   <div class="kicker">femboii.com</div>
-  <h1>soft <span>hearts</span></h1>
-  <p class="sub">the people who keep the server running ♡</p>
-  <div class="ctas"><a class="join" href="/dashboard/">✨ make your page</a><a class="join ghost" href="/templates">🎨 browse templates</a><a class="join ghost" href="https://discord.gg/femboii" target="_blank" rel="noopener">${DISCORD}join the server</a></div>
+  <h1>profile <span>pages</span></h1>
+  <p class="sub">made by the <a class="inl" href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> community, grouped by rank ♡</p>
+  <div class="ctas"><a class="join" href="/dashboard/">✨ make your page</a><a class="join ghost" href="/templates">🎨 browse templates</a></div>
 </header>
 <div class="stats">
   <div class="stat"><b>${pages.length}</b><span>profiles</span></div>
@@ -180,7 +184,7 @@ ${pages.length ? tiers : '<p class="empty">no profiles yet</p>'}
   <div class="step"><i>2</i><b>Pick a look</b><p>Start from a <a href="/templates">community template</a> or build your own, then share it for others to use.</p></div>
   <div class="step"><i>3</i><b>Put it online</b><p>Choose your name and it goes live at femboii.com/yourname in a couple of minutes.</p></div>
 </section>
-<footer><a href="/">home</a> · <a href="/templates">templates</a> · <a href="/dashboard/">make your page</a> · <a href="https://discord.gg/femboii" target="_blank" rel="noopener">discord.gg/femboii</a><br>femboii.com ♡ soft hearts</footer>
+${FOOTER}
 </div>
 <script type="application/json" id="data">${jsData(data)}${SCRIPT_END}
 <script>${HOME_JS}${SCRIPT_END}
@@ -240,7 +244,7 @@ function buildTemplates() {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-${HEAD('templates · femboii.com', 'page looks shared by the soft hearts server ♡ pick one and make your own femboii.com page.')}
+${HEAD('templates · femboii.com', 'page looks shared by the femboii.com community ♡ pick one and make your own page.')}
 <meta property="og:url" content="https://femboii.com/templates">
 <meta property="og:image" content="https://femboii.com/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -272,6 +276,144 @@ ${HEAD('templates · femboii.com', 'page looks shared by the soft hearts server 
 }
 
 // GitHub Pages serves this for any missing path. Old links like /sour/ or /sour/anything go to /sour.
+/* ============================================================
+   Front page: about femboii.com as a whole (the server directory + profile pages).
+   Soft Hearts runs the site but is one community among the listed servers.
+   Server cards are rendered from the s/servers.json snapshot (so search engines see them)
+   and refreshed live from /dir; profile cards are sorted by live views.
+   ============================================================ */
+const HOMEX_CSS = `
+.hero{text-align:center;margin:18px 0 30px}
+.hero h1{font-size:clamp(44px,8vw,84px)}
+.hero h1 span{background:linear-gradient(90deg,var(--a),#FF8FB8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{max-width:620px;margin:16px auto 0;font-size:17px}
+.hsec{margin:46px 0 0}
+.hsec .hh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.hsec h2{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.hsec h2 small{display:block;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:3px}
+.more{font-size:13.5px;font-weight:600;color:var(--a2);white-space:nowrap}.more:hover{color:#fff}
+.hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.hc{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);transition:transform .25s,border-color .25s,box-shadow .25s;min-width:0}
+.hc:hover{transform:translateY(-3px);border-color:rgba(255,45,111,.5);box-shadow:0 18px 44px -22px rgba(255,45,111,.6)}
+.hc .ic{flex:none;width:54px;height:54px;border-radius:16px;object-fit:cover;display:grid;place-items:center;background:rgba(255,45,111,.18);color:var(--a2);font-weight:800;font-size:22px;overflow:hidden}
+.hc .bd{min-width:0;flex:1}
+.hc .t{font-weight:700;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc .c{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
+.hc .c i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3BD671;margin-right:5px;vertical-align:1px}.hc .c i.m{background:#8b7b88}
+.hc .d{font-size:13px;color:var(--muted);margin-top:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hc .g{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.hc .g span{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(255,45,111,.14);color:var(--a2)}
+.hc.add{align-items:center;border-style:dashed;border-color:rgba(255,179,207,.28);background:rgba(255,179,207,.03)}
+.hc.add .ic{background:rgba(255,179,207,.08);font-size:26px}
+.hp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.hp .card{width:auto}.hp .card[hidden]{display:none}
+.duo ol b{display:inline;margin:0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:54px}
+.duo .step{padding:22px}.duo h3{font-size:18px;font-weight:800;letter-spacing:-.01em;margin-bottom:10px}
+.duo ol{margin:0 0 16px 18px;color:var(--muted);font-size:14px;line-height:1.7}.duo ol b{color:var(--text);font-weight:600}
+.duo .join{margin-top:0}.duo .note{font-size:12.5px;color:var(--muted);margin-top:12px}
+@media (max-width:700px){.duo{grid-template-columns:1fr}.hs{grid-template-columns:1fr}.hp{grid-template-columns:1fr 1fr}}
+`;
+
+function homeServerCard(s) {
+  const ic = s.icon ? `<img class="ic" src="${esc(s.icon)}" alt="" loading="lazy">` : `<span class="ic">${esc((s.name.trim()[0] || '?').toUpperCase())}</span>`;
+  return `<a class="hc" href="/s/${s.slug}">${ic}<div class="bd"><div class="t">${esc(s.name)}</div>
+<div class="c"><span><i></i>${fmtN(s.online)} online</span><span><i class="m"></i>${fmtN(s.members)} members</span></div>
+${s.description ? `<div class="d">${esc(s.description)}</div>` : ''}<div class="g">${s.tags.slice(0, 3).map(t => `<span>${esc(DIR_TAG_NAMES[t])}</span>`).join('')}</div></div></a>`;
+}
+const ADD_CARD = '<a class="hc add" href="/servers#add"><span class="ic">+</span><div class="bd"><div class="t">add your server</div><div class="d">SFW femboy, LGBTQ+ or furry community? list it for free.</div></div></a>';
+
+const HOMEX_JS = String.raw`(function(){
+var D=JSON.parse(document.getElementById('data').textContent);
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function fmt(n){return Number(n||0).toLocaleString('en-US')}
+var CDN=/^https:\/\/cdn\.discordapp\.com\/icons\/\d{15,21}\/(a_)?[0-9a-f]{32}\.(png|gif)\?size=\d{2,4}$/;
+function scard(s){var a=el('a','hc');a.href='/s/'+encodeURIComponent(s.slug);var ic;
+  if(CDN.test(s.icon||'')){ic=el('img','ic');ic.src=s.icon;ic.alt='';ic.loading='lazy'}else ic=el('span','ic',(String(s.name||'?').trim()[0]||'?').toUpperCase());
+  a.appendChild(ic);var bd=el('div','bd');bd.appendChild(el('div','t',String(s.name||'').slice(0,60)));
+  var c=el('div','c'),o=el('span'),m=el('span');o.appendChild(el('i'));o.appendChild(document.createTextNode(fmt(s.online)+' online'));m.appendChild(el('i','m'));m.appendChild(document.createTextNode(fmt(s.members)+' members'));c.appendChild(o);c.appendChild(m);bd.appendChild(c);
+  if(s.description)bd.appendChild(el('div','d',String(s.description).slice(0,400)));
+  var g=el('div','g');(s.tags||[]).slice(0,3).forEach(function(t){if(D.names[t])g.appendChild(el('span','',D.names[t]))});bd.appendChild(g);a.appendChild(bd);return a}
+fetch('/site-config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(cf){
+  var api=String(cf.counterApi||'').replace(/\/$/,'');if(!/^(https:\/\/[a-z0-9.-]+|http:\/\/localhost:\d+)$/i.test(api))return;
+  fetch(api+'/dir?sort=top').then(function(r){return r.json()}).then(function(j){var L=(j&&j.servers)||[];if(!L.length)return;
+    $('s-srv').textContent=fmt(L.length);var g=$('hsrv'),add=g.querySelector('.add');g.innerHTML='';
+    L.filter(function(s){return /^[a-z0-9-]{1,48}$/.test(s.slug||'')}).slice(0,6).forEach(function(s){g.appendChild(scard(s))});if(L.length<6&&add)g.appendChild(add)}).catch(function(){});
+  fetch(api+'/stats').then(function(r){return r.json()}).then(function(j){var v=(j&&j.views)||{},R=(j&&j.ranks)||{},tot=0,row=$('hpro');
+    D.pages.forEach(function(p){var n=Number(v[p.slug])||0;tot+=n;var e=$('v-'+p.slug);if(e){e.querySelector('span').textContent=fmt(n);e.style.display='inline-flex'}});
+    $('s-views').textContent=fmt(tot);
+    var cards=[].slice.call(row.querySelectorAll('.card'));cards.sort(function(a,b){return (Number(v[b.dataset.s])||0)-(Number(v[a.dataset.s])||0)});
+    cards.forEach(function(c,i){c.hidden=i>=8;row.appendChild(c)})}).catch(function(){})}).catch(function(){});
+})();`;
+
+function homeProfileCard(p) {
+  const nm = String(p.name || p.slug).slice(0, 40), un = String(p.username || '').slice(0, 32);
+  const av = p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : `<span class="l">${esc((nm.trim()[0] || '?').toUpperCase())}</span>`;
+  return `<a class="card" data-s="${p.slug}" href="/${p.slug}"><div class="av">${av}</div><div class="nm">${esc(nm)}</div>${un ? `<div class="un">${esc(un)}</div>` : ''}
+<div class="meta"><span class="vw" id="v-${p.slug}">${EYE}<span></span></span></div></a>`;
+}
+
+function buildHome(pagesIn, dirIn) {
+  const pages = pagesIn.filter(p => safeSlug(p.slug) === p.slug).map(p => Object.assign({}, p, { role: roleOf(p.role) }))
+    .sort((a, b) => ROLE_IDS.indexOf(a.role) - ROLE_IDS.indexOf(b.role) || String(a.name).localeCompare(String(b.name)));
+  const dir = (dirIn || []).map(cleanServer).filter(Boolean).sort((a, b) => b.votes - a.votes || b.members - a.members);
+  const data = { pages: pages.map(p => ({ slug: p.slug })), names: DIR_TAG_NAMES };
+  const desc = 'find SFW femboy, LGBTQ+ and furry Discord servers, checked by hand ♡ vote for your favourites, add your own, or make a profile page.';
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+${HEAD('femboii.com · femboy discord servers & profile pages', desc)}
+<meta property="og:url" content="https://femboii.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="femboii.com">
+<meta property="og:image" content="https://femboii.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="femboii.com · femboy discord servers">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://femboii.com/og.jpg">
+<link rel="canonical" href="https://femboii.com/">
+<script type="application/ld+json">${jsData({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'femboii.com', url: 'https://femboii.com/', description: desc })}${SCRIPT_END}
+<style>${CSS}${HOMEX_CSS}</style>
+</head>
+<body>
+<nav id="sitenav"></nav>
+<div class="wrap">
+<header class="hero">
+  <div class="kicker">femboii.com</div>
+  <h1>find your <span>people</span></h1>
+  <p class="sub">SFW femboy, LGBTQ+ and furry Discord servers, every one checked by hand ♡ plus profile pages you can make yourself.</p>
+  <div class="ctas"><a class="join" href="/servers">browse servers</a><a class="join ghost" href="/servers#add">+ add your server</a><a class="join ghost" href="/dashboard/">✨ make your page</a></div>
+</header>
+<div class="stats">
+  <div class="stat"><b id="s-srv">${dir.length}</b><span>servers listed</span></div>
+  <div class="stat"><b>${pages.length}</b><span>profile pages</span></div>
+  <div class="stat"><b id="s-views">—</b><span>page views</span></div>
+</div>
+<section class="hsec">
+  <div class="hh"><h2>top servers<small>voted by the community this month</small></h2><a class="more" href="/servers">all servers →</a></div>
+  <div class="hs" id="hsrv">${dir.slice(0, 6).map(homeServerCard).join('')}${dir.length < 6 ? ADD_CARD : ''}</div>
+</section>
+<section class="hsec">
+  <div class="hh"><h2>profile pages<small>the most viewed pages right now</small></h2><a class="more" href="/pages">all pages →</a></div>
+  <div class="hp row" id="hpro">${pages.map((p, i) => homeProfileCard(p).replace('<a class="card"', `<a class="card"${i >= 8 ? ' hidden' : ''}`)).join('')}</div>
+</section>
+<section class="duo">
+  <div class="step"><h3>run a server?</h3><ol><li><b>Log in with Discord</b>, anyone can.</li><li><b>Paste your invite</b>, pick tags and write a short description.</li><li><b>We check it by hand</b>, then members can vote it up the list.</li></ol>
+    <a class="join" href="/servers#add">+ add your server</a><p class="note">SFW servers only. Free, no bots to add.</p></div>
+  <div class="step"><h3>want your own page?</h3><ol><li><b>Log in with Discord</b>, your work saves as you go.</li><li><b>Pick a look</b> from <a href="/templates" style="color:var(--a2)">community templates</a> or build your own.</li><li><b>Put it online</b> at femboii.com/yourname.</li></ol>
+    <a class="join ghost" href="/dashboard/">✨ make your page</a><p class="note">Profile pages are open to members of <a href="https://discord.gg/femboii" target="_blank" rel="noopener" style="color:var(--a2)">soft hearts</a> for now.</p></div>
+</section>
+${FOOTER}
+</div>
+<script type="application/json" id="data">${jsData(data)}${SCRIPT_END}
+<script>${HOMEX_JS}${SCRIPT_END}
+<script src="/site-nav.js" defer>${SCRIPT_END}
+</body>
+</html>
+`;
+}
+
 function build404(pagesIn) {
   const slugs = pagesIn.map(p => safeSlug(p.slug)).filter(Boolean);
   const js = String.raw`(function(){var S=JSON.parse(document.getElementById('data').textContent);
@@ -440,7 +582,7 @@ if(D.one){var vb=$('vote');if(voted(D.one.slug))vb.classList.add('done');vb.oncl
 else{
   [].forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=function(){SORT=b.dataset.s;[].forEach.call(document.querySelectorAll('.tabs button'),function(x){x.classList.toggle('on',x===b)});load()}});
   var chips=$('chips');[''].concat(Object.keys(D.names)).forEach(function(k){var b=el('button','chip'+(k===TAG?' on':''),k?D.names[k]:'all');b.type='button';b.onclick=function(){TAG=k;[].forEach.call(chips.children,function(x){x.classList.toggle('on',x===b)});draw()};chips.appendChild(b)});
-  $('q').addEventListener('input',draw);$('add').onclick=function(){openForm(null)};$('fclose').onclick=function(){$('form').hidden=true};$('fsend').onclick=send;$('fdesc').addEventListener('input',count);
+  $('q').addEventListener('input',draw);$('add').onclick=function(){openForm(null)};if(location.hash==='#add'&&S)setTimeout(function(){openForm(null)},300);$('fclose').onclick=function(){$('form').hidden=true};$('fsend').onclick=send;$('fdesc').addEventListener('input',count);
   $('form').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
   if(/[?&]add=1/.test(location.search)&&S)openForm(null);
   draw()}
@@ -560,4 +702,4 @@ ${[...new Set(paths)].map(p => `  <url><loc>https://femboii.com${esc(p)}</loc><l
 `;
 }
 
-module.exports = { buildHome, build404, buildTemplates, buildServers, buildServerPage, buildSitemap, cleanServer, ROLES, ROLE_IDS, roleOf, RESERVED };
+module.exports = { buildHome, buildPages, build404, buildTemplates, buildServers, buildServerPage, buildSitemap, cleanServer, ROLES, ROLE_IDS, roleOf, RESERVED };

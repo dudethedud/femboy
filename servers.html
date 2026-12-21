@@ -39,6 +39,7 @@ h1 span{color:var(--a)}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:820px;margin:60px auto 0}
 .step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,45,111,.18);color:var(--a2);font-weight:800;font-size:13px;margin-bottom:10px}
+.sub a.inl{color:var(--a2);border-bottom:1px solid rgba(255,179,207,.3)}
 .step b{display:block;margin-bottom:4px}.step p{color:var(--muted);font-size:13.5px}.step a{color:var(--a2);border-bottom:1px solid rgba(255,179,207,.3)}
 @media (max-width:700px){.steps{grid-template-columns:1fr}}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:620px;margin:0 auto 54px}
@@ -243,7 +244,7 @@ if(D.one){var vb=$('vote');if(voted(D.one.slug))vb.classList.add('done');vb.oncl
 else{
   [].forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=function(){SORT=b.dataset.s;[].forEach.call(document.querySelectorAll('.tabs button'),function(x){x.classList.toggle('on',x===b)});load()}});
   var chips=$('chips');[''].concat(Object.keys(D.names)).forEach(function(k){var b=el('button','chip'+(k===TAG?' on':''),k?D.names[k]:'all');b.type='button';b.onclick=function(){TAG=k;[].forEach.call(chips.children,function(x){x.classList.toggle('on',x===b)});draw()};chips.appendChild(b)});
-  $('q').addEventListener('input',draw);$('add').onclick=function(){openForm(null)};$('fclose').onclick=function(){$('form').hidden=true};$('fsend').onclick=send;$('fdesc').addEventListener('input',count);
+  $('q').addEventListener('input',draw);$('add').onclick=function(){openForm(null)};if(location.hash==='#add'&&S)setTimeout(function(){openForm(null)},300);$('fclose').onclick=function(){$('form').hidden=true};$('fsend').onclick=send;$('fdesc').addEventListener('input',count);
   $('form').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
   if(/[?&]add=1/.test(location.search)&&S)openForm(null);
   draw()}
