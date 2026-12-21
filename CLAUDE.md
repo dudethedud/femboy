@@ -22,7 +22,7 @@ dashboard/          the profile builder at femboii.com/dashboard
 tools/build.js      build every <slug>.html, index.html and 404.html from profiles/
 tools/site.js       front page + 404 generators, ROLES (rank order), RESERVED slugs
 tools/intake.js     run by the submissions workflow: submission -> checked + ffmpeg-compressed files -> PR
-.github/workflows/  submissions.yml (every 10 min: new submissions -> PRs), build.yml (rebuild pages on push to main)
+.github/workflows/  submissions.yml (every 10 min: new submissions -> PRs), build.yml (rebuild pages on push to main), worker.yml (deploy counter/worker.js to Cloudflare on push to main)
 counter/            Cloudflare Worker + D1: view counter AND submission API (worker.js, schema.sql, SETUP.md)
 profiles/<slug>/    one folder per profile page (source; no html in here)
   profile.json        all settings for the page + "_media" map of its files + "_role" (rank at submission time; the live rank comes from the API)
@@ -87,7 +87,7 @@ More options: `animBg` (aurora, gradient, lava, starfield, matrix, grid; only us
 - Keep the whole repo well under GitHub Pages' ~1 GB.
 
 ## API (view counter + submissions)
-`counter/worker.js`, deployed as Worker `femboii-views` at https://femboii-views.femboii.workers.dev with D1 database `femboii-views` (binding `DB`). Counts once per visitor per page per day, only after the enter click and a passed human check; stores no IPs (salted daily hash). `/stats` feeds the front page. Pages read `/site-config.json` at runtime. Setup and redeploy: `counter/SETUP.md`.
+`counter/worker.js`, deployed as Worker `femboii-views` at https://femboii-views.femboii.workers.dev with D1 database `femboii-views` (binding `DB`). Counts once per visitor per page per day, only after the enter click and a passed human check; stores no IPs (salted daily hash). `/stats` feeds the front page. Pages read `/site-config.json` at runtime. Setup: `counter/SETUP.md`. **Deploys are automatic:** `.github/workflows/worker.yml` uploads `counter/worker.js` whenever it changes on main (or by hand: Actions → deploy worker → Run), using the repo secret `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit + D1: Edit). It only sends the code + the D1 binding with `keep_bindings: ["secret_text","plain_text"]`, checks the bindings before/after (fails if any went missing) and smoke-tests `/stats`. Variables and secrets are still managed in Cloudflare, never in the repo.
 Discord: vars `DISCORD_APP_ID`, `GUILD_ID`, `ALERT_CHANNEL_ID`, `ADMIN_IDS` (sour = 341125634682257409); OAuth redirect `https://femboii-views.femboii.workers.dev/auth/callback`. Sessions are random tokens kept in the visitor's localStorage (hashed in D1), not cookies, because the API is on another domain.
 **Secrets (`TURNSTILE_SECRET`, `SALT`, `ADMIN_KEY`, `ACTION_KEY`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN`, `GITHUB_TOKEN` = fine-grained PAT for this repo only with Actions/Contents/Pull requests read+write) live only in Cloudflare (and `ACTION_KEY` also as a GitHub Actions repo secret) — never commit them.** The repo is public. When redeploying the worker through the API, pass `keep_bindings: ["secret_text","plain_text"]` so the secrets and Discord vars survive.
 
