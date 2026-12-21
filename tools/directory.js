@@ -42,7 +42,7 @@ async function main() {
 }
 function writeSitemap(list) {
   const profiles = fs.existsSync(path.join(ROOT, 'profiles')) ? fs.readdirSync(path.join(ROOT, 'profiles')).filter(d => fs.existsSync(path.join(ROOT, `${d}.html`))) : [];
-  fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), S.buildSitemap(['/', '/servers', '/templates', ...list.map(s => `/s/${s.slug}`), ...profiles.map(d => `/${d}`)]));
+  fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), S.buildSitemap(['/', '/servers', '/pages', '/templates', ...list.map(s => `/s/${s.slug}`), ...profiles.map(d => `/${d}`)]));
 }
 module.exports = { writeSitemap };
 if (require.main === module) main().catch(e => { console.error('✗ ' + e.message); process.exit(1); });

@@ -4,7 +4,7 @@
 (function () {
   var nav = document.getElementById('sitenav'); if (!nav) return;
   var compact = nav.hasAttribute('data-compact'), path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
-  var here = path === '/' ? 'home' : /^\/templates\/?$/.test(path) ? 'templates' : /^\/(servers\/?|s\/.*)$/.test(path) ? 'servers' : /^\/dashboard/.test(path) ? 'build' : '';
+  var here = path === '/' ? 'home' : /^\/templates\/?$/.test(path) ? 'templates' : /^\/pages\/?$/.test(path) ? 'pages' : /^\/(servers\/?|s\/.*)$/.test(path) ? 'servers' : /^\/dashboard/.test(path) ? 'build' : '';
   var css = '#sitenav{display:flex;align-items:center;gap:6px;font:600 14px/1 Inter,system-ui,sans-serif;color:#FBEFF5;position:relative;z-index:40}'
     + '#sitenav:not(.compact){position:sticky;top:0;padding:12px max(16px,calc(50% - 540px));background:rgba(14,6,16,.72);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid rgba(255,179,207,.1)}'
     + '#sitenav a{color:inherit;text-decoration:none}'
@@ -31,8 +31,7 @@
   var logo = el('a', 'sn-logo'); logo.href = '/'; var li = el('img'); li.src = '/icon-192.png'; li.alt = ''; logo.appendChild(li);
   var lt = el('span'); lt.appendChild(document.createTextNode('femboii')); lt.appendChild(el('b', '', '.com')); logo.appendChild(lt); nav.appendChild(logo);
   var links = el('div', 'sn-links');
-  links.appendChild(link('/', 'Home', 'home')); links.appendChild(link('/servers', 'Servers', 'servers')); links.appendChild(link('/templates', 'Templates', 'templates')); links.appendChild(link('/dashboard/', 'Make your page', 'build'));
-  if (!compact) { var dj = link('https://discord.gg/femboii', 'Discord', ''); dj.target = '_blank'; dj.rel = 'noopener'; links.appendChild(dj); }
+  links.appendChild(link('/', 'Home', 'home')); links.appendChild(link('/servers', 'Servers', 'servers')); links.appendChild(link('/pages', 'Pages', 'pages')); links.appendChild(link('/templates', 'Templates', 'templates')); links.appendChild(link('/dashboard/', 'Make your page', 'build'));
   nav.appendChild(links);
   if (compact) return;
   var right = el('div', 'sn-right'); nav.appendChild(right);
