@@ -83,6 +83,13 @@ h2.big{font-size:clamp(34px,4.4vw,52px);line-height:1.1;letter-spacing:-.025em}
 .b2{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;padding-left:0;padding-right:0;margin-top:24px}
 .b2 h2{margin-bottom:24px}
 .small{font-size:15px;color:var(--ink-soft)}
+.art{margin:32px 0 64px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.art > a{display:block;height:360px;border-radius:8px;overflow:hidden;background:var(--paper-deep)}
+.art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.art > a:hover img{transform:scale(1.02)}
+.art figcaption{grid-column:1/-1;margin-top:8px;font-size:14px;color:var(--ink-soft)}
+.art figcaption a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+@media (max-width:860px){.art{grid-template-columns:repeat(2,minmax(0,1fr))}.art > a{height:240px}.art > a:nth-of-type(3){grid-column:1/-1;height:200px}}
 .shot{margin:0}
 .shot a{display:block;border-radius:6px;overflow:hidden;background:var(--ink);aspect-ratio:1200/630}
 .shot img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
@@ -131,6 +138,10 @@ footer .cr a{text-decoration:underline;text-underline-offset:3px}
     <a class="tl" href="/servers">See every server</a>
   </aside>
 </section>
+<figure class="art" id="art"><a href="/sour"><img src="/profiles/sour/poster.jpg" alt="" decoding="async"></a><a href="/lilythium"><img src="/profiles/lilythium/background.gif" alt="" decoding="async"></a><a href="/lilith"><img src="/profiles/lilith/background.jpg" alt="" decoding="async"></a><figcaption>Backgrounds from <a href="/sour">sour_salty</a>, <a href="/lilythium">Lilythium</a>, <a href="/lilith">Lillith &lt;3</a>. A new mix every visit.</figcaption></figure>
+<script>(function(){var A=[{"slug":"sour","name":"sour_salty","img":"/profiles/sour/poster.jpg"},{"slug":"lilythium","name":"Lilythium","img":"/profiles/lilythium/background.gif"},{"slug":"lilith","name":"Lillith \u003c3","img":"/profiles/lilith/background.jpg"},{"slug":"miz","name":"morďor","img":"/profiles/miz/background.jpg"},{"slug":"snvnt","name":"Znvnt","img":"/profiles/snvnt/background.jpg"},{"slug":"crown","name":"CR0WNED_REAPER","img":"/profiles/crown/background.jpg"},{"slug":"equlipsi","name":"Eclipse","img":"/profiles/equlipsi/background.jpg"},{"slug":"higamingyt","name":"HiGamingYT","img":"/profiles/higamingyt/background.gif"},{"slug":"kumo","name":"Kumo :p","img":"/profiles/kumo/background.jpg"}],f=document.getElementById('art');if(!f)return;for(var i=A.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=A[i];A[i]=A[j];A[j]=t}
+var ls=f.querySelectorAll(':scope > a'),c=f.querySelector('figcaption');c.textContent='Backgrounds from ';
+for(var k=0;k<ls.length;k++){ls[k].href='/'+A[k].slug;ls[k].firstChild.src=A[k].img;var l=document.createElement('a');l.href='/'+A[k].slug;l.textContent=A[k].name;c.appendChild(l);c.appendChild(document.createTextNode(k<ls.length-2?', ':k===ls.length-2?' and ':'. A new mix every visit.'))}})();</script>
 <p class="tags">Looking for something in particular? Try <a href="/servers?tag=femboy">femboy</a>, <a href="/servers?tag=lgbtq">LGBTQ+</a>, <a href="/servers?tag=furry">furry</a>, <a href="/servers?tag=chill">chill</a>, <a href="/servers?tag=friends">friends</a>, <a href="/servers?tag=gaming">gaming</a>, <a href="/servers?tag=art">art</a>, <a href="/servers?tag=anime">anime</a> or <a href="/servers?tag=music">music</a>.</p>
 <section class="ppl">
   <div class="ph"><h2 class="big">Pages people made</h2><a class="tl" href="/pages">All 15 pages</a></div>

@@ -31,6 +31,8 @@ const ALL = exists.filter(d => !bad(d)).map(d => {
     const c = JSON.parse(fs.readFileSync(path.join(PROFILES, d, 'profile.json'), 'utf8')), av = T.safeMediaPath((c._media || {}).avatar), og = T.safeMediaPath((c._media || {}).ogImage);
     return { slug: d, name: c.displayName || d, username: c.username || '', avatar: av ? `/profiles/${d}/${av}` : '',
       shot: og && og !== av ? `/profiles/${d}/${og}` : '',
+      // the page's own background picture (or its video's poster), shown in the art band on the front page
+      art: (m => { const f = T.safeMediaPath(m.bgType === 'image' ? m.background : m.poster); return f ? `/profiles/${d}/${f}` : ''; })(c._media || {}),
       role: S.roleOf(c._role), discordId: c.presence ? String(c.discordId || '') : '' };
   } catch (e) { console.error(`✗ ${d}: profile.json is not valid JSON`); failed = true; return null; }
 }).filter(Boolean);

@@ -355,6 +355,13 @@ h2.big{font-size:clamp(34px,4.4vw,52px);line-height:1.1;letter-spacing:-.025em}
 .b2{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;padding-left:0;padding-right:0;margin-top:24px}
 .b2 h2{margin-bottom:24px}
 .small{font-size:15px;color:var(--ink-soft)}
+.art{margin:32px 0 64px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.art > a{display:block;height:360px;border-radius:8px;overflow:hidden;background:var(--paper-deep)}
+.art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.art > a:hover img{transform:scale(1.02)}
+.art figcaption{grid-column:1/-1;margin-top:8px;font-size:14px;color:var(--ink-soft)}
+.art figcaption a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+@media (max-width:860px){.art{grid-template-columns:repeat(2,minmax(0,1fr))}.art > a{height:240px}.art > a:nth-of-type(3){grid-column:1/-1;height:200px}}
 .shot{margin:0}
 .shot a{display:block;border-radius:6px;overflow:hidden;background:var(--ink);aspect-ratio:1200/630}
 .shot img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
@@ -446,6 +453,8 @@ function buildHome(pagesIn, dirIn) {
   const dir = (dirIn || []).map(cleanServer).filter(Boolean).sort((a, b) => (a.top || 9) - (b.top || 9) || b.votes - a.votes || b.members - a.members);
   // wide preview pictures of real pages (their link-preview image, when it isn't just the avatar)
   const shots = pages.filter(p => p.shot).map(p => ({ slug: p.slug, img: p.shot }));
+  // backgrounds people picked for their own pages; three random ones fill the art band under the hero on every load
+  const arts = pages.filter(p => p.art).map(p => ({ slug: p.slug, name: String(p.name || p.slug).trim(), img: p.art }));
   const data = { pages: pages.map(p => ({ slug: p.slug })), shots };
   const desc = 'find SFW femboy, LGBTQ+ and furry Discord servers, checked by hand. vote for your favourites, add your own, or make a profile page.';
   const tagLinks = Object.keys(DIR_TAG_NAMES).slice(0, 9).map(k => `<a href="/servers?tag=${k}">${esc(DIR_TAG_NAMES[k])}</a>`);
@@ -494,6 +503,10 @@ function buildHome(pagesIn, dirIn) {
     <a class="tl" href="/servers">See every server</a>
   </aside>
 </section>
+${arts.length >= 3 ? `<figure class="art" id="art">${arts.slice(0, 3).map(a => `<a href="/${esc(a.slug)}"><img src="${esc(a.img)}" alt="" decoding="async"></a>`).join('')}<figcaption>Backgrounds from ${arts.slice(0, 3).map(a => `<a href="/${esc(a.slug)}">${esc(a.name)}</a>`).join(', ')}. A new mix every visit.</figcaption></figure>
+<script>(function(){var A=${jsData(arts)},f=document.getElementById('art');if(!f)return;for(var i=A.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=A[i];A[i]=A[j];A[j]=t}
+var ls=f.querySelectorAll(':scope > a'),c=f.querySelector('figcaption');c.textContent='Backgrounds from ';
+for(var k=0;k<ls.length;k++){ls[k].href='/'+A[k].slug;ls[k].firstChild.src=A[k].img;var l=document.createElement('a');l.href='/'+A[k].slug;l.textContent=A[k].name;c.appendChild(l);c.appendChild(document.createTextNode(k<ls.length-2?', ':k===ls.length-2?' and ':'. A new mix every visit.'))}})();</script>` : ''}
 <p class="tags">Looking for something in particular? Try ${tagLinks.slice(0, -1).join(', ')} or ${tagLinks[tagLinks.length - 1]}.</p>
 <section class="ppl">
   <div class="ph"><h2 class="big">Pages people made</h2><a class="tl" href="/pages">All ${pages.length} pages</a></div>
