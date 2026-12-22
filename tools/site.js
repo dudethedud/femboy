@@ -282,8 +282,8 @@ ${HEAD('templates · femboii.com', 'page looks shared by the femboii.com communi
 /* ============================================================
    Front page: about femboii.com as a whole (the server directory + profile pages).
    Soft Hearts runs the site but is one community among the listed servers.
-   Calm paper/ink look (its own fonts + colours, not the dark CSS above): Fraunces for
-   headlines, Plus Jakarta Sans for text, one accent. Server rows come from the
+   Follows DESIGN.md (off-white, ink, one spruce accent, Plus Jakarta Sans +
+   JetBrains Mono for numbers). Server rows come from the
    s/servers.json snapshot (so search engines see them) and are refreshed live from /dir;
    the profile strip is re-sorted by live views from /stats.
    ============================================================ */
