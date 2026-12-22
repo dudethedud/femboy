@@ -1,5 +1,5 @@
 /* femboii.com site navigation, shared by every page (front page, /servers, /pages, /templates, /terms, the dashboard and admin).
-   Tabs: Home, Servers, Pages, Templates, Make your page, Terms, and Admin only for admins (`admin` in /me).
+   Tabs: Home, Servers, Pages, Templates, Make your page, and Admin only for admins (Terms lives in the footers) (`admin` in /me).
    Put <nav id="sitenav"></nav> (add data-compact for just the logo + links) and <script src="/site-nav.js"></script> on a page.
    Shows who is logged in (same session as the dashboard, kept in localStorage) and links to their own page. */
 (function () {
@@ -33,7 +33,7 @@
   var logo = el('a', 'sn-logo'); logo.href = '/'; var li = el('img'); li.src = '/icon-192.png'; li.alt = ''; logo.appendChild(li);
   var lt = el('span'); lt.appendChild(document.createTextNode('femboii')); lt.appendChild(el('b', '', '.com')); logo.appendChild(lt); nav.appendChild(logo);
   var links = el('div', 'sn-links');
-  links.appendChild(link('/', 'Home', 'home')); links.appendChild(link('/servers', 'Servers', 'servers')); links.appendChild(link('/pages', 'Pages', 'pages')); links.appendChild(link('/templates', 'Templates', 'templates')); links.appendChild(link('/dashboard/', 'Make your page', 'build')); links.appendChild(link('/terms', 'Terms', 'terms'));
+  links.appendChild(link('/', 'Home', 'home')); links.appendChild(link('/servers', 'Servers', 'servers')); links.appendChild(link('/pages', 'Pages', 'pages')); links.appendChild(link('/templates', 'Templates', 'templates')); links.appendChild(link('/dashboard/', 'Make your page', 'build'));
   nav.appendChild(links);
   // the Admin tab only shows for admins (the API says so in /me); everyone else never sees it
   var adminShown = false;

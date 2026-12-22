@@ -9,7 +9,7 @@ index.html          GENERATED front page, about femboii.com as a whole (not just
 pages.html          GENERATED femboii.com/pages: every profile page grouped by rank + live stats (views, online now) — the old front page
 terms.html          GENERATED femboii.com/terms (`buildTerms()` / `TERMS_SECTIONS` in tools/site.js, paper look): SFW rules, your page + files, removal, reporting, what data is kept, no guarantees. Keep it true when the worker/intake/rules change and bump `TERMS_UPDATED`. 'terms' is a reserved page name; it's in the sitemap and every footer
 templates.html      GENERATED femboii.com/templates: everyone's shared templates (loaded live from the API), preview + "use" (-> /dashboard/?template=<id>)
-site-nav.js         the shared top bar (logo, Home / Servers / Pages / Templates / Make your page / Terms, plus Admin only when /me says `admin`; who's logged in + link to their page) on every page incl. the dashboard (`data-compact`) and admin.html. Below 1020px the links fold into the ☰ menu. It also takes a login that came back with #session=
+site-nav.js         the shared top bar (logo, Home / Servers / Pages / Templates / Make your page, plus Admin (Terms is only in the footers) only when /me says `admin`; who's logged in + link to their page) on every page incl. the dashboard (`data-compact`) and admin.html. Below 1020px the links fold into the ☰ menu. It also takes a login that came back with #session=
 tpl.js              shared template card + mini preview (`TPL.card`, `TPL.demoCfg`), used by /templates and the dashboard
 404.html            GENERATED: sends old /slug/ links to /slug
 <slug>.html         GENERATED page for femboii.com/<slug> (has <base href="/profiles/<slug>/"> so media paths resolve)
