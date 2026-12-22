@@ -1,10 +1,11 @@
-/* femboii.com site navigation, shared by the front page, /templates and the dashboard.
+/* femboii.com site navigation, shared by every page (front page, /servers, /pages, /templates, /terms, the dashboard and admin).
+   Tabs: Home, Servers, Pages, Templates, Make your page, Terms, and Admin only for admins (`admin` in /me).
    Put <nav id="sitenav"></nav> (add data-compact for just the logo + links) and <script src="/site-nav.js"></script> on a page.
    Shows who is logged in (same session as the dashboard, kept in localStorage) and links to their own page. */
 (function () {
   var nav = document.getElementById('sitenav'); if (!nav) return;
   var compact = nav.hasAttribute('data-compact'), path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
-  var here = path === '/' ? 'home' : /^\/templates\/?$/.test(path) ? 'templates' : /^\/pages\/?$/.test(path) ? 'pages' : /^\/(servers\/?|s\/.*)$/.test(path) ? 'servers' : /^\/dashboard/.test(path) ? 'build' : '';
+  var here = /^\/dashboard\/admin/.test(path) ? 'admin' : /^\/terms\/?$/.test(path) ? 'terms' : path === '/' ? 'home' : /^\/templates\/?$/.test(path) ? 'templates' : /^\/pages\/?$/.test(path) ? 'pages' : /^\/(servers\/?|s\/.*)$/.test(path) ? 'servers' : /^\/dashboard/.test(path) ? 'build' : '';
   var css = '#sitenav{display:flex;align-items:center;gap:6px;font:600 14px/1 Inter,system-ui,sans-serif;color:#FBEFF5;position:relative;z-index:40}'
     + '#sitenav:not(.compact){position:sticky;top:0;padding:12px max(16px,calc(50% - 540px));background:rgba(14,6,16,.95);border-bottom:1px solid rgba(255,179,207,.1)}'
     + '#sitenav a{color:inherit;text-decoration:none}'
@@ -21,7 +22,7 @@
     + '#sitenav .sn-me{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:rgba(255,179,207,.08);max-width:190px}'
     + '#sitenav .sn-me img{width:28px;height:28px;border-radius:50%;flex:none}#sitenav .sn-me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
     + '#sitenav .sn-menu{display:none;margin-left:6px;background:none;border:0;color:inherit;font-size:22px;line-height:1;padding:6px 8px;cursor:pointer;border-radius:10px}'
-    + '@media (max-width:760px){#sitenav:not(.compact) .sn-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:10px 14px 14px;background:#140812;border-bottom:1px solid rgba(255,179,207,.12);box-shadow:0 20px 40px rgba(0,0,0,.6)}'
+    + '@media (max-width:1020px){#sitenav:not(.compact) .sn-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:10px 14px 14px;background:#140812;border-bottom:1px solid rgba(255,179,207,.12);box-shadow:0 20px 40px rgba(0,0,0,.6)}'
     + '#sitenav.open .sn-links{display:flex!important}#sitenav .sn-menu{display:block}#sitenav .sn-me span{display:none}#sitenav .sn-me{padding:4px}#sitenav .sn-btn.hide-s{display:none}}'
     + '@media (max-width:560px){#sitenav.compact .sn-logo span{display:none}#sitenav.compact .sn-links a{padding:7px 9px}}';
   // the calm light look (paper/ink + one accent, Atkinson Hyperlegible), on every page
@@ -35,7 +36,8 @@
     + '#sitenav.paper .sn-btn.ghost{background:none;color:#1F1A1D;box-shadow:inset 0 0 0 1.5px #1F1A1D}#sitenav.paper .sn-btn.ghost:hover{background:#1F1A1D;color:#F6F1EC}'
     + '#sitenav.paper .sn-me{background:#ECE3DA}'
     + '@media (max-width:560px){#sitenav.paper.compact{max-width:100%;overflow-x:auto;scrollbar-width:none}#sitenav.paper.compact .sn-links a{padding:7px 6px;font-size:13px}#sitenav.paper.compact .sn-links a:first-child{display:none}}'
-    + '@media (max-width:760px){#sitenav.paper .sn-links{background:#F6F1EC!important;border-bottom:1px solid #D8CDC3!important;box-shadow:0 18px 30px -20px rgba(31,26,29,.4)!important}}';
+    + '@media (max-width:1020px){#sitenav.paper:not(.compact) .sn-links a{font-size:17px;padding:11px 4px}}'
+    + '@media (max-width:1020px){#sitenav.paper .sn-links{background:#F6F1EC!important;border-bottom:1px solid #D8CDC3!important;box-shadow:0 18px 30px -20px rgba(31,26,29,.4)!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   if (compact) nav.className = 'compact';
   nav.classList.add('paper'); // the calm light look is used everywhere now
@@ -44,9 +46,20 @@
   var logo = el('a', 'sn-logo'); logo.href = '/'; var li = el('img'); li.src = '/icon-192.png'; li.alt = ''; logo.appendChild(li);
   var lt = el('span'); lt.appendChild(document.createTextNode('femboii')); lt.appendChild(el('b', '', '.com')); logo.appendChild(lt); nav.appendChild(logo);
   var links = el('div', 'sn-links');
-  links.appendChild(link('/', 'Home', 'home')); links.appendChild(link('/servers', 'Servers', 'servers')); links.appendChild(link('/pages', 'Pages', 'pages')); links.appendChild(link('/templates', 'Templates', 'templates')); links.appendChild(link('/dashboard/', 'Make your page', 'build'));
+  links.appendChild(link('/', 'Home', 'home')); links.appendChild(link('/servers', 'Servers', 'servers')); links.appendChild(link('/pages', 'Pages', 'pages')); links.appendChild(link('/templates', 'Templates', 'templates')); links.appendChild(link('/dashboard/', 'Make your page', 'build')); links.appendChild(link('/terms', 'Terms', 'terms'));
   nav.appendChild(links);
-  if (compact) return;
+  // the Admin tab only shows for admins (the API says so in /me); everyone else never sees it
+  var adminShown = false;
+  function addAdmin(me) { if (!me || !me.admin || adminShown) return; adminShown = true; links.appendChild(link('/dashboard/admin.html', 'Admin', 'admin')); }
+  if (here === 'admin') addAdmin({ admin: true });
+  if (compact) {
+    var cs = ''; try { cs = localStorage.getItem('femboii-session') || ''; } catch (e) {}
+    if (cs) fetch('/site-config.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) {
+      var api = String(c.counterApi || '').replace(/\/$/, ''); if (!/^(https:\/\/[a-z0-9.-]+|http:\/\/localhost:\d+)$/i.test(api)) return;
+      return fetch(api + '/me', { headers: { Authorization: 'Bearer ' + cs } }).then(function (r) { return r.ok ? r.json() : null; }).then(addAdmin);
+    }).catch(function () {});
+    return;
+  }
   var right = el('div', 'sn-right'); nav.appendChild(right);
   var menu = el('button', 'sn-menu', '☰'); menu.type = 'button'; menu.setAttribute('aria-label', 'menu'); menu.onclick = function () { nav.classList.toggle('open'); };
   // a login that came back to this page (#session=...)
@@ -65,7 +78,7 @@
     return fetch(api + '/me', { headers: { Authorization: 'Bearer ' + S } }).then(function (r) {
       if (r.status === 401) { try { localStorage.removeItem('femboii-session'); } catch (e) {} return null; } return r.ok ? r.json() : null;
     }).then(function (me) {
-      if (!me) return; window.FEMBOII_ME = me; document.dispatchEvent(new CustomEvent('femboii-me', { detail: me }));
+      if (!me) return; addAdmin(me); window.FEMBOII_ME = me; document.dispatchEvent(new CustomEvent('femboii-me', { detail: me }));
       right.innerHTML = '';
       var mine = el('a', 'sn-me'); mine.href = me.status === 'approved' && me.slug ? '/' + me.slug : '/dashboard/';
       mine.title = me.slug ? 'your page: femboii.com/' + me.slug : 'make your page';
