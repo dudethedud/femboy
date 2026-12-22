@@ -131,7 +131,7 @@ function setOn(n){$('s-on').textContent=n;if(!n)$('s-on').parentNode.hidden=true
 if(!left)setOn(0);
 })();`;
 
-const FOOTER = `<footer><a href="/">home</a> · <a href="/servers">servers</a> · <a href="/pages">pages</a> · <a href="/templates">templates</a> · <a href="/dashboard/">make your page</a> · <a href="/terms">terms</a><br>femboii.com is run by the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> community ♡</footer>`;
+const FOOTER = `<footer><a href="/">home</a> · <a href="/servers">servers</a> · <a href="/pages">pages</a> · <a href="/templates">templates</a> · <a href="/dashboard/">make your page</a> · <a href="/terms">terms</a><br>femboii.com is run by the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> community</footer>`;
 
 function cardHtml(p) {
   const nm = String(p.name || p.slug).slice(0, 40), un = String(p.username || '').slice(0, 32);
@@ -737,7 +737,7 @@ ${HEAD('femboy discord servers · femboii.com', 'find SFW femboy, LGBTQ+ and fur
 <div class="sgrid" id="grid"></div>
 <noscript><ul class="static">${list.map(serverCardStatic).join('')}</ul></noscript>
 <footer><a href="/">home</a> · <a href="/servers">servers</a> · <a href="/templates">templates</a> · <a href="/dashboard/">make your page</a> · <a href="https://discord.gg/femboii" target="_blank" rel="noopener">discord.gg/femboii</a><br>
-only SFW servers that follow Discord's rules are listed. see something wrong? press <b>report</b> on the server's page.<br>made with ♡ by <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a></footer>
+only SFW servers that follow Discord's rules are listed. see something wrong? press <b>report</b> on the server's page.<br>made by <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a></footer>
 </div>
 <div class="modal" id="form" hidden><div class="form" role="dialog" aria-labelledby="ft">
   <h3 id="ft">Add your server</h3><p>the femboii.com team checks every server by hand before it's listed. you'll get a DM from our bot when it's up. listing is free, always.</p>
@@ -797,7 +797,7 @@ ${s.icon ? `<meta property="og:image" content="${esc(s.icon.replace(/size=\d+$/,
 <p style="margin-top:14px;text-align:right"><button id="report" type="button" class="rep">⚑ report this server</button></p>
 ${others.length ? `<h2 class="sec" style="margin-top:34px">more servers</h2><ul class="static" style="max-width:none">${others.map(serverCardStatic).join('')}</ul>` : ''}
 </div>
-<footer><a href="/servers">all servers</a> · <a href="/servers?add=1">add your server</a> · <a href="/">femboii.com</a><br>listings are checked by hand. member counts come from Discord.<br>made with ♡ by <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a></footer>
+<footer><a href="/servers">all servers</a> · <a href="/servers?add=1">add your server</a> · <a href="/">femboii.com</a><br>listings are checked by hand. member counts come from Discord.<br>made by <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a></footer>
 </div>
 <div id="toast"></div>
 <script type="application/json" id="data">${jsData({ one: { slug: s.slug, name: s.name, votes: s.votes }, names: DIR_TAG_NAMES })}${SCRIPT_END}
