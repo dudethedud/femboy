@@ -24,8 +24,20 @@
     + '@media (max-width:760px){#sitenav:not(.compact) .sn-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:10px 14px 14px;background:#140812;border-bottom:1px solid rgba(255,179,207,.12);box-shadow:0 20px 40px rgba(0,0,0,.6)}'
     + '#sitenav.open .sn-links{display:flex!important}#sitenav .sn-menu{display:block}#sitenav .sn-me span{display:none}#sitenav .sn-me{padding:4px}#sitenav .sn-btn.hide-s{display:none}}'
     + '@media (max-width:560px){#sitenav.compact .sn-logo span{display:none}#sitenav.compact .sn-links a{padding:7px 9px}}';
+  // data-paper: the calm light look of the front page (paper/ink + one accent, Atkinson Hyperlegible)
+  if (nav.hasAttribute('data-paper')) css += '#sitenav.paper{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700;color:#1F1A1D}'
+    + '#sitenav.paper:not(.compact){background:#F6F1EC;border-bottom:1px solid #D8CDC3;padding:14px max(20px,calc(50% - 552px))}'
+    + '#sitenav.paper .sn-logo{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:21px;letter-spacing:-.01em}'
+    + '#sitenav.paper .sn-logo img{box-shadow:none;width:32px;height:32px}#sitenav.paper .sn-logo b{color:#C8325F}'
+    + '#sitenav.paper .sn-links a{color:#5E5559;border-radius:0;padding:8px 11px}#sitenav.paper .sn-links a:hover{background:none;color:#1F1A1D;text-decoration:underline;text-underline-offset:5px}'
+    + '#sitenav.paper .sn-links a.on{background:none;box-shadow:none;color:#1F1A1D;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}'
+    + '#sitenav.paper .sn-btn{background:#C8325F;border-radius:6px;box-shadow:none;transform:none}#sitenav.paper .sn-btn:hover{background:#1F1A1D}'
+    + '#sitenav.paper .sn-btn.ghost{background:none;color:#1F1A1D;box-shadow:inset 0 0 0 1.5px #1F1A1D}#sitenav.paper .sn-btn.ghost:hover{background:#1F1A1D;color:#F6F1EC}'
+    + '#sitenav.paper .sn-me{background:#ECE3DA}'
+    + '@media (max-width:760px){#sitenav.paper .sn-links{background:#F6F1EC!important;border-bottom:1px solid #D8CDC3!important;box-shadow:0 18px 30px -20px rgba(31,26,29,.4)!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   if (compact) nav.className = 'compact';
+  if (nav.hasAttribute('data-paper')) nav.classList.add('paper');
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function link(href, text, key) { var a = el('a', here === key ? 'on' : '', text); a.href = href; return a; }
   var logo = el('a', 'sn-logo'); logo.href = '/'; var li = el('img'); li.src = '/icon-192.png'; li.alt = ''; logo.appendChild(li);

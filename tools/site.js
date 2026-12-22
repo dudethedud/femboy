@@ -280,90 +280,160 @@ ${HEAD('templates · femboii.com', 'page looks shared by the femboii.com communi
 /* ============================================================
    Front page: about femboii.com as a whole (the server directory + profile pages).
    Soft Hearts runs the site but is one community among the listed servers.
-   Server cards are rendered from the s/servers.json snapshot (so search engines see them)
-   and refreshed live from /dir; profile cards are sorted by live views.
+   Calm paper/ink look (its own fonts + colours, not the dark CSS above): Fraunces for
+   headlines, Atkinson Hyperlegible for text, one accent. Server rows come from the
+   s/servers.json snapshot (so search engines see them) and are refreshed live from /dir;
+   the profile strip is re-sorted by live views from /stats.
    ============================================================ */
-const HOMEX_CSS = `
-.hero{text-align:center;margin:18px 0 30px}
-.hero h1{font-size:clamp(44px,8vw,84px)}
-.hero h1 span{background:linear-gradient(90deg,var(--a),#FF8FB8);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .sub{max-width:620px;margin:16px auto 0;font-size:17px}
-.hsec{margin:46px 0 0}
-.hsec .hh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
-.hsec h2{font-size:22px;font-weight:800;letter-spacing:-.02em}
-.hsec h2 small{display:block;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:3px}
-.more{font-size:13.5px;font-weight:600;color:var(--a2);white-space:nowrap}.more:hover{color:#fff}
-.hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.hc{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);transition:transform .25s,border-color .25s,box-shadow .25s;min-width:0}
-.hc:hover{transform:translateY(-3px);border-color:rgba(255,45,111,.5);box-shadow:0 18px 44px -22px rgba(255,45,111,.6)}
-.hc .ic{flex:none;width:54px;height:54px;border-radius:16px;object-fit:cover;display:grid;place-items:center;background:rgba(255,45,111,.18);color:var(--a2);font-weight:800;font-size:22px;overflow:hidden}
-.hc .bd{min-width:0;flex:1}
-.hc .t{font-weight:700;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hc .c{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
-.hc .c i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3BD671;margin-right:5px;vertical-align:1px}.hc .c i.m{background:#8b7b88}
-.hc .d{font-size:13px;color:var(--muted);margin-top:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.hc .g{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.hc .g span{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(255,45,111,.14);color:var(--a2)}
-.hc.add{align-items:center;border-style:dashed;border-color:rgba(255,179,207,.28);background:rgba(255,179,207,.03)}
-.hc.add .ic{background:rgba(255,179,207,.08);font-size:26px}
-.hp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.hp .card{width:auto}.hp .card[hidden]{display:none}
-.duo ol b{display:inline;margin:0}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:54px}
-.duo .step{padding:22px}.duo h3{font-size:18px;font-weight:800;letter-spacing:-.01em;margin-bottom:10px}
-.duo ol{margin:0 0 16px 18px;color:var(--muted);font-size:14px;line-height:1.7}.duo ol b{color:var(--text);font-weight:600}
-.duo .join{margin-top:0}.duo .note{font-size:12.5px;color:var(--muted);margin-top:12px}
-@media (max-width:700px){.duo{grid-template-columns:1fr}.hs{grid-template-columns:1fr}.hp{grid-template-columns:1fr 1fr}}
+// "Design by …" credit in the front page footer. Fill in the real studio, e.g. { name: 'Studio', url: 'https://studio.example' }.
+const DESIGN_CREDIT = null;
+
+const HOME_FONTS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,0..100;1,9..144,400..700,0..100&display=swap';
+
+const HOME2_CSS = `
+:root{--paper:#F6F1EC;--paper-deep:#ECE3DA;--ink:#1F1A1D;--ink-soft:#5E5559;--rule:#D8CDC3;--accent:#C8325F;--accent-on:#FFFFFF}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper)}body{overflow-x:clip}
+body{color:var(--ink);background:var(--paper);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit}
+img{display:block}
+.disp,h1,h2.big{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"opsz" 144;font-weight:500;letter-spacing:-.02em}
+.pg{max-width:1160px;margin:0 auto;padding:0 28px}
+::selection{background:var(--accent);color:var(--accent-on)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-on);text-decoration:none;font-weight:700;padding:13px 22px;border-radius:6px;transition:background .15s}
+.btn:hover{background:var(--ink)}
+.btn.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.btn.line:hover{background:var(--ink);color:var(--paper)}
+.tl{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;font-weight:700}
+.tl:hover{text-decoration-thickness:2px}
+
+/* hero: headline left, live top-servers list right */
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px;align-items:end;padding:88px 0 72px;border-bottom:1px solid var(--rule)}
+h1{font-size:clamp(58px,9.4vw,128px);line-height:.9;margin-left:-.04em}
+h1 em{font-style:italic;font-weight:400}
+.lede{max-width:30em;margin-top:30px;font-size:19px;color:var(--ink-soft)}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:30px}
+.top h2{font-size:15px;font-weight:700;padding-bottom:12px;border-bottom:1.5px solid var(--ink)}
+.top ol{list-style:none}
+.top li{border-bottom:1px solid var(--rule)}
+.srow{display:flex;align-items:center;gap:14px;padding:14px 0;text-decoration:none;min-width:0}
+.srow .ic{flex:none;width:46px;height:46px;border-radius:12px;object-fit:cover;background:var(--paper-deep);display:grid;place-items:center;font:600 20px Fraunces,serif;color:var(--ink-soft)}
+.srow .bd{min-width:0}
+.srow b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow span{display:block;font-size:14px;color:var(--ink-soft)}
+.srow:hover b{text-decoration:underline;text-underline-offset:3px}
+.srow.add b{font-weight:400;color:var(--ink-soft)}.srow.add .ic{background:none;border:1.5px dashed var(--rule)}
+.top .tl{display:inline-block;margin-top:16px;font-size:15px}
+
+/* tags as one sentence */
+.tags{padding:34px 0;border-bottom:1px solid var(--rule);font-size:19px;color:var(--ink-soft)}
+.tags a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule);text-decoration-thickness:2px;text-underline-offset:5px;white-space:nowrap}
+.tags a:hover{text-decoration-color:var(--accent)}
+
+/* people: sideways strip */
+.ppl{padding:72px 0 48px}
+.ph .tl{white-space:nowrap}.ph{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:26px}
+h2.big{font-size:clamp(34px,4.4vw,52px);line-height:1}
+.strip{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:28px;padding:4px 28px 18px;margin:0 -28px;scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+.pp{flex:none;width:150px;scroll-snap-align:start;text-decoration:none}
+.pp .av{width:150px;height:150px;border-radius:14px;object-fit:cover;background:var(--paper-deep);display:grid;place-items:center;font:500 56px Fraunces,serif;color:var(--ink-soft);transition:transform .2s}
+.pp:hover .av{transform:translateY(-3px)}
+.pp b{display:block;margin-top:10px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp span{display:block;font-size:14px;color:var(--ink-soft);min-height:1.4em}
+
+/* two bands, different shapes */
+.band{display:grid;gap:56px;padding:72px 56px;border-radius:4px}
+.b1{background:var(--paper-deep);grid-template-columns:minmax(0,4fr) minmax(0,6fr);align-items:start}
+.b1 p+p,.b2 p+p{margin-top:16px}
+.b2{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;padding-left:0;padding-right:0;margin-top:24px}
+.b2 h2{margin-bottom:22px}
+.small{font-size:15px;color:var(--ink-soft)}
+.shot{margin:0}
+.shot a{display:block;border-radius:6px;overflow:hidden;background:var(--ink);aspect-ratio:1200/630}
+.shot img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.shot a:hover img{transform:scale(1.02)}
+.shot figcaption{margin-top:10px;font-size:14px;color:var(--ink-soft)}
+.shot figcaption a{display:inline;background:none;aspect-ratio:auto;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+.count{padding:56px 0 64px;border-top:1px solid var(--rule);margin-top:72px;font-size:clamp(24px,3vw,34px);line-height:1.3}.count span.w{display:block;max-width:24em}
+.count b{font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+
+footer{border-top:1.5px solid var(--ink);padding:26px 0 48px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 40px;font-size:15px;color:var(--ink-soft)}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}
+footer a{color:var(--ink);text-decoration:none}footer a:hover{text-decoration:underline;text-underline-offset:3px}
+footer .cr a{text-decoration:underline;text-underline-offset:3px}
+
+@media (max-width:860px){
+  .pg{padding:0 20px}
+  .hero{grid-template-columns:minmax(0,1fr);gap:52px;padding:56px 0 48px}
+  .band,.b1,.b2{grid-template-columns:minmax(0,1fr);gap:28px}
+  .band{padding:44px 24px;margin:0 -20px;border-radius:0}.b2{padding:56px 0 0;margin:0}
+  .strip{padding:4px 20px 18px;margin:0 -20px;scroll-padding-inline:20px}
+  .pp,.pp .av{width:128px}.pp .av{height:128px}
+  .count{margin-top:56px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
 
-function homeServerCard(s) {
+function homeRow(s) {
   const ic = s.icon ? `<img class="ic" src="${esc(s.icon)}" alt="" loading="lazy">` : `<span class="ic">${esc((s.name.trim()[0] || '?').toUpperCase())}</span>`;
-  return `<a class="hc" href="/s/${s.slug}">${ic}<div class="bd"><div class="t">${esc(s.name)}</div>
-<div class="c"><span><i></i>${fmtN(s.online)} online</span><span><i class="m"></i>${fmtN(s.members)} members</span></div>
-${s.description ? `<div class="d">${esc(s.description)}</div>` : ''}<div class="g">${s.tags.slice(0, 3).map(t => `<span>${esc(DIR_TAG_NAMES[t])}</span>`).join('')}</div></div></a>`;
+  return `<li><a class="srow" href="/s/${s.slug}">${ic}<span class="bd"><b>${esc(s.name)}</b><span>${fmtN(s.members)} members · ${fmtN(s.online)} online</span></span></a></li>`;
 }
-const ADD_CARD = '<a class="hc add" href="/servers#add"><span class="ic">+</span><div class="bd"><div class="t">add your server</div><div class="d">SFW femboy, LGBTQ+ or furry community? list it for free.</div></div></a>';
+const HOME_ADD_ROW = '<li><a class="srow add" href="/servers#add"><span class="ic"></span><span class="bd"><b>your server could be here</b><span class="tl">list it for free</span></span></a></li>';
 
-const HOMEX_JS = String.raw`(function(){
+function homePerson(p) {
+  const nm = String(p.name || p.slug).slice(0, 40);
+  const av = p.avatar ? `<img class="av" src="${esc(p.avatar)}" alt="" loading="lazy">` : `<span class="av">${esc((nm.trim()[0] || '?').toUpperCase())}</span>`;
+  return `<a class="pp" data-s="${p.slug}" href="/${p.slug}">${av}<b>${esc(nm)}</b><span></span></a>`;
+}
+
+const HOME2_JS = String.raw`(function(){
 var D=JSON.parse(document.getElementById('data').textContent);
 function $(i){return document.getElementById(i)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function fmt(n){return Number(n||0).toLocaleString('en-US')}
 var CDN=/^https:\/\/cdn\.discordapp\.com\/icons\/\d{15,21}\/(a_)?[0-9a-f]{32}\.(png|gif)\?size=\d{2,4}$/;
-function scard(s){var a=el('a','hc');a.href='/s/'+encodeURIComponent(s.slug);var ic;
-  if(CDN.test(s.icon||'')){ic=el('img','ic');ic.src=s.icon;ic.alt='';ic.loading='lazy'}else ic=el('span','ic',(String(s.name||'?').trim()[0]||'?').toUpperCase());
-  a.appendChild(ic);var bd=el('div','bd');bd.appendChild(el('div','t',String(s.name||'').slice(0,60)));
-  var c=el('div','c'),o=el('span'),m=el('span');o.appendChild(el('i'));o.appendChild(document.createTextNode(fmt(s.online)+' online'));m.appendChild(el('i','m'));m.appendChild(document.createTextNode(fmt(s.members)+' members'));c.appendChild(o);c.appendChild(m);bd.appendChild(c);
-  if(s.description)bd.appendChild(el('div','d',String(s.description).slice(0,400)));
-  var g=el('div','g');(s.tags||[]).slice(0,3).forEach(function(t){if(D.names[t])g.appendChild(el('span','',D.names[t]))});bd.appendChild(g);a.appendChild(bd);return a}
+function letter(s){return el('span','ic',(String(s.name||'?').trim()[0]||'?').toUpperCase())}
+function row(s){var li=el('li'),a=el('a','srow');a.href='/s/'+encodeURIComponent(s.slug);var ic;
+  if(CDN.test(s.icon||'')){ic=el('img','ic');ic.src=s.icon;ic.alt='';ic.loading='lazy';ic.onerror=function(){ic.replaceWith(letter(s))}}else ic=letter(s);
+  var bd=el('span','bd');bd.appendChild(el('b','',String(s.name||'').slice(0,80)));bd.appendChild(el('span','',fmt(s.members)+' members · '+fmt(s.online)+' online'));
+  a.appendChild(ic);a.appendChild(bd);li.appendChild(a);return li}
+[].forEach.call(document.querySelectorAll('.srow img.ic'),function(i){i.onerror=function(){var s=el('span','ic',(i.parentNode.querySelector('b').textContent.trim()[0]||'?').toUpperCase());i.replaceWith(s)}});
 fetch('/site-config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(cf){
   var api=String(cf.counterApi||'').replace(/\/$/,'');if(!/^(https:\/\/[a-z0-9.-]+|http:\/\/localhost:\d+)$/i.test(api))return;
-  fetch(api+'/dir?sort=top').then(function(r){return r.json()}).then(function(j){var L=(j&&j.servers)||[];if(!L.length)return;
-    $('s-srv').textContent=fmt(L.length);var g=$('hsrv'),add=g.querySelector('.add');g.innerHTML='';
-    L.filter(function(s){return /^[a-z0-9-]{1,48}$/.test(s.slug||'')}).slice(0,6).forEach(function(s){g.appendChild(scard(s))});if(L.length<6&&add)g.appendChild(add)}).catch(function(){});
-  fetch(api+'/stats').then(function(r){return r.json()}).then(function(j){var v=(j&&j.views)||{},R=(j&&j.ranks)||{},tot=0,row=$('hpro');
-    D.pages.forEach(function(p){var n=Number(v[p.slug])||0;tot+=n;var e=$('v-'+p.slug);if(e){e.querySelector('span').textContent=fmt(n);e.style.display='inline-flex'}});
-    $('s-views').textContent=fmt(tot);
-    var cards=[].slice.call(row.querySelectorAll('.card'));cards.sort(function(a,b){return (Number(v[b.dataset.s])||0)-(Number(v[a.dataset.s])||0)});
-    cards.forEach(function(c,i){c.hidden=i>=8;row.appendChild(c)})}).catch(function(){})}).catch(function(){});
+  fetch(api+'/dir?sort=top').then(function(r){return r.json()}).then(function(j){
+    var L=((j&&j.servers)||[]).filter(function(s){return /^[a-z0-9-]{1,48}$/.test(s.slug||'')});if(!L.length)return;
+    $('n-srv').textContent=fmt(L.length);$('n-srvw').textContent=L.length===1?'server':'servers';var ol=$('tops'),add=ol.querySelector('.add');add=add&&add.parentNode;ol.innerHTML='';
+    L.slice(0,3).forEach(function(s){ol.appendChild(row(s))});if(L.length<3&&add)ol.appendChild(add)}).catch(function(){});
+  fetch(api+'/stats').then(function(r){return r.json()}).then(function(j){var v=(j&&j.views)||{},tot=0,strip=$('strip');
+    D.pages.forEach(function(p){tot+=Number(v[p.slug])||0});$('n-views').textContent=fmt(tot);
+    var ps=[].slice.call(strip.querySelectorAll('.pp'));ps.sort(function(a,b){return (Number(v[b.dataset.s])||0)-(Number(v[a.dataset.s])||0)});
+    ps.forEach(function(p){var n=Number(v[p.dataset.s])||0;p.querySelector('span').textContent=n?fmt(n)+(n===1?' view':' views'):'';strip.appendChild(p)});strip.scrollLeft=0;
+    var sh=D.shots.slice().sort(function(a,b){return (Number(v[b.slug])||0)-(Number(v[a.slug])||0)})[0];
+    if(sh&&sh.slug!==D.shots[0].slug){var f=$('shot');f.querySelector('img').src=sh.img;f.querySelectorAll('a').forEach(function(a){a.href='/'+sh.slug});f.querySelector('figcaption a').textContent='femboii.com/'+sh.slug}
+  }).catch(function(){})}).catch(function(){});
 })();`;
-
-function homeProfileCard(p) {
-  const nm = String(p.name || p.slug).slice(0, 40), un = String(p.username || '').slice(0, 32);
-  const av = p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : `<span class="l">${esc((nm.trim()[0] || '?').toUpperCase())}</span>`;
-  return `<a class="card" data-s="${p.slug}" href="/${p.slug}"><div class="av">${av}</div><div class="nm">${esc(nm)}</div>${un ? `<div class="un">${esc(un)}</div>` : ''}
-<div class="meta"><span class="vw" id="v-${p.slug}">${EYE}<span></span></span></div></a>`;
-}
 
 function buildHome(pagesIn, dirIn) {
   const pages = pagesIn.filter(p => safeSlug(p.slug) === p.slug).map(p => Object.assign({}, p, { role: roleOf(p.role) }))
     .sort((a, b) => ROLE_IDS.indexOf(a.role) - ROLE_IDS.indexOf(b.role) || String(a.name).localeCompare(String(b.name)));
-  const dir = (dirIn || []).map(cleanServer).filter(Boolean).sort((a, b) => b.votes - a.votes || b.members - a.members);
-  const data = { pages: pages.map(p => ({ slug: p.slug })), names: DIR_TAG_NAMES };
+  const dir = (dirIn || []).map(cleanServer).filter(Boolean).sort((a, b) => (a.top || 9) - (b.top || 9) || b.votes - a.votes || b.members - a.members);
+  // wide preview pictures of real pages (their link-preview image, when it isn't just the avatar)
+  const shots = pages.filter(p => p.shot).map(p => ({ slug: p.slug, img: p.shot }));
+  const data = { pages: pages.map(p => ({ slug: p.slug })), shots };
   const desc = 'find SFW femboy, LGBTQ+ and furry Discord servers, checked by hand ♡ vote for your favourites, add your own, or make a profile page.';
+  const tagLinks = Object.keys(DIR_TAG_NAMES).slice(0, 9).map(k => `<a href="/servers?tag=${k}">${esc(DIR_TAG_NAMES[k])}</a>`);
+  const shot = shots[0];
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-${HEAD('femboii.com · femboy discord servers & profile pages', desc)}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>femboii.com · femboy discord servers &amp; profile pages</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="theme-color" content="#F6F1EC">
+<meta property="og:title" content="femboii.com · femboy discord servers &amp; profile pages">
+<meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="https://femboii.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="femboii.com">
@@ -374,41 +444,60 @@ ${HEAD('femboii.com · femboy discord servers & profile pages', desc)}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://femboii.com/og.jpg">
 <link rel="canonical" href="https://femboii.com/">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="${HOME_FONTS}" rel="stylesheet">
 <script type="application/ld+json">${jsData({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'femboii.com', url: 'https://femboii.com/', description: desc })}${SCRIPT_END}
-<style>${CSS}${HOMEX_CSS}</style>
+<style>${HOME2_CSS}</style>
 </head>
 <body>
-<nav id="sitenav"></nav>
-<div class="wrap">
-<header class="hero">
-  <div class="kicker">femboii.com</div>
-  <h1>find your <span>people</span></h1>
-  <p class="sub">SFW femboy, LGBTQ+ and furry Discord servers, every one checked by hand ♡ plus profile pages you can make yourself.</p>
-  <div class="ctas"><a class="join" href="/servers">browse servers</a><a class="join ghost" href="/servers#add">+ add your server</a><a class="join ghost" href="/dashboard/">✨ make your page</a></div>
-</header>
-<div class="stats">
-  <div class="stat"><b id="s-srv">${dir.length}</b><span>servers listed</span></div>
-  <div class="stat"><b>${pages.length}</b><span>profile pages</span></div>
-  <div class="stat"><b id="s-views">—</b><span>page views</span></div>
-</div>
-<section class="hsec">
-  <div class="hh"><h2>top servers<small>voted by the community this month</small></h2><a class="more" href="/servers">all servers →</a></div>
-  <div class="hs" id="hsrv">${dir.slice(0, 6).map(homeServerCard).join('')}${dir.length < 6 ? ADD_CARD : ''}</div>
+<nav id="sitenav" data-paper></nav>
+<main class="pg">
+<section class="hero">
+  <div>
+    <h1>find your<br><em>people</em>.</h1>
+    <p class="lede">A hand-checked list of SFW femboy, LGBTQ+ and furry Discord servers, and profile pages you can make yourself.</p>
+    <p class="go"><a class="btn" href="/servers">Browse servers</a><a class="tl" href="/servers#add">or list your own</a></p>
+  </div>
+  <aside class="top" aria-labelledby="top-h">
+    <h2 id="top-h">Top servers this month</h2>
+    <ol id="tops">${dir.slice(0, 3).map(homeRow).join('')}${dir.length < 3 ? HOME_ADD_ROW : ''}</ol>
+    <a class="tl" href="/servers">See every server</a>
+  </aside>
 </section>
-<section class="hsec">
-  <div class="hh"><h2>profile pages<small>the most viewed pages right now</small></h2><a class="more" href="/pages">all pages →</a></div>
-  <div class="hp row" id="hpro">${pages.map((p, i) => homeProfileCard(p).replace('<a class="card"', `<a class="card"${i >= 8 ? ' hidden' : ''}`)).join('')}</div>
+<p class="tags">Looking for something in particular? Try ${tagLinks.slice(0, -1).join(', ')} or ${tagLinks[tagLinks.length - 1]}.</p>
+<section class="ppl">
+  <div class="ph"><h2 class="big">Pages people made</h2><a class="tl" href="/pages">All ${pages.length} pages</a></div>
+  <div class="strip" id="strip">${pages.map(homePerson).join('')}</div>
 </section>
-<section class="duo">
-  <div class="step"><h3>run a server?</h3><ol><li><b>Log in with Discord</b>, anyone can.</li><li><b>Paste your invite</b>, pick tags and write a short description.</li><li><b>We check it by hand</b>, then members can vote it up the list.</li></ol>
-    <a class="join" href="/servers#add">+ add your server</a><p class="note">SFW servers only. Free, no bots to add.</p></div>
-  <div class="step"><h3>want your own page?</h3><ol><li><b>Log in with Discord</b>, your work saves as you go.</li><li><b>Pick a look</b> from <a href="/templates" style="color:var(--a2)">community templates</a> or build your own.</li><li><b>Put it online</b> at femboii.com/yourname.</li></ol>
-    <a class="join ghost" href="/dashboard/">✨ make your page</a><p class="note">Profile pages are open to members of <a href="https://discord.gg/femboii" target="_blank" rel="noopener" style="color:var(--a2)">soft hearts</a> for now.</p></div>
+<section class="band b1">
+  <h2 class="big">Run a server?</h2>
+  <div>
+    <p>Log in with Discord (anyone can), paste your invite, pick a few tags and write a short description. Every listing is checked by hand before it goes up, and members can vote their favourites to the top each month.</p>
+    <p>SFW servers only. It's free, and there's no bot to add.</p>
+    <p style="margin-top:26px"><a class="btn line" href="/servers#add">List your server</a></p>
+  </div>
 </section>
-${FOOTER}
-</div>
+<section class="band b2">
+  <div>
+    <h2 class="big">Want your own page?</h2>
+    <p>Build it in the browser and it saves as you go. Start from a <a class="tl" href="/templates">template someone shared</a> or from nothing, then put it online at femboii.com/yourname.</p>
+    <p style="margin-top:26px"><a class="btn line" href="/dashboard/">Make your page</a></p>
+    <p class="small" style="margin-top:18px">Pages are open to members of <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> for now.</p>
+  </div>
+  ${shot ? `<figure class="shot" id="shot"><a href="/${shot.slug}" aria-label="open femboii.com/${shot.slug}"><img src="${esc(shot.img)}" alt="" loading="lazy"></a><figcaption>One of them: <a href="/${shot.slug}">femboii.com/${shot.slug}</a></figcaption></figure>` : ''}
+</section>
+<p class="count disp"><span class="w">Right now there are <b id="n-srv">${fmtN(dir.length)}</b> <span id="n-srvw">${dir.length === 1 ? 'server' : 'servers'}</span> listed, <b>${pages.length}</b> profile pages, and <b id="n-views">…</b> page views between them.</span></p>
+<footer>
+  <nav aria-label="site"><a href="/servers">Servers</a><a href="/pages">Pages</a><a href="/templates">Templates</a><a href="/dashboard/">Make your page</a></nav>
+  <div class="cr">femboii.com is run by the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> community ♡${DESIGN_CREDIT && /^https:\/\//.test(DESIGN_CREDIT.url) ? ` · Design by <a href="${esc(DESIGN_CREDIT.url)}" target="_blank" rel="noopener">${esc(DESIGN_CREDIT.name)}</a>` : ''}</div>
+</footer>
+</main>
 <script type="application/json" id="data">${jsData(data)}${SCRIPT_END}
-<script>${HOMEX_JS}${SCRIPT_END}
+<script>${HOME2_JS}${SCRIPT_END}
 <script src="/site-nav.js" defer>${SCRIPT_END}
 </body>
 </html>
@@ -523,7 +612,7 @@ h2.sec{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:upperca
 // shared runtime for both pages: reads #data, talks to the API, never puts text in as HTML
 const DIR_JS = String.raw`(function(){
 function $(i){return document.getElementById(i)}
-var D=JSON.parse($('data').textContent),API='',S='',ME=null,SORT='top',TAG='',ALL=D.servers||[];
+var D=JSON.parse($('data').textContent),API='',S='',ME=null,SORT='top',TAG=(function(){var t=new URLSearchParams(location.search).get('tag')||'';return D.names[t]?t:''})(),ALL=D.servers||[];
 try{S=localStorage.getItem('femboii-session')||''}catch(e){}
 var CDN=/^https:\/\/cdn\.discordapp\.com\/(icons|banners)\/\d{15,21}\/(a_)?[0-9a-f]{32}\.(png|gif)\?size=\d{2,4}$/;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}

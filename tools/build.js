@@ -28,8 +28,9 @@ for (const d of exists) if (bad(d)) { console.error(`✗ profiles/${d}: not an a
 // every page: name, username, avatar, role (for the front page and for pages that list the staff)
 const ALL = exists.filter(d => !bad(d)).map(d => {
   try {
-    const c = JSON.parse(fs.readFileSync(path.join(PROFILES, d, 'profile.json'), 'utf8')), av = T.safeMediaPath((c._media || {}).avatar);
+    const c = JSON.parse(fs.readFileSync(path.join(PROFILES, d, 'profile.json'), 'utf8')), av = T.safeMediaPath((c._media || {}).avatar), og = T.safeMediaPath((c._media || {}).ogImage);
     return { slug: d, name: c.displayName || d, username: c.username || '', avatar: av ? `/profiles/${d}/${av}` : '',
+      shot: og && og !== av ? `/profiles/${d}/${og}` : '',
       role: S.roleOf(c._role), discordId: c.presence ? String(c.discordId || '') : '' };
   } catch (e) { console.error(`✗ ${d}: profile.json is not valid JSON`); failed = true; return null; }
 }).filter(Boolean);
