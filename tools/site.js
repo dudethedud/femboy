@@ -288,7 +288,7 @@ ${HEAD('templates · femboii.com', 'page looks shared by the femboii.com communi
 // "Designed by" section at the bottom of the front page. email / url stay empty until there's a real inbox / site to link.
 const DESIGN_CREDIT = {
   name: 'PixyDesignedIt',
-  about: "Hiii, I'm Pixy! I designed this page, and honestly I had SO much fun with it. I wanted it to feel cosy instead of loud, so: warm paper colours, big squishy serif headlines and zero flashy stuff. That way the servers and the amazing people on them get all the attention (as they should!!). Hope you find your people here ♡",
+  about: "hey!! pixy here, i made this page :) i redid the colours way too many times before i landed on this cream and pink, but i'm really happy with how it came out. anyway go find a server and say hi to someone ♡",
   email: '',
   url: '',
 };
