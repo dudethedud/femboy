@@ -289,7 +289,7 @@ ${HEAD('templates · femboii.com', 'page looks shared by the femboii.com communi
 const DESIGN_CREDIT = {
   name: 'PixyDesignedIt',
   about: "hey!! pixy here, i made this page :) i redid the colours way too many times before i landed on this cream and pink, but i'm really happy with how it came out. anyway go find a server and say hi to someone ♡",
-  email: '',
+  email: 'PixyMade@gmail.com',
   url: '',
 };
 
