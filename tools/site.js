@@ -26,7 +26,7 @@ function roleOf(r) { return ROLE_IDS.includes(r) ? r : 'member'; }
 
 // slugs that can never be a page (they are folders or files of the site itself)
 const RESERVED = new Set(['dashboard', 'counter', 'tools', 'profiles', 'index', '404', 'favicon', 'icon-192', 'icon-512',
-  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation', 'templates', 'tpl', 'site-nav', 'servers', 's', 'listed', 'pages']);
+  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation', 'templates', 'tpl', 'site-nav', 'servers', 's', 'listed', 'pages', 'terms']);
 
 function jsData(v) { return JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/\u2028|\u2029/g, ''); }
 const SCRIPT_END = '</' + 'script>';
@@ -131,7 +131,7 @@ function setOn(n){$('s-on').textContent=n;if(!n)$('s-on').parentNode.hidden=true
 if(!left)setOn(0);
 })();`;
 
-const FOOTER = `<footer><a href="/">home</a> · <a href="/servers">servers</a> · <a href="/pages">pages</a> · <a href="/templates">templates</a> · <a href="/dashboard/">make your page</a><br>femboii.com is run by the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> community ♡</footer>`;
+const FOOTER = `<footer><a href="/">home</a> · <a href="/servers">servers</a> · <a href="/pages">pages</a> · <a href="/templates">templates</a> · <a href="/dashboard/">make your page</a> · <a href="/terms">terms</a><br>femboii.com is run by the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> community ♡</footer>`;
 
 function cardHtml(p) {
   const nm = String(p.name || p.slug).slice(0, 40), un = String(p.username || '').slice(0, 32);
@@ -285,8 +285,13 @@ ${HEAD('templates · femboii.com', 'page looks shared by the femboii.com communi
    s/servers.json snapshot (so search engines see them) and are refreshed live from /dir;
    the profile strip is re-sorted by live views from /stats.
    ============================================================ */
-// "Design by …" credit in the front page footer. Fill in the real studio, e.g. { name: 'Studio', url: 'https://studio.example' }.
-const DESIGN_CREDIT = null;
+// "Designed by" section at the bottom of the front page. email / url stay empty until there's a real inbox / site to link.
+const DESIGN_CREDIT = {
+  name: 'PixyDesignedIt',
+  about: 'Pixy designs calm, readable pages for small online communities. For femboii.com she went with warm paper colours, soft serif headlines and nothing flashy, so the servers and the people on them are what you notice first.',
+  email: '',
+  url: '',
+};
 
 const HOME_FONTS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,0..100;1,9..144,400..700,0..100&display=swap';
 
@@ -358,6 +363,11 @@ h2.big{font-size:clamp(34px,4.4vw,52px);line-height:1}
 .count{padding:56px 0 64px;border-top:1px solid var(--rule);margin-top:72px;font-size:clamp(24px,3vw,34px);line-height:1.3}.count span.w{display:block;max-width:24em}
 .count b{font-weight:600;font-variant-numeric:lining-nums tabular-nums}
 
+.maker{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start;padding:44px 0 52px;border-top:1px solid var(--rule)}
+.maker .mono{width:72px;height:72px;border-radius:50%;background:var(--paper-deep);display:grid;place-items:center;font:italic 500 36px Fraunces,Georgia,serif;color:var(--accent)}
+.maker .by{font-size:15px;color:var(--ink-soft)}
+.maker h2{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"opsz" 72;font-weight:500;font-size:34px;letter-spacing:-.01em;line-height:1.1;margin:2px 0 12px}
+.maker .ab{max-width:36em}.maker .ct{margin-top:14px}.maker .dv{margin:0 10px;color:var(--rule)}
 footer{border-top:1.5px solid var(--ink);padding:26px 0 48px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 40px;font-size:15px;color:var(--ink-soft)}
 footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}
 footer a{color:var(--ink);text-decoration:none}footer a:hover{text-decoration:underline;text-underline-offset:3px}
@@ -365,6 +375,7 @@ footer .cr a{text-decoration:underline;text-underline-offset:3px}
 
 @media (max-width:860px){
   .pg{padding:0 20px}
+  .maker{grid-template-columns:minmax(0,1fr);gap:18px}
   .hero{grid-template-columns:minmax(0,1fr);gap:52px;padding:56px 0 48px}
   .band,.b1,.b2{grid-template-columns:minmax(0,1fr);gap:28px}
   .band{padding:44px 24px;margin:0 -20px;border-radius:0}.b2{padding:56px 0 0;margin:0}
@@ -413,6 +424,19 @@ fetch('/site-config.json',{cache:'no-store'}).then(function(r){return r.json()})
     if(sh&&sh.slug!==D.shots[0].slug){var f=$('shot');f.querySelector('img').src=sh.img;f.querySelectorAll('a').forEach(function(a){a.href='/'+sh.slug});f.querySelector('figcaption a').textContent='femboii.com/'+sh.slug}
   }).catch(function(){})}).catch(function(){});
 })();`;
+
+
+const HOME_FOOTER = `<footer>
+  <nav aria-label="site"><a href="/servers">Servers</a><a href="/pages">Pages</a><a href="/templates">Templates</a><a href="/dashboard/">Make your page</a><a href="/terms">Terms</a></nav>
+  <div class="cr">femboii.com is run by the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> community ♡</div>
+</footer>`;
+function homeMaker(d) {
+  const email = /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(d.email || '') ? d.email : '';
+  const url = /^https:\/\/[^\s<>"]+$/.test(d.url || '') ? d.url : '';
+  const contact = [email ? `<a class="tl" href="mailto:${esc(email)}">${esc(email)}</a>` : '', url ? `<a class="tl" href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https:\/\//, '').replace(/\/$/, ''))}</a>` : ''].filter(Boolean).join('<span class="dv">·</span>');
+  return `<section class="maker" aria-label="about the designer"><span class="mono" aria-hidden="true">${esc((d.name.trim()[0] || '?').toUpperCase())}</span>
+  <div><p class="by">This page was designed by</p><h2>${esc(d.name)}</h2><p class="ab">${esc(d.about || '')}</p>${contact ? `<p class="ct">${contact}</p>` : ''}</div></section>`;
+}
 
 function buildHome(pagesIn, dirIn) {
   const pages = pagesIn.filter(p => safeSlug(p.slug) === p.slug).map(p => Object.assign({}, p, { role: roleOf(p.role) }))
@@ -491,10 +515,8 @@ function buildHome(pagesIn, dirIn) {
   ${shot ? `<figure class="shot" id="shot"><a href="/${shot.slug}" aria-label="open femboii.com/${shot.slug}"><img src="${esc(shot.img)}" alt="" loading="lazy"></a><figcaption>One of them: <a href="/${shot.slug}">femboii.com/${shot.slug}</a></figcaption></figure>` : ''}
 </section>
 <p class="count disp"><span class="w">Right now there are <b id="n-srv">${fmtN(dir.length)}</b> <span id="n-srvw">${dir.length === 1 ? 'server' : 'servers'}</span> listed, <b>${pages.length}</b> profile pages, and <b id="n-views">…</b> page views between them.</span></p>
-<footer>
-  <nav aria-label="site"><a href="/servers">Servers</a><a href="/pages">Pages</a><a href="/templates">Templates</a><a href="/dashboard/">Make your page</a></nav>
-  <div class="cr">femboii.com is run by the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> community ♡${DESIGN_CREDIT && /^https:\/\//.test(DESIGN_CREDIT.url) ? ` · Design by <a href="${esc(DESIGN_CREDIT.url)}" target="_blank" rel="noopener">${esc(DESIGN_CREDIT.name)}</a>` : ''}</div>
-</footer>
+${DESIGN_CREDIT ? homeMaker(DESIGN_CREDIT) : ''}
+${HOME_FOOTER}
 </main>
 <script type="application/json" id="data">${jsData(data)}${SCRIPT_END}
 <script>${HOME2_JS}${SCRIPT_END}
@@ -795,4 +817,93 @@ ${[...new Set(paths)].map(p => `  <url><loc>https://femboii.com${esc(p)}</loc><l
 `;
 }
 
-module.exports = { buildHome, buildPages, build404, buildTemplates, buildServers, buildServerPage, buildSitemap, cleanServer, ROLES, ROLE_IDS, roleOf, RESERVED };
+/* ============================================================
+   femboii.com/terms: terms of use + what data the site keeps. Same paper/ink look as the front page.
+   Keep it true: when the worker, intake or rules change, change this too (and TERMS_UPDATED).
+   ============================================================ */
+const TERMS_UPDATED = '22 December 2026';
+const TERMS_CSS = `
+.terms{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:64px;padding:80px 0 72px}
+.terms aside{position:sticky;top:96px;align-self:start;font-size:15px}
+.terms aside b{display:block;padding-bottom:10px;border-bottom:1.5px solid var(--ink);margin-bottom:6px}
+.terms aside a{display:block;padding:6px 0;color:var(--ink-soft);text-decoration:none}.terms aside a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.terms h1{font-size:clamp(48px,7vw,88px);margin-bottom:14px}
+.terms .upd{color:var(--ink-soft);font-size:15px;margin-bottom:34px}
+.terms .intro{font-size:20px;max-width:34em}
+.terms h2{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"opsz" 48;font-weight:600;font-size:28px;letter-spacing:-.01em;margin:52px 0 14px;padding-top:28px;border-top:1px solid var(--rule);scroll-margin-top:80px}
+.terms p,.terms li{max-width:38em}
+.terms p+p{margin-top:14px}
+.terms ul{margin:12px 0 0 1.1em}.terms li+li{margin-top:8px}
+.terms a{color:var(--accent);text-underline-offset:3px}
+@media (max-width:860px){.terms{grid-template-columns:minmax(0,1fr);gap:28px;padding:48px 0 56px}.terms aside{position:static}}
+`;
+const TERMS_SECTIONS = [
+  ['who', 'Who runs this site', `<p>femboii.com is a free, non-commercial site run by volunteers from the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> Discord community. It isn't made by, endorsed by or affiliated with Discord.</p>
+<p>The easiest way to reach us is to ask the staff in that server.</p>`],
+  ['age', 'Who can use it', `<p>Anyone can read the site. To log in, list a server or make a page you need a Discord account, so you must meet Discord's minimum age (13, or older where your country requires it). Profile pages are open to members of soft hearts; the server directory is open to anyone.</p>`],
+  ['sfw', 'Keep it safe for work', `<p>Everything on femboii.com must be safe for work, on profile pages, in server listings and in shared templates. That means none of the following:</p>
+<ul><li>sexual or suggestive content, or anything involving minors in that way;</li>
+<li>hate, slurs, harassment, threats or content that targets someone;</li>
+<li>personal details that could identify a real person: real names, schools, exact locations, face photos, phone numbers or email addresses (yours or anyone else's);</li>
+<li>anything illegal, or anything that breaks Discord's or GitHub's rules;</li>
+<li>pictures, music or video you don't have the right to share.</li></ul>
+<p>Text is checked automatically before a page goes live; pictures are not, so please be careful with them. Servers in the directory must be SFW, use a permanent invite and are checked by hand before they're listed.</p>`],
+  ['pages', 'Your page and your files', `<p>You keep ownership of what you put on your page. By sending it, you let femboii.com store it, resize and compress it (which also strips hidden photo data such as location), and show it publicly for as long as your page is up.</p>
+<p>Pages are public. Their files are stored in a public GitHub repository and served by GitHub Pages, so anyone can see and copy them. Don't put anything on a page that you wouldn't want public.</p>
+<p>Shared templates only contain a page's look (colours, fonts, effects and, if you choose, your background). Once shared, anyone can use that look for their own page.</p>`],
+  ['removal', 'Removal and bans', `<p>We can hold, edit out, reject or take down any page, listing or template that breaks these terms, and ban accounts that keep doing it. We'll usually tell you why through Discord.</p>
+<p>Want your own page or listing removed? Ask the staff in the soft hearts server and we'll delete it. Copies already made by others (for example in search engine caches) may take a while to disappear.</p>`],
+  ['report', 'Reporting a problem', `<p>Every server page has a report button. For a profile page, or if you think something uses your work without permission, tell the staff in the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> server with a link to it and we'll look at it as soon as we can.</p>`],
+  ['data', 'What we keep about you', `<p>We keep as little as we can:</p>
+<ul><li><b>When you log in with Discord:</b> your Discord id, name and avatar, and (for profile pages) your roles in the soft hearts server, which decide your rank. Your login is a random token kept in your browser, not a cookie.</li>
+<li><b>Your work in the page builder:</b> your settings are saved to your account so you can pick up on another device; your files are kept in your own browser until you send them, then held in our database only until your page is published or rejected.</li>
+<li><b>Page views:</b> counted once per visitor per page per day. We don't store IP addresses, only a scrambled code that changes every day, and a Cloudflare Turnstile check to filter out bots.</li>
+<li><b>Votes and reports:</b> counted once per account or visitor per day in the same way.</li></ul>
+<p>Some pages load things straight from other services: Discord (pictures and server details), Lanyard (live Discord status on pages that turn it on), Google Fonts, and Steam and the App Store when you look up game icons in the builder. Those services have their own privacy policies. We don't run ads or sell anything.</p>`],
+  ['warranty', 'No guarantees', `<p>femboii.com is a hobby project, offered as it is. We try to keep it running and safe, but we can't promise it will always be up, error-free or that your page will be kept forever. Keep your own copy of anything important.</p>`],
+  ['changes', 'Changes to these terms', `<p>We may update these terms as the site changes. The date at the top shows the latest version; if you keep using the site after a change, the new terms apply.</p>`],
+];
+function buildTerms() {
+  const desc = 'The rules for using femboii.com: keep it SFW, what happens to your page and files, and what data the site keeps.';
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terms · femboii.com</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="theme-color" content="#F6F1EC">
+<meta property="og:title" content="Terms · femboii.com">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="https://femboii.com/terms">
+<meta property="og:site_name" content="femboii.com">
+<meta property="og:image" content="https://femboii.com/og.jpg">
+<link rel="canonical" href="https://femboii.com/terms">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="${HOME_FONTS}" rel="stylesheet">
+<style>${HOME2_CSS}${TERMS_CSS}</style>
+</head>
+<body>
+<nav id="sitenav" data-paper></nav>
+<main class="pg">
+<div class="terms">
+  <aside aria-label="sections"><b>On this page</b>${TERMS_SECTIONS.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</aside>
+  <article>
+    <h1>Terms</h1>
+    <p class="upd">Last updated ${TERMS_UPDATED}</p>
+    <p class="intro">The short version: be kind, keep everything safe for work, only share what's yours to share, and don't post anything that could identify a real person.</p>
+    ${TERMS_SECTIONS.map(([id, t, body]) => `<h2 id="${id}">${t}</h2>\n${body}`).join('\n')}
+  </article>
+</div>
+${HOME_FOOTER}
+</main>
+<script src="/site-nav.js" defer>${SCRIPT_END}
+</body>
+</html>
+`;
+}
+
+module.exports = { buildTerms, buildHome, buildPages, build404, buildTemplates, buildServers, buildServerPage, buildSitemap, cleanServer, ROLES, ROLE_IDS, roleOf, RESERVED };

@@ -61,13 +61,14 @@ if (!check) {
   fs.writeFileSync(path.join(ROOT, 'pages.html'), S.buildPages(ALL));
   fs.writeFileSync(path.join(ROOT, '404.html'), S.build404(ALL));
   fs.writeFileSync(path.join(ROOT, 'templates.html'), S.buildTemplates());
+  fs.writeFileSync(path.join(ROOT, 'terms.html'), S.buildTerms());
   fs.writeFileSync(path.join(ROOT, 'servers.html'), S.buildServers(dir));
   require('./directory.js').writeSitemap(dir.map(S.cleanServer).filter(Boolean));
   // remove pages whose profile folder is gone
   for (const f of fs.readdirSync(ROOT)) {
     const m = /^([a-z0-9_-]{1,32})\.html$/.exec(f);
-    if (m && !['index', '404', 'templates', 'servers', 'pages'].includes(m[1]) && !ALL.some(p => p.slug === m[1])) { fs.unlinkSync(path.join(ROOT, f)); console.log(`- removed ${f} (no profile)`); }
+    if (m && !['index', '404', 'templates', 'servers', 'pages', 'terms'].includes(m[1]) && !ALL.some(p => p.slug === m[1])) { fs.unlinkSync(path.join(ROOT, f)); console.log(`- removed ${f} (no profile)`); }
   }
-  console.log(`✓ built index.html, pages.html (${ALL.length} profiles), templates.html, servers.html, sitemap.xml and 404.html`);
+  console.log(`✓ built index.html, pages.html (${ALL.length} profiles), templates.html, terms.html, servers.html, sitemap.xml and 404.html`);
 }
 process.exit(failed ? 1 : 0);
