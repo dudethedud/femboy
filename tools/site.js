@@ -288,7 +288,7 @@ ${HEAD('templates · femboii.com', 'page looks shared by the femboii.com communi
 // "Designed by" section at the bottom of the front page. email / url stay empty until there's a real inbox / site to link.
 const DESIGN_CREDIT = {
   name: 'PixyDesignedIt',
-  about: 'Pixy designs calm, readable pages for small online communities. For femboii.com she went with warm paper colours, soft serif headlines and nothing flashy, so the servers and the people on them are what you notice first.',
+  about: "Hiii, I'm Pixy! I designed this page, and honestly I had SO much fun with it. I wanted it to feel cosy instead of loud, so: warm paper colours, big squishy serif headlines and zero flashy stuff. That way the servers and the amazing people on them get all the attention (as they should!!). Hope you find your people here ♡",
   email: '',
   url: '',
 };
@@ -435,7 +435,7 @@ function homeMaker(d) {
   const url = /^https:\/\/[^\s<>"]+$/.test(d.url || '') ? d.url : '';
   const contact = [email ? `<a class="tl" href="mailto:${esc(email)}">${esc(email)}</a>` : '', url ? `<a class="tl" href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https:\/\//, '').replace(/\/$/, ''))}</a>` : ''].filter(Boolean).join('<span class="dv">·</span>');
   return `<section class="maker" aria-label="about the designer"><span class="mono" aria-hidden="true">${esc((d.name.trim()[0] || '?').toUpperCase())}</span>
-  <div><p class="by">This page was designed by</p><h2>${esc(d.name)}</h2><p class="ab">${esc(d.about || '')}</p>${contact ? `<p class="ct">${contact}</p>` : ''}</div></section>`;
+  <div><p class="by">The designer behind this page</p><h2>${esc(d.name)}</h2><p class="ab">${esc(d.about || '')}</p>${contact ? `<p class="ct">${contact}</p>` : ''}</div></section>`;
 }
 
 function buildHome(pagesIn, dirIn) {
