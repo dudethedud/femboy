@@ -288,7 +288,7 @@ ${HEAD('templates · femboii.com', 'page looks shared by the femboii.com communi
 // "Designed by" section at the bottom of the front page. email / url stay empty until there's a real inbox / site to link.
 const DESIGN_CREDIT = {
   name: 'PixyDesignedIt',
-  about: "hey!! pixy here, i made this page :) i redid the colours way too many times before i landed on this cream and pink, but i'm really happy with how it came out. anyway go find a server and say hi to someone ♡",
+  about: "hey!! pixy here :) i designed this page and did a lot of the stuff behind it too, like the ranking that picks the top servers each month from your votes and the sorting that puts the most viewed pages first. also fixed a looot of bugs (rip the featured server that kept showing up twice lol). i redid the colours way too many times before landing on this cream and pink, but i'm really happy with how it came out. anyway go find a server and say hi to someone ♡",
   email: 'PixyMade@gmail.com',
   url: '',
 };
