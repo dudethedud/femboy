@@ -28,6 +28,8 @@ function roleOf(r) { return ROLE_IDS.includes(r) ? r : 'member'; }
 const RESERVED = new Set(['dashboard', 'counter', 'tools', 'profiles', 'index', '404', 'favicon', 'icon-192', 'icon-512',
   'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation', 'templates', 'tpl', 'site-nav', 'servers', 's', 'listed', 'pages', 'terms']);
 
+// first letter or digit of a name, for picture-less icons (an emoji or a symbol at the start must not become a broken half character)
+function initial(t) { const m = String(t || '').match(/[A-Za-z0-9]/) || String(t || '').match(/[\p{L}\p{N}]/u); return m ? m[0].toUpperCase() : '?'; }
 function jsData(v) { return JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/\u2028|\u2029/g, ''); }
 const SCRIPT_END = '</' + 'script>';
 
@@ -135,7 +137,7 @@ if(!left)setOn(0);
 
 function cardHtml(p) {
   const nm = String(p.name || p.slug).slice(0, 40), un = String(p.username || '').slice(0, 32);
-  const av = p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : `<span class="l">${esc((nm.trim()[0] || '?').toUpperCase())}</span>`;
+  const av = p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : `<span class="l">${esc(initial(nm))}</span>`;
   return `<a class="card" href="/${p.slug}"><div class="av">${av}<span class="dot" id="d-${p.slug}"></span></div>
 <div class="nm">${esc(nm)}</div>${un ? `<div class="un">${esc(un)}</div>` : ''}
 <div class="meta"><span class="pill" data-r="1">${esc(ROLES[ROLE_IDS.indexOf(p.role)][1])}</span><span class="vw" id="v-${p.slug}">${EYE}<span></span></span></div></a>`;
@@ -396,14 +398,14 @@ footer .cr a{text-decoration:underline;text-underline-offset:3px}
 `;
 
 function homeRow(s) {
-  const ic = s.icon ? `<img class="ic" src="${esc(s.icon)}" alt="" loading="lazy">` : `<span class="ic">${esc((s.name.trim()[0] || '?').toUpperCase())}</span>`;
+  const ic = s.icon ? `<img class="ic" src="${esc(s.icon)}" alt="" loading="lazy">` : `<span class="ic">${esc(initial(s.name))}</span>`;
   return `<li><a class="srow" href="/s/${s.slug}">${ic}<span class="bd"><b>${esc(s.name)}</b><span>${fmtN(s.members)} members · ${fmtN(s.online)} online</span></span></a></li>`;
 }
 const HOME_ADD_ROW = '<li><a class="srow add" href="/servers#add"><span class="ic"></span><span class="bd"><b>your server could be here</b><span class="tl">list it for free</span></span></a></li>';
 
 function homePerson(p) {
   const nm = String(p.name || p.slug).slice(0, 40);
-  const av = p.avatar ? `<img class="av" src="${esc(p.avatar)}" alt="" loading="lazy">` : `<span class="av">${esc((nm.trim()[0] || '?').toUpperCase())}</span>`;
+  const av = p.avatar ? `<img class="av" src="${esc(p.avatar)}" alt="" loading="lazy">` : `<span class="av">${esc(initial(nm))}</span>`;
   return `<a class="pp" data-s="${p.slug}" href="/${p.slug}">${av}<b>${esc(nm)}</b><span></span></a>`;
 }
 
@@ -418,7 +420,7 @@ function row(s){var li=el('li'),a=el('a','srow');a.href='/s/'+encodeURIComponent
   if(CDN.test(s.icon||'')){ic=el('img','ic');ic.src=s.icon;ic.alt='';ic.loading='lazy';ic.onerror=function(){ic.replaceWith(letter(s))}}else ic=letter(s);
   var bd=el('span','bd');bd.appendChild(el('b','',String(s.name||'').slice(0,80)));bd.appendChild(el('span','',fmt(s.members)+' members · '+fmt(s.online)+' online'));
   a.appendChild(ic);a.appendChild(bd);li.appendChild(a);return li}
-[].forEach.call(document.querySelectorAll('.srow img.ic'),function(i){i.onerror=function(){var s=el('span','ic',(i.parentNode.querySelector('b').textContent.trim()[0]||'?').toUpperCase());i.replaceWith(s)}});
+[].forEach.call(document.querySelectorAll('.srow img.ic'),function(i){i.onerror=function(){var s=el('span','ic',((i.parentNode.querySelector('b').textContent.match(/[A-Za-z0-9]/)||i.parentNode.querySelector('b').textContent.match(/[\p{L}\p{N}]/u)||['?'])[0]).toUpperCase());i.replaceWith(s)}});
 fetch('/site-config.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(cf){
   var api=String(cf.counterApi||'').replace(/\/$/,'');if(!/^(https:\/\/[a-z0-9.-]+|http:\/\/localhost:\d+)$/i.test(api))return;
   fetch(api+'/dir?sort=top').then(function(r){return r.json()}).then(function(j){
@@ -443,7 +445,7 @@ function homeMaker(d) {
   const email = /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(d.email || '') ? d.email : '';
   const url = /^https:\/\/[^\s<>"]+$/.test(d.url || '') ? d.url : '';
   const contact = [email ? `<a class="tl" href="mailto:${esc(email)}">${esc(email)}</a>` : '', url ? `<a class="tl" href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https:\/\//, '').replace(/\/$/, ''))}</a>` : ''].filter(Boolean).join('<span class="dv">·</span>');
-  return `<section class="maker" aria-label="about the designer"><span class="mono" aria-hidden="true">${esc((d.name.trim()[0] || '?').toUpperCase())}</span>
+  return `<section class="maker" aria-label="about the designer"><span class="mono" aria-hidden="true">${esc(initial(d.name))}</span>
   <div><p class="by">The designer behind this page</p><h2>${esc(d.name)}</h2><p class="ab">${esc(d.about || '')}</p>${contact ? `<p class="ct">${contact}</p>` : ''}</div></section>`;
 }
 
@@ -662,7 +664,7 @@ function voted(slug){try{return localStorage.getItem('fv|'+slug+'|'+new Date().t
 function vote(s,b){if(!S)return login();b.disabled=true;
   call('/dir/vote',{slug:s.slug}).then(function(j){s.votes=j.votes;b.lastChild.textContent=' '+fmt(j.votes);b.classList.add('done');try{localStorage.setItem('fv|'+s.slug+'|'+new Date().toISOString().slice(0,10),'1')}catch(e){}toast('Voted for '+s.name+'')})
   .catch(function(e){if(e.status===401){S='';return login()}b.classList.toggle('done',e.status===429);toast(e.message)}).then(function(){b.disabled=false})}
-function icon(s,cls){if(CDN.test(s.icon||'')){var i=el('img',cls);i.src=s.icon;i.alt='';i.loading='lazy';i.onerror=function(){i.replaceWith(el('div',cls,(s.name.trim()[0]||'?').toUpperCase()))};return i}return el('div',cls,(s.name.trim()[0]||'?').toUpperCase())}
+function icon(s,cls){if(CDN.test(s.icon||'')){var i=el('img',cls);i.src=s.icon;i.alt='';i.loading='lazy';i.onerror=function(){i.replaceWith(el('div',cls,((s.name.match(/[A-Za-z0-9]/)||s.name.match(/[\p{L}\p{N}]/u)||['?'])[0]).toUpperCase()))};return i}return el('div',cls,((s.name.match(/[A-Za-z0-9]/)||s.name.match(/[\p{L}\p{N}]/u)||['?'])[0]).toUpperCase())}
 function counts(s){var c=el('div','cnt'),o=el('span'),m=el('span');o.appendChild(el('i'));o.appendChild(document.createTextNode(fmt(s.online)+' online'));m.appendChild(el('i','m'));m.appendChild(document.createTextNode(fmt(s.members)+' members'));c.appendChild(o);c.appendChild(m);return c}
 function tags(s){var t=el('div','tg');(s.tags||[]).forEach(function(x){t.appendChild(el('span','',D.names[x]||x))});return t}
 function actions(s){var a=el('div','act'),j=el('a','','Join');j.href='https://discord.gg/'+encodeURIComponent(s.invite);j.target='_blank';j.rel='noopener nofollow';
@@ -777,7 +779,7 @@ function buildServerPage(sIn, othersIn) {
   const url = `https://femboii.com/s/${s.slug}`;
   const tagTxt = s.tags.map(t => DIR_TAG_NAMES[t]).join(', ');
   const desc = `${s.name}: ${tagTxt ? tagTxt + ' ' : ''}Discord server with ${fmtN(s.members)} members. ${s.description}`.replace(/\s+/g, ' ').slice(0, 155);
-  const ic = s.icon ? `<img class="ic" src="${esc(s.icon)}" alt="${esc(s.name)} icon">` : `<div class="ic">${esc((s.name.trim()[0] || '?').toUpperCase())}</div>`;
+  const ic = s.icon ? `<img class="ic" src="${esc(s.icon)}" alt="${esc(s.name)} icon">` : `<div class="ic">${esc(initial(s.name))}</div>`;
   const bn = s.banner ? ` style="background-image:url(&quot;${esc(s.banner)}&quot;)"` : '';
   const ld = { '@context': 'https://schema.org', '@type': 'WebPage', name: `${s.name} Discord server`, url, description: desc,
     breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Servers', item: 'https://femboii.com/servers' }, { '@type': 'ListItem', position: 2, name: s.name, item: url }] } };
