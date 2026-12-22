@@ -17,21 +17,21 @@
       document.head.appendChild(l);
     }
   }
-  var css = '.tpl{position:relative;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;background:#F6F1EC;border:1px solid #D8CDC3;transition:border-color .2s;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;color:#1F1A1D}'
-    + '.tpl:hover{border-color:#5E5559}'
+  var css = '.tpl{position:relative;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;background:#FAF9F6;border:1px solid #E5E3DC;transition:border-color .2s;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#141413}'
+    + '.tpl:hover{border-color:#575550}'
     + '.tpl .tp-view{position:relative;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;cursor:pointer}'
     + '.tpl .tp-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}'
-    + '.tpl .tp-card{position:relative;width:56%;padding:10px 10px 9px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:4px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}'
+    + '.tpl .tp-card{position:relative;width:56%;padding:8px 8px 8px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:4px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}'
     + '.tpl .tp-av{width:26px;height:26px;border-radius:50%}'
     + '.tpl .tp-nm{font-size:17px;line-height:1.15;white-space:nowrap;max-width:100%;overflow:hidden}'
-    + '.tpl .tp-ln{width:100%;height:9px;border-radius:5px}'
-    + '.tpl .tp-tag{position:absolute;top:8px;left:8px;font:700 12px/1 "Atkinson Hyperlegible",system-ui,sans-serif;padding:5px 7px;border-radius:4px;background:#F6F1EC;color:#1F1A1D}'
-    + '.tpl .tp-info{display:flex;flex-direction:column;gap:7px;padding:13px 14px 14px}'
+    + '.tpl .tp-ln{width:100%;height:8px;border-radius:4px}'
+    + '.tpl .tp-tag{position:absolute;top:8px;left:8px;font:600 12px/1 "Plus Jakarta Sans",system-ui,sans-serif;padding:5px 8px;border-radius:4px;background:#FAF9F6;color:#141413}'
+    + '.tpl .tp-info{display:flex;flex-direction:column;gap:8px;padding:16px 16px 16px}'
     + '.tpl .tp-top{display:flex;align-items:center;gap:8px}.tpl .tp-top b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}'
-    + '.tpl .tp-dots{display:flex;gap:3px;flex:none}.tpl .tp-dots u{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1px rgba(31,26,29,.2)}'
-    + '.tpl .tp-by{display:flex;align-items:center;gap:6px;font-size:13px;color:#5E5559}.tpl .tp-by img{width:18px;height:18px;border-radius:50%}.tpl .tp-by span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tpl .tp-by em{margin-left:auto;font-style:normal;white-space:nowrap}'
-    + '.tpl .tp-btns{display:flex;gap:6px;margin-top:2px}.tpl .tp-btns button{flex:1;font:700 14px "Atkinson Hyperlegible",system-ui,sans-serif;padding:9px 10px;border-radius:6px;border:0;box-shadow:inset 0 0 0 1.5px #1F1A1D;background:none;color:#1F1A1D;cursor:pointer}'
-    + '.tpl .tp-btns button.p{background:#C8325F;box-shadow:none;color:#fff}.tpl .tp-btns button.p:hover{background:#1F1A1D}.tpl .tp-btns button.x{flex:none;color:#97262C;box-shadow:inset 0 0 0 1.5px #D8CDC3}.tpl .tp-btns button:disabled{opacity:.6;cursor:default}';
+    + '.tpl .tp-dots{display:flex;gap:4px;flex:none}.tpl .tp-dots u{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1px rgba(20,20,19,.2)}'
+    + '.tpl .tp-by{display:flex;align-items:center;gap:8px;font-size:13px;color:#575550}.tpl .tp-by img{width:18px;height:18px;border-radius:50%}.tpl .tp-by span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tpl .tp-by em{margin-left:auto;font-style:normal;white-space:nowrap}'
+    + '.tpl .tp-btns{display:flex;gap:8px;margin-top:2px}.tpl .tp-btns button{flex:1;height:38px;padding:0 8px;font:500 14px/1 "Plus Jakarta Sans",system-ui,sans-serif;border-radius:6px;border:0;background:#F3F2EE;color:#141413;cursor:pointer;transition:background .15s}.tpl .tp-btns button:hover{background:#E5E3DC}'
+    + '.tpl .tp-btns button.p{background:#F3F2EE;color:#0F766E;font-weight:600}.tpl .tp-btns button.x{flex:none;background:none;color:#97262C}.tpl .tp-btns button:disabled{opacity:.6;cursor:default}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   function preview(t) {

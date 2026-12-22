@@ -6,41 +6,28 @@
   var nav = document.getElementById('sitenav'); if (!nav) return;
   var compact = nav.hasAttribute('data-compact'), path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
   var here = /^\/dashboard\/admin/.test(path) ? 'admin' : /^\/terms\/?$/.test(path) ? 'terms' : path === '/' ? 'home' : /^\/templates\/?$/.test(path) ? 'templates' : /^\/pages\/?$/.test(path) ? 'pages' : /^\/(servers\/?|s\/.*)$/.test(path) ? 'servers' : /^\/dashboard/.test(path) ? 'build' : '';
-  var css = '#sitenav{display:flex;align-items:center;gap:6px;font:600 14px/1 Inter,system-ui,sans-serif;color:#FBEFF5;position:relative;z-index:40}'
-    + '#sitenav:not(.compact){position:sticky;top:0;padding:12px max(16px,calc(50% - 540px));background:rgba(14,6,16,.95);border-bottom:1px solid rgba(255,179,207,.1)}'
+  // one look on every page (see DESIGN.md): warm off-white, charcoal ink, hairline rules, one spruce accent
+  var css = '#sitenav{display:flex;align-items:center;gap:8px;font:500 14px/1 "Plus Jakarta Sans",system-ui,sans-serif;color:#141413;position:relative;z-index:40}'
+    + '#sitenav:not(.compact){position:sticky;top:0;padding:16px max(24px,calc(50% - 552px));background:#FAF9F6;border-bottom:1px solid #E5E3DC}'
     + '#sitenav a{color:inherit;text-decoration:none}'
-    + '#sitenav .sn-logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.02em;font-size:16px;margin-right:10px;white-space:nowrap}'
-    + '#sitenav .sn-logo img{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,45,111,.35),0 0 16px rgba(255,45,111,.35)}'
-    + '#sitenav .sn-logo b{color:#FF2D6F}'
-    + '#sitenav .sn-links{display:flex;gap:2px}'
-    + '#sitenav .sn-links a{padding:8px 12px;border-radius:999px;color:#C9A3BC;transition:background .2s,color .2s;white-space:nowrap}'
-    + '#sitenav .sn-links a:hover{color:#FBEFF5;background:rgba(255,179,207,.08)}'
-    + '#sitenav .sn-links a.on{color:#fff;background:rgba(255,45,111,.18);box-shadow:inset 0 0 0 1px rgba(255,45,111,.35)}'
+    + '#sitenav .sn-logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px;letter-spacing:-.025em;margin-right:16px;white-space:nowrap}'
+    + '#sitenav .sn-logo img{width:32px;height:32px;border-radius:50%}#sitenav .sn-logo b{font-weight:600;color:#575550}'
+    + '#sitenav .sn-links{display:flex;gap:0}'
+    + '#sitenav .sn-links a{padding:8px;color:#575550;white-space:nowrap;transition:color .15s}'
+    + '#sitenav .sn-links a:hover{color:#141413}'
+    + '#sitenav .sn-links a.on{color:#141413;font-weight:600;box-shadow:inset 0 -2px 0 #0F766E}'
     + '#sitenav .sn-right{margin-left:auto;display:flex;align-items:center;gap:8px}'
-    + '#sitenav .sn-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:999px;background:#FF2D6F;color:#fff;box-shadow:0 8px 26px -10px rgba(255,45,111,.8);transition:transform .2s;white-space:nowrap}'
-    + '#sitenav .sn-btn:hover{transform:translateY(-1px)}#sitenav .sn-btn.ghost{background:rgba(255,179,207,.08);box-shadow:inset 0 0 0 1px rgba(255,179,207,.18)}'
-    + '#sitenav .sn-me{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:rgba(255,179,207,.08);max-width:190px}'
-    + '#sitenav .sn-me img{width:28px;height:28px;border-radius:50%;flex:none}#sitenav .sn-me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
-    + '#sitenav .sn-menu{display:none;margin-left:6px;background:none;border:0;color:inherit;font-size:22px;line-height:1;padding:6px 8px;cursor:pointer;border-radius:10px}'
-    + '@media (max-width:1020px){#sitenav:not(.compact) .sn-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:10px 14px 14px;background:#140812;border-bottom:1px solid rgba(255,179,207,.12);box-shadow:0 20px 40px rgba(0,0,0,.6)}'
-    + '#sitenav.open .sn-links{display:flex!important}#sitenav .sn-menu{display:block}#sitenav .sn-me span{display:none}#sitenav .sn-me{padding:4px}#sitenav .sn-btn.hide-s{display:none}}'
-    + '@media (max-width:560px){#sitenav.compact .sn-logo span{display:none}#sitenav.compact .sn-links a{padding:7px 9px}}';
-  // the calm light look (paper/ink + one accent, Atkinson Hyperlegible), on every page
-  css += '#sitenav.paper{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700;color:#1F1A1D}'
-    + '#sitenav.paper:not(.compact){background:#F6F1EC;border-bottom:1px solid #D8CDC3;padding:14px max(20px,calc(50% - 552px))}'
-    + '#sitenav.paper .sn-logo{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:21px;letter-spacing:-.01em}'
-    + '#sitenav.paper .sn-logo img{box-shadow:none;width:32px;height:32px}#sitenav.paper .sn-logo b{color:#C8325F}'
-    + '#sitenav.paper .sn-links a{color:#5E5559;border-radius:0;padding:8px 11px}#sitenav.paper .sn-links a:hover{background:none;color:#1F1A1D;text-decoration:underline;text-underline-offset:5px}'
-    + '#sitenav.paper .sn-links a.on{background:none;box-shadow:none;color:#1F1A1D;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}'
-    + '#sitenav.paper .sn-btn{background:#C8325F;border-radius:6px;box-shadow:none;transform:none}#sitenav.paper .sn-btn:hover{background:#1F1A1D}'
-    + '#sitenav.paper .sn-btn.ghost{background:none;color:#1F1A1D;box-shadow:inset 0 0 0 1.5px #1F1A1D}#sitenav.paper .sn-btn.ghost:hover{background:#1F1A1D;color:#F6F1EC}'
-    + '#sitenav.paper .sn-me{background:#ECE3DA}'
-    + '@media (max-width:560px){#sitenav.paper.compact{max-width:100%;overflow-x:auto;scrollbar-width:none}#sitenav.paper.compact .sn-links a{padding:7px 6px;font-size:13px}#sitenav.paper.compact .sn-links a:first-child{display:none}}'
-    + '@media (max-width:1020px){#sitenav.paper:not(.compact) .sn-links a{font-size:17px;padding:11px 4px}}'
-    + '@media (max-width:1020px){#sitenav.paper .sn-links{background:#F6F1EC!important;border-bottom:1px solid #D8CDC3!important;box-shadow:0 18px 30px -20px rgba(31,26,29,.4)!important}}';
+    + '#sitenav .sn-btn{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:6px;background:#F3F2EE;color:#141413;font-weight:500;white-space:nowrap;transition:background .15s}'
+    + '#sitenav .sn-btn:hover{background:#E5E3DC}#sitenav .sn-btn.ghost{background:none}#sitenav .sn-btn.ghost:hover{background:#F3F2EE}'
+    + '#sitenav .sn-me{display:flex;align-items:center;gap:8px;height:38px;padding:0 16px 0 4px;border-radius:6px;max-width:192px}#sitenav .sn-me:hover{background:#F3F2EE}'
+    + '#sitenav .sn-me img{width:30px;height:30px;border-radius:50%;flex:none}#sitenav .sn-me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    + '#sitenav .sn-menu{display:none;margin-left:8px;width:38px;height:38px;background:none;border:0;color:inherit;font-size:20px;line-height:1;cursor:pointer;border-radius:6px}#sitenav .sn-menu:hover{background:#F3F2EE}'
+    + '@media (max-width:1020px){#sitenav:not(.compact) .sn-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:8px 24px 16px;background:#FAF9F6;border-bottom:1px solid #E5E3DC}'
+    + '#sitenav:not(.compact) .sn-links a{font-size:16px;padding:16px 0;border-bottom:1px solid #E5E3DC}#sitenav:not(.compact) .sn-links a:last-child{border-bottom:0}#sitenav:not(.compact) .sn-links a.on{box-shadow:inset 3px 0 0 #0F766E;padding-left:16px}'
+    + '#sitenav.open .sn-links{display:flex!important}#sitenav .sn-menu{display:block}#sitenav .sn-me span{display:none}#sitenav .sn-me{padding:0 4px}#sitenav .sn-btn.hide-s{display:none}}'
+    + '@media (max-width:560px){#sitenav.compact{max-width:100%;overflow-x:auto;scrollbar-width:none}#sitenav.compact .sn-logo span{display:none}#sitenav.compact .sn-logo{margin-right:8px}#sitenav.compact .sn-links a{padding:8px 8px;font-size:13px}#sitenav.compact .sn-links a:first-child{display:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   if (compact) nav.className = 'compact';
-  nav.classList.add('paper'); // the calm light look is used everywhere now
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function link(href, text, key) { var a = el('a', here === key ? 'on' : '', text); a.href = href; return a; }
   var logo = el('a', 'sn-logo'); logo.href = '/'; var li = el('img'); li.src = '/icon-192.png'; li.alt = ''; logo.appendChild(li);
