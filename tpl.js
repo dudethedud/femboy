@@ -17,21 +17,21 @@
       document.head.appendChild(l);
     }
   }
-  var css = '.tpl{position:relative;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:rgba(24,10,22,.62);border:1px solid rgba(255,179,207,.13);transition:transform .25s,border-color .25s,box-shadow .25s}'
-    + '.tpl:hover{transform:translateY(-3px);border-color:rgba(255,45,111,.5);box-shadow:0 18px 40px -20px rgba(255,45,111,.6)}'
+  var css = '.tpl{position:relative;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;background:#F6F1EC;border:1px solid #D8CDC3;transition:border-color .2s;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;color:#1F1A1D}'
+    + '.tpl:hover{border-color:#5E5559}'
     + '.tpl .tp-view{position:relative;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;cursor:pointer}'
     + '.tpl .tp-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}'
     + '.tpl .tp-card{position:relative;width:56%;padding:10px 10px 9px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:4px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}'
     + '.tpl .tp-av{width:26px;height:26px;border-radius:50%}'
     + '.tpl .tp-nm{font-size:17px;line-height:1.15;white-space:nowrap;max-width:100%;overflow:hidden}'
     + '.tpl .tp-ln{width:100%;height:9px;border-radius:5px}'
-    + '.tpl .tp-tag{position:absolute;top:8px;left:8px;font:700 10px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff}'
-    + '.tpl .tp-info{display:flex;flex-direction:column;gap:6px;padding:11px 12px 12px}'
-    + '.tpl .tp-top{display:flex;align-items:center;gap:8px}.tpl .tp-top b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}'
-    + '.tpl .tp-dots{display:flex;gap:3px;flex:none}.tpl .tp-dots u{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.2)}'
-    + '.tpl .tp-by{display:flex;align-items:center;gap:6px;font-size:12px;color:#C9A3BC}.tpl .tp-by img{width:18px;height:18px;border-radius:50%}.tpl .tp-by span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tpl .tp-by em{margin-left:auto;font-style:normal;white-space:nowrap}'
-    + '.tpl .tp-btns{display:flex;gap:6px;margin-top:2px}.tpl .tp-btns button{flex:1;font:600 13px Inter,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,179,207,.18);background:rgba(255,179,207,.06);color:#FBEFF5;cursor:pointer}'
-    + '.tpl .tp-btns button.p{background:#FF2D6F;border-color:#FF2D6F;color:#fff}.tpl .tp-btns button.x{flex:none;color:#ff8a98}.tpl .tp-btns button:disabled{opacity:.6;cursor:default}';
+    + '.tpl .tp-tag{position:absolute;top:8px;left:8px;font:700 12px/1 "Atkinson Hyperlegible",system-ui,sans-serif;padding:5px 7px;border-radius:4px;background:#F6F1EC;color:#1F1A1D}'
+    + '.tpl .tp-info{display:flex;flex-direction:column;gap:7px;padding:13px 14px 14px}'
+    + '.tpl .tp-top{display:flex;align-items:center;gap:8px}.tpl .tp-top b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}'
+    + '.tpl .tp-dots{display:flex;gap:3px;flex:none}.tpl .tp-dots u{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1px rgba(31,26,29,.2)}'
+    + '.tpl .tp-by{display:flex;align-items:center;gap:6px;font-size:13px;color:#5E5559}.tpl .tp-by img{width:18px;height:18px;border-radius:50%}.tpl .tp-by span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tpl .tp-by em{margin-left:auto;font-style:normal;white-space:nowrap}'
+    + '.tpl .tp-btns{display:flex;gap:6px;margin-top:2px}.tpl .tp-btns button{flex:1;font:700 14px "Atkinson Hyperlegible",system-ui,sans-serif;padding:9px 10px;border-radius:6px;border:0;box-shadow:inset 0 0 0 1.5px #1F1A1D;background:none;color:#1F1A1D;cursor:pointer}'
+    + '.tpl .tp-btns button.p{background:#C8325F;box-shadow:none;color:#fff}.tpl .tp-btns button.p:hover{background:#1F1A1D}.tpl .tp-btns button.x{flex:none;color:#97262C;box-shadow:inset 0 0 0 1.5px #D8CDC3}.tpl .tp-btns button:disabled{opacity:.6;cursor:default}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   function preview(t) {
