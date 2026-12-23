@@ -1,0 +1,20 @@
+/* The site's look (see DESIGN.md), kept local because this page may not load anything from another site. */
+:root{--paper:#FAF9F6;--paper-deep:#F3F2EE;--ink:#141413;--ink-soft:#575550;--rule:#E5E3DC;--accent:#0F766E;--accent-hover:#0B5F58}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+header{padding:16px 24px;border-bottom:1px solid var(--rule)}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:18px;letter-spacing:-.025em;text-decoration:none}
+.brand img{border-radius:50%}
+main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:64px 24px}
+h1{font-size:clamp(32px,6vw,48px);font-weight:600;letter-spacing:-.025em;line-height:1.1;margin-bottom:16px}
+.lede{font-size:18px;color:var(--ink-soft);margin-bottom:24px}
+.codebox{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin-bottom:16px}
+.codebox code{flex:1;min-width:0;font:15px/1.5 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:#FFFFFF;border:1px solid var(--rule);border-radius:6px;padding:8px 16px;overflow-wrap:anywhere}
+button{height:38px;padding:0 16px;border:0;border-radius:6px;background:var(--accent);color:#FFFFFF;font:500 15px/1 inherit;font-family:inherit;cursor:pointer;transition:background .15s}
+button:hover{background:var(--accent-hover)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{font-size:14px;color:var(--ink-soft)}
+footer{display:flex;flex-wrap:wrap;gap:8px 24px;padding:24px;border-top:1px solid var(--rule);font-size:14px;color:var(--ink-soft)}
+footer a{color:var(--ink)}footer span{margin-left:auto}
+@media (max-width:560px){footer span{margin-left:0;flex-basis:100%}}
