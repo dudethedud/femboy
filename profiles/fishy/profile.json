@@ -1,0 +1,124 @@
+{
+  "_v": 2,
+  "_role": "member",
+  "preset": "Soft pink",
+  "slug": "fishy",
+  "displayName": "Da fishy ",
+  "username": "fishthatbones",
+  "pronouns": "",
+  "location": "THE GAY PIT",
+  "footer": "THE SPAWN OF GAYNESS",
+  "nameSize": 40,
+  "bodyFont": "Inter",
+  "textAlign": "center",
+  "cardPos": "center",
+  "layout": "classic",
+  "cardWidth": 420,
+  "cardRadius": 22,
+  "cardOpacity": 0.38,
+  "cardBlur": 14,
+  "cardBorder": true,
+  "glow": 0.6,
+  "tilt": true,
+  "entrance": "rise",
+  "avatarSize": 104,
+  "avatarShape": "circle",
+  "avatarRing": "spin",
+  "avatarFloat": false,
+  "bgBrightness": 0.45,
+  "bgBlur": 0,
+  "overlay": "none",
+  "particleAmount": 2.6,
+  "cursor": "system",
+  "trail": "dots",
+  "badgeShape": "rounded",
+  "badges": [],
+  "bio": [
+    "BE GAY",
+    "DO CRIME"
+  ],
+  "typewriter": true,
+  "titles": [
+    "LIFE IS GOOD IM GREAT ANOTHER CIRCLE ROUND THE SUN IM GOOD IM GREAT"
+  ],
+  "links": [
+    {
+      "type": "discord",
+      "url": "discord.gg/femboii",
+      "label": "join the server"
+    }
+  ],
+  "linkStyle": "buttons",
+  "tracks": [
+    {
+      "name": "life is good"
+    }
+  ],
+  "useVideoSound": false,
+  "player": "full",
+  "volume": 1,
+  "discordId": "1494102836542443641",
+  "presence": true,
+  "discordAvatar": false,
+  "fadeIn": 0,
+  "crossfade": 0,
+  "showViews": true,
+  "viewsPos": "card",
+  "glass": "classic",
+  "scrollStyle": "pages",
+  "enterOn": true,
+  "enterText": "click to enter",
+  "enterSub": "",
+  "enterStyle": "black",
+  "aboutOn": true,
+  "aboutTitle": "the gay one ",
+  "aboutText": "Im gay and i draw..... thats it ",
+  "facts": [],
+  "gallery": [],
+  "galleryStyle": "grid",
+  "gallerySpeed": 4,
+  "gamesTitle": "",
+  "games": [
+    {
+      "name": "project zomboid"
+    },
+    {
+      "name": "Clip studio paint"
+    }
+  ],
+  "showStaff": false,
+  "staffTitle": "staff",
+  "embedDesc": "",
+  "animBg": "none",
+  "cardBorderStyle": "subtle",
+  "clickFx": "hearts",
+  "favsTitle": "favourites",
+  "favs": [],
+  "customTitle": "DRAWING IS FUN",
+  "customText": "",
+  "accent": "#ff8fc7",
+  "accent2": "#b79cff",
+  "bg": "#140b12",
+  "text": "#fff0f7",
+  "muted": "#b58aa3",
+  "card": "#1a0f18",
+  "nameFont": "Pacifico",
+  "particles": "hearts",
+  "fog": true,
+  "nameEffect": "gradient",
+  "videoTrackName": "",
+  "factsTitle": "LIFE IS GOOD ",
+  "galleryTitle": "",
+  "_media": {
+    "background": "background.gif",
+    "ogImage": "background.gif",
+    "tracks": [
+      "music/track-1.mp3"
+    ],
+    "games": [
+      "games/game-1.jpg",
+      "games/game-2.jpg"
+    ],
+    "bgType": "image"
+  }
+}
