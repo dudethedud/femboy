@@ -13,7 +13,7 @@
   ],
   "members": 1807,
   "online": 500,
-  "votes": 2,
+  "votes": 3,
   "featured": false,
   "top": 1,
   "home": true,
@@ -29,8 +29,8 @@
    "femboy",
    "lgbtq"
   ],
-  "members": 108465,
-  "online": 8228,
+  "members": 108480,
+  "online": 7310,
   "votes": 0,
   "featured": false,
   "top": 0,
@@ -158,8 +158,8 @@
    "femboy",
    "lgbtq"
   ],
-  "members": 9505,
-  "online": 1400,
+  "members": 9510,
+  "online": 1204,
   "votes": 0,
   "featured": false,
   "top": 0,
@@ -240,6 +240,27 @@
   "banner": ""
  },
  {
+  "slug": "luffy-ellows",
+  "name": "°•. 𝗙𝗹𝘂𝗳𝗳𝘆 𝗙𝗲𝗹𝗹𝗼𝘄𝘀 .•°",
+  "invite": "furryfandom",
+  "description": "A very fun furry server with lots of stickers and other things you can join voice chat. They are very active me myself as an owner. I have probably created one of the greatest furry servers. I am not lying.",
+  "tags": [
+   "furry",
+   "art",
+   "femboy",
+   "music",
+   "lgbtq"
+  ],
+  "members": 2288,
+  "online": 666,
+  "votes": 0,
+  "featured": true,
+  "top": 0,
+  "home": false,
+  "icon": "https://cdn.discordapp.com/icons/1577396492115648646/f4583d89df099054fe99830685c59942.png?size=128",
+  "banner": "https://cdn.discordapp.com/banners/1577396492115648646/605ab61e1ffe04d938709566a2283b3f.png?size=600"
+ },
+ {
   "slug": "femboy-academy-femboy-tag-femboys-lgbtq-",
   "name": "Femboy Academy | .gg/femcademy | Femboy TagㆍFemboysㆍLGBTQㆍGi",
   "invite": "femcademy",
@@ -268,7 +289,7 @@
    "lgbtq"
   ],
   "members": 785,
-  "online": 151,
+  "online": 128,
   "votes": 0,
   "featured": false,
   "top": 0,
@@ -286,7 +307,7 @@
    "lgbtq"
   ],
   "members": 267,
-  "online": 54,
+  "online": 50,
   "votes": 0,
   "featured": false,
   "top": 0,
