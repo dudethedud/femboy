@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TikTok sends the soft hearts posting app's login code to this page in its URL. Never send it anywhere and never
+     load anything from another site here (that's also why this page uses no web fonts). Hand-written, not generated. -->
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>TikTok connection · femboii.com</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="stylesheet" href="callback.css">
+<script src="callback.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/icon-192.png" alt="" width="32" height="32">femboii.com</a></header>
+<main>
+  <h1 id="title">Connecting TikTok…</h1>
+  <div id="ok" hidden>
+    <p class="lede">TikTok sent back a login code. Copy it and paste it into the posting app when it asks.</p>
+    <div class="codebox"><code id="code"></code><button id="copy" type="button">Copy code</button></div>
+    <p class="note">The code works once and expires in a few minutes. Don't share it or post it anywhere. This page doesn't save or send it.</p>
+  </div>
+  <div id="err" hidden>
+    <p class="lede">TikTok didn't send a code. It said:</p>
+    <p class="codebox"><code id="errtext"></code></p>
+    <p class="note">Start the connection again from the posting app.</p>
+  </div>
+  <div id="none" hidden>
+    <p class="lede">This is where TikTok sends you after you allow the soft hearts posting app to post to your account. Start the connection from the posting app.</p>
+  </div>
+</main>
+<footer><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>femboii.com is run by the soft hearts community</span></footer>
+</body>
+</html>

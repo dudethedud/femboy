@@ -63,14 +63,19 @@ if (!check) {
   fs.writeFileSync(path.join(ROOT, 'pages.html'), S.buildPages(ALL));
   fs.writeFileSync(path.join(ROOT, '404.html'), S.build404(ALL));
   fs.writeFileSync(path.join(ROOT, 'templates.html'), S.buildTemplates());
-  fs.writeFileSync(path.join(ROOT, 'terms.html'), S.buildTerms());
+  // folders, so both femboii.com/terms and /terms/ work (the posting app's developer accounts link to them)
+  for (const [dir, html] of [['terms', S.buildTerms()], ['privacy', S.buildPrivacy()]]) {
+    fs.mkdirSync(path.join(ROOT, dir), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, dir, 'index.html'), html);
+    if (fs.existsSync(path.join(ROOT, dir + '.html'))) fs.unlinkSync(path.join(ROOT, dir + '.html'));
+  }
   fs.writeFileSync(path.join(ROOT, 'servers.html'), S.buildServers(dir));
   require('./directory.js').writeSitemap(dir.map(S.cleanServer).filter(Boolean));
   // remove pages whose profile folder is gone
   for (const f of fs.readdirSync(ROOT)) {
     const m = /^([a-z0-9_-]{1,32})\.html$/.exec(f);
-    if (m && !['index', '404', 'templates', 'servers', 'pages', 'terms'].includes(m[1]) && !ALL.some(p => p.slug === m[1])) { fs.unlinkSync(path.join(ROOT, f)); console.log(`- removed ${f} (no profile)`); }
+    if (m && !['index', '404', 'templates', 'servers', 'pages', 'terms', 'privacy'].includes(m[1]) && !ALL.some(p => p.slug === m[1])) { fs.unlinkSync(path.join(ROOT, f)); console.log(`- removed ${f} (no profile)`); }
   }
-  console.log(`✓ built index.html, pages.html (${ALL.length} profiles), templates.html, terms.html, servers.html, sitemap.xml and 404.html`);
+  console.log(`✓ built index.html, pages.html (${ALL.length} profiles), templates.html, terms/, privacy/, servers.html, sitemap.xml and 404.html`);
 }
 process.exit(failed ? 1 : 0);

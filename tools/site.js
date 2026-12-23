@@ -26,7 +26,7 @@ function roleOf(r) { return ROLE_IDS.includes(r) ? r : 'member'; }
 
 // slugs that can never be a page (they are folders or files of the site itself)
 const RESERVED = new Set(['dashboard', 'counter', 'tools', 'profiles', 'index', '404', 'favicon', 'icon-192', 'icon-512',
-  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation', 'templates', 'tpl', 'site-nav', 'servers', 's', 'listed', 'pages', 'terms']);
+  'apple-touch-icon', 'site', 'site-config', 'cname', 'assets', 'api', 'admin', 'www', 'static', 'robots', 'sitemap', 'orientation', 'templates', 'tpl', 'site-nav', 'servers', 's', 'listed', 'pages', 'terms', 'privacy', 'tiktok']);
 
 // first letter or digit of a name, for picture-less icons (an emoji or a symbol at the start must not become a broken half character)
 function initial(t) { const m = String(t || '').match(/[A-Za-z0-9]/) || String(t || '').match(/[\p{L}\p{N}]/u); return m ? m[0].toUpperCase() : '?'; }
@@ -266,7 +266,7 @@ ${HEAD('templates · femboii.com', 'page looks shared by the femboii.com communi
 </header>
 <div class="bar"><div class="tabs"><button class="on" data-s="top">Popular</button><button data-s="new">New</button></div><input id="q" class="search" type="search" placeholder="search templates or people" autocomplete="off"></div>
 <div class="grid" id="grid"></div>
-<footer><nav aria-label="site"><a href="/">Home</a><a href="/servers">Servers</a><a href="/pages">Pages</a><a href="/dashboard/">Make your page</a><a href="/terms">Terms</a></nav>
+<footer><nav aria-label="site"><a href="/">Home</a><a href="/servers">Servers</a><a href="/pages">Pages</a><a href="/dashboard/">Make your page</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav>
 <p class="cr">Templates share colours, fonts, effects and sometimes a background, never anyone's text or pictures.</p></footer>
 </div>
 <div class="modal" id="pv" hidden><div class="mbox"><div class="mbar"><b id="mname"></b><button id="mclose">Close</button><button class="p" id="muse">Use this template</button></div>
@@ -291,8 +291,8 @@ ${HEAD('templates · femboii.com', 'page looks shared by the femboii.com communi
    ============================================================ */
 // "Designed by" section at the bottom of the front page. email / url stay empty until there's a real inbox / site to link.
 const DESIGN_CREDIT = {
-  name: 'PixyDesignedIt',
-  about: "hey!! pixy here :) i designed this page and did a lot of the stuff behind it too, like the ranking that picks the top servers each month from your votes and the sorting that puts the most viewed pages first. also fixed a looot of bugs (rip the featured server that kept showing up twice lol). i redid the colours way too many times before landing on this off-white and green, but i'm really happy with how it came out. looking for more work, feel free to email me",
+  name: 'PixyDidIt',
+  about:"hey!! pixy here :) i redesigned this whole site, and honestly it turned into my little passion project. the old one was all dark and glowy and i wanted something calmer, like a nice notebook you'd actually want to flip through. so i redid basically everything: the front page, the server list, the page maker, even the tiny menu at the top. i also built the bit that picks the top servers each month from your votes, the strip that puts the most viewed pages first, and the art row up top that shows backgrounds from people's own pages (it changes every time you reload, go try it lol). i fixed a looot of bugs along the way (rip the featured server that kept showing up twice). i redid the colours way too many times before landing on this off-white and green, but i'm really proud of how it came out. looking for more work, feel free to email me",
   email: 'PixyMade@gmail.com',
   url: '',
 };
@@ -438,7 +438,7 @@ fetch('/site-config.json',{cache:'no-store'}).then(function(r){return r.json()})
 
 
 const HOME_FOOTER = `<footer>
-  <nav aria-label="site"><a href="/servers">Servers</a><a href="/pages">Pages</a><a href="/templates">Templates</a><a href="/dashboard/">Make your page</a><a href="/terms">Terms</a></nav>
+  <nav aria-label="site"><a href="/servers">Servers</a><a href="/pages">Pages</a><a href="/templates">Templates</a><a href="/dashboard/">Make your page</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav>
   <div class="cr">femboii.com is run by the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> community</div>
 </footer>`;
 function homeMaker(d) {
@@ -446,7 +446,7 @@ function homeMaker(d) {
   const url = /^https:\/\/[^\s<>"]+$/.test(d.url || '') ? d.url : '';
   const contact = [email ? `<a class="tl" href="mailto:${esc(email)}">${esc(email)}</a>` : '', url ? `<a class="tl" href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https:\/\//, '').replace(/\/$/, ''))}</a>` : ''].filter(Boolean).join('<span class="dv">·</span>');
   return `<section class="maker" aria-label="about the designer"><span class="mono" aria-hidden="true">${esc(initial(d.name))}</span>
-  <div><p class="by">The designer behind this page</p><h2>${esc(d.name)}</h2><p class="ab">${esc(d.about || '')}</p>${contact ? `<p class="ct">${contact}</p>` : ''}</div></section>`;
+  <div><p class="by">The designer behind this site</p><h2>${esc(d.name)}</h2><p class="ab">${esc(d.about || '')}</p>${contact ? `<p class="ct">${contact}</p>` : ''}</div></section>`;
 }
 
 function buildHome(pagesIn, dirIn) {
@@ -752,7 +752,7 @@ ${HEAD('femboy discord servers · femboii.com', 'find SFW femboy, LGBTQ+ and fur
 <div class="chips" id="chips"></div>
 <div class="sgrid" id="grid"></div>
 <noscript><ul class="static">${list.map(serverCardStatic).join('')}</ul></noscript>
-<footer><nav aria-label="site"><a href="/">Home</a><a href="/pages">Pages</a><a href="/templates">Templates</a><a href="/dashboard/">Make your page</a><a href="/terms">Terms</a></nav>
+<footer><nav aria-label="site"><a href="/">Home</a><a href="/pages">Pages</a><a href="/templates">Templates</a><a href="/dashboard/">Make your page</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav>
 <p class="cr">Only SFW servers that follow Discord's rules are listed. See something wrong? Press report on the server's page. Made by <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a>.</p></footer>
 </div>
 <div class="modal" id="form" hidden><div class="form" role="dialog" aria-labelledby="ft">
@@ -813,7 +813,7 @@ ${s.icon ? `<meta property="og:image" content="${esc(s.icon.replace(/size=\d+$/,
 <p style="margin-top:14px;text-align:right"><button id="report" type="button" class="rep">Report this server</button></p>
 ${others.length ? `<h2 class="sec" style="margin-top:48px">More servers</h2><ul class="static" style="margin-top:14px">${others.map(serverCardStatic).join('')}</ul>` : ''}
 </div>
-<footer><nav aria-label="site"><a href="/">Home</a><a href="/servers">All servers</a><a href="/servers?add=1">Add your server</a><a href="/terms">Terms</a></nav>
+<footer><nav aria-label="site"><a href="/">Home</a><a href="/servers">All servers</a><a href="/servers?add=1">Add your server</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav>
 <p class="cr">Listings are checked by hand. Member counts come from Discord. Made by <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a>.</p></footer>
 </div>
 <div id="toast"></div>
@@ -838,7 +838,7 @@ ${[...new Set(paths)].map(p => `  <url><loc>https://femboii.com${esc(p)}</loc><l
    femboii.com/terms: terms of use + what data the site keeps. Same paper/ink look as the front page.
    Keep it true: when the worker, intake or rules change, change this too (and TERMS_UPDATED).
    ============================================================ */
-const TERMS_UPDATED = '22 December 2026';
+const TERMS_UPDATED = '23 December 2026';
 const TERMS_CSS = `
 .terms{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:64px;padding:80px 0 72px}
 .terms aside{position:sticky;top:96px;align-self:start;font-size:15px}
@@ -850,7 +850,7 @@ const TERMS_CSS = `
 .terms h2{font-family:Plus Jakarta Sans,system-ui,sans-serif;font-weight:600;font-size:28px;letter-spacing:-.025em;margin:56px 0 16px;padding-top:32px;border-top:1px solid var(--rule);scroll-margin-top:80px;line-height:1.1}
 .terms p,.terms li{max-width:38em}
 .terms p+p{margin-top:16px}
-.terms ul{margin:16px 0 0 1.1em}.terms li+li{margin-top:8px}
+.terms ul{margin:16px 0 16px 1.1em}.terms li+li{margin-top:8px}
 .terms a{color:var(--ink);text-decoration-color:var(--rule);text-underline-offset:3px}
 @media (max-width:860px){.terms{grid-template-columns:minmax(0,1fr);gap:32px;padding:48px 0 56px}.terms aside{position:static}}
 `;
@@ -871,31 +871,62 @@ const TERMS_SECTIONS = [
   ['removal', 'Removal and bans', `<p>We can hold, edit out, reject or take down any page, listing or template that breaks these terms, and ban accounts that keep doing it. We'll usually tell you why through Discord.</p>
 <p>Want your own page or listing removed? Ask the staff in the soft hearts server and we'll delete it. Copies already made by others (for example in search engine caches) may take a while to disappear.</p>`],
   ['report', 'Reporting a problem', `<p>Every server page has a report button. For a profile page, or if you think something uses your work without permission, tell the staff in the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> server with a link to it and we'll look at it as soon as we can.</p>`],
+  ['app', 'The soft hearts posting app', `<p>The soft hearts staff also run a posting app: a tool that publishes memes, art and short clips to the soft hearts accounts on X, YouTube, Instagram, Facebook and TikTok. These terms cover it and anything you submit for it. It's free, offered as it is, and we may change or stop it at any time.</p>
+<ul><li><b>Only submit what you made</b>, or what the creator has allowed you to share. You keep ownership; by submitting, you let us post it on the soft hearts accounts with credit, and resize, crop or trim it to fit each platform.</li>
+<li>The same rules as the rest of the site apply: nothing sexual or explicit, no gore, harassment, hate or personal information, no photos or videos of anyone who hasn't agreed to be posted, and nothing involving minors in any suggestive way, ever.</li>
+<li>Everything we post also has to follow the rules of the platform it goes on (TikTok's Community Guidelines, YouTube's Terms of Service, Meta's Community Standards and the X Rules). Using the app doesn't change your relationship with those platforms.</li>
+<li>You must be at least 13, and old enough for the platform in question, to submit content or connect an account.</li>
+<li>We decide what gets posted and may decline or remove anything. We always credit creators: if you made something we posted and want it removed or credited differently, message a staff member in the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> server with a link to the post and we'll fix it, normally within 7 days.</li></ul>
+<p>How the app handles data is in the <a href="/privacy">privacy policy</a>.</p>`],
   ['data', 'What we keep about you', `<p>We keep as little as we can:</p>
 <ul><li><b>When you log in with Discord:</b> your Discord id, name and avatar, and (for profile pages) your roles in the soft hearts server, which decide your rank. Your login is a random token kept in your browser, not a cookie.</li>
 <li><b>Your work in the page builder:</b> your settings are saved to your account so you can pick up on another device; your files are kept in your own browser until you send them, then held in our database only until your page is published or rejected.</li>
 <li><b>Page views:</b> counted once per visitor per page per day. We don't store IP addresses, only a scrambled code that changes every day, and a Cloudflare Turnstile check to filter out bots.</li>
 <li><b>Votes and reports:</b> counted once per account or visitor per day in the same way.</li></ul>
-<p>Some pages load things straight from other services: Discord (pictures and server details), Lanyard (live Discord status on pages that turn it on), Google Fonts, and Steam and the App Store when you look up game icons in the builder. Those services have their own privacy policies. We don't run ads or sell anything.</p>`],
-  ['warranty', 'No guarantees', `<p>femboii.com is a hobby project, offered as it is. We try to keep it running and safe, but we can't promise it will always be up, error-free or that your page will be kept forever. Keep your own copy of anything important.</p>`],
+<p>Some pages load things straight from other services: Discord (pictures and server details), Lanyard (live Discord status on pages that turn it on), Google Fonts, and Steam and the App Store when you look up game icons in the builder. Those services have their own privacy policies. We don't run ads or sell anything. The full details, including the posting app, are in the <a href="/privacy">privacy policy</a>.</p>`],
+  ['warranty', 'No guarantees', `<p>femboii.com and the posting app are hobby projects, offered as they are. We try to keep them running and safe, but we can't promise they will always be up or error-free, that your page will be kept forever, or that a platform won't remove a post. As far as the law allows, soft hearts and its staff aren't responsible for losses caused by using them. Keep your own copy of anything important.</p>`],
   ['changes', 'Changes to these terms', `<p>We may update these terms as the site changes. The date at the top shows the latest version; if you keep using the site after a change, the new terms apply.</p>`],
 ];
-function buildTerms() {
-  const desc = 'The rules for using femboii.com: keep it SFW, what happens to your page and files, and what data the site keeps.';
+
+/* femboii.com/privacy: how the site and the soft hearts posting app handle data. The posting app's developer accounts
+   (Meta, Google, X, TikTok) link here and to /privacy#data-deletion, so keep both working and keep it true. */
+const PRIVACY_SECTIONS = [
+  ['scope', 'What this covers', `<p>This policy covers femboii.com (profile pages, the server directory, the page builder and Discord login) and the <b>soft hearts posting app</b>, the tool our staff use to publish posts to the soft hearts accounts on X, YouTube, Instagram, Facebook and TikTok. It doesn't cover Discord or those platforms themselves, which have their own policies.</p>
+<p>Both are run by volunteers from the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> Discord community. You can reach us by messaging the staff there.</p>`],
+  ['site', 'On femboii.com', `<ul><li><b>When you log in with Discord:</b> your Discord id, name and avatar, and (for profile pages) your roles in the soft hearts server, which decide your rank. Your login is a random token kept in your browser, not a cookie.</li>
+<li><b>Your work in the page builder:</b> your settings are saved to your account; your files stay in your own browser until you send them, then sit in our database only until your page is published or rejected. Published pages and their files are public.</li>
+<li><b>Page views, votes and reports:</b> counted once per visitor per day. We don't store IP addresses, only a scrambled code that changes every day, plus a Cloudflare Turnstile check to filter out bots.</li></ul>
+<p>Some pages load things straight from Discord, Lanyard (live Discord status), Google Fonts, Steam and the App Store. Those services see your request and have their own policies.</p>`],
+  ['app', 'The posting app: what it does', `<p>The app takes memes, art and short clips that we chose or that community members submitted, and publishes them to the soft hearts accounts with credit to the creator. It only posts to accounts we own. It never posts to anyone else's account and never reads anyone else's private data.</p>`],
+  ['app-data', 'The posting app: data it uses', `<ul><li><b>Access tokens for our own accounts.</b> When we connect a soft hearts account (for example through TikTok or Google sign-in), the platform gives the app a token that lets it upload posts. Tokens are kept only on the server that runs the app and are used only to publish posts and check that they went live.</li>
+<li><b>Basic account info</b> from the platforms, such as the connected account's display name and id, so the app knows which account it is posting to.</li>
+<li><b>The posts themselves:</b> the media file, the caption, the creator's username for the credit line, and the link to the published post, kept in a log so we don't post the same thing twice.</li>
+<li><b>Submissions:</b> made by posting in the #submit channel of our Discord server. The app's bot only reads that channel, and only to find posts our staff approved. We keep the file, your username for credit and the caption until it is posted or declined.</li></ul>
+<p>The app doesn't collect followers' data, messages, contacts, location or payment details, and doesn't use cookies or trackers.</p>`],
+  ['ai', 'Captions written with AI', `<p>We may use an AI service (Anthropic's Claude) to suggest captions and to screen out content that shouldn't be posted. For that, the post's image or a frame from the video, and its title, are sent to that service. Account tokens are never sent to it.</p>`],
+  ['sharing', 'Sharing', `<p>We don't sell or rent data and don't share it with advertisers. Data only goes to the platform a post is being published to, to the AI caption service above, and to the services that host the site (GitHub Pages, Cloudflare).</p>`],
+  ['keep', 'How long we keep it', `<p>The posting app deletes downloaded media files automatically a few days after posting. The post log is kept so we can avoid duplicates and handle removal requests. Tokens are kept until we disconnect the account. On femboii.com, your account and page stay until you ask us to remove them.</p>`],
+  ['data-deletion', 'Removal and data deletion', `<p>If you made something we posted and want it taken down, or want your username or page removed from our records, message a staff member in the <a href="https://discord.gg/femboii" target="_blank" rel="noopener">soft hearts</a> server with a link to it. We'll remove it and delete the related records, normally within 7 days.</p>
+<p>If you connected an account to the posting app, you can revoke its access at any time in that platform's settings (TikTok: Settings → Security → Manage app permissions; Google: myaccount.google.com/permissions; Facebook and Instagram: Settings → Apps and websites). Revoking access makes the stored token useless, and we delete it when we notice it has stopped working, or sooner if you ask.</p>`],
+  ['children', 'Children', `<p>Neither the site nor the app is meant for children. We don't knowingly process data about anyone under 13, or under the minimum age of the platform a post goes to.</p>`],
+  ['changes', 'Changes', `<p>If this policy changes, we'll update this page and the date at the top. The rules for using the site and the app are in the <a href="/terms">terms</a>.</p>`],
+];
+function legalPage(o) {
+  const desc = o.desc;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Terms · femboii.com</title>
+<title>${o.title} · femboii.com</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="theme-color" content="#FAF9F6">
-<meta property="og:title" content="Terms · femboii.com">
+<meta property="og:title" content="${o.title} · femboii.com">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="https://femboii.com/terms">
+<meta property="og:url" content="https://femboii.com${o.path}">
 <meta property="og:site_name" content="femboii.com">
 <meta property="og:image" content="https://femboii.com/og.jpg">
-<link rel="canonical" href="https://femboii.com/terms">
+<link rel="canonical" href="https://femboii.com${o.path}">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -907,12 +938,12 @@ function buildTerms() {
 <nav id="sitenav" data-paper></nav>
 <main class="pg">
 <div class="terms">
-  <aside aria-label="sections"><b>On this page</b>${TERMS_SECTIONS.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</aside>
+  <aside aria-label="sections"><b>On this page</b>${o.sections.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</aside>
   <article>
-    <h1>Terms</h1>
+    <h1>${o.h1}</h1>
     <p class="upd">Last updated ${TERMS_UPDATED}</p>
-    <p class="intro">The short version: be kind, keep everything safe for work, only share what's yours to share, and don't post anything that could identify a real person.</p>
-    ${TERMS_SECTIONS.map(([id, t, body]) => `<h2 id="${id}">${t}</h2>\n${body}`).join('\n')}
+    <p class="intro">${o.intro}</p>
+    ${o.sections.map(([id, t, body]) => `<h2 id="${id}">${t}</h2>\n${body}`).join('\n')}
   </article>
 </div>
 ${HOME_FOOTER}
@@ -923,4 +954,15 @@ ${HOME_FOOTER}
 `;
 }
 
-module.exports = { buildTerms, buildHome, buildPages, build404, buildTemplates, buildServers, buildServerPage, buildSitemap, cleanServer, ROLES, ROLE_IDS, roleOf, RESERVED };
+function buildTerms() {
+  return legalPage({ title: 'Terms', h1: 'Terms', path: '/terms/', sections: TERMS_SECTIONS,
+    desc: 'The rules for using femboii.com and the soft hearts posting app: keep it SFW, what happens to your page and files, and what data is kept.',
+    intro: "The short version: be kind, keep everything safe for work, only share what's yours to share, and don't post anything that could identify a real person." });
+}
+function buildPrivacy() {
+  return legalPage({ title: 'Privacy', h1: 'Privacy', path: '/privacy/', sections: PRIVACY_SECTIONS,
+    desc: 'What femboii.com and the soft hearts posting app keep about you, who it goes to, and how to get it deleted.',
+    intro: "The short version: we keep as little as we can, we never sell it, and you can ask us to delete it any time." });
+}
+
+module.exports = { buildTerms, buildPrivacy, buildHome, buildPages, build404, buildTemplates, buildServers, buildServerPage, buildSitemap, cleanServer, ROLES, ROLE_IDS, roleOf, RESERVED };
