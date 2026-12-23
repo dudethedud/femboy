@@ -12,7 +12,7 @@
   "bodyFont": "Inter",
   "textAlign": "center",
   "cardPos": "center",
-  "layout": "classic",
+  "layout": "minimal",
   "cardWidth": 420,
   "cardRadius": 22,
   "cardOpacity": 0.38,
@@ -21,10 +21,10 @@
   "glow": 0.6,
   "tilt": true,
   "entrance": "rise",
-  "avatarSize": 104,
-  "avatarShape": "circle",
-  "avatarRing": "spin",
-  "avatarFloat": false,
+  "avatarSize": 180,
+  "avatarShape": "rounded",
+  "avatarRing": "rainbow",
+  "avatarFloat": true,
   "bgBrightness": 0.45,
   "bgBlur": 0,
   "overlay": "none",
@@ -43,12 +43,12 @@
   ],
   "links": [
     {
-      "type": "discord",
-      "url": "discord.gg/femboii",
-      "label": "join the server"
+      "type": "youtube",
+      "url": "https://www.youtube.com/@Fishy_bones",
+      "label": "My YT"
     }
   ],
-  "linkStyle": "buttons",
+  "linkStyle": "icons",
   "tracks": [
     {
       "name": "life is good"
@@ -62,9 +62,9 @@
   "discordAvatar": false,
   "fadeIn": 0,
   "crossfade": 0,
-  "showViews": true,
+  "showViews": false,
   "viewsPos": "card",
-  "glass": "classic",
+  "glass": "liquid",
   "scrollStyle": "pages",
   "enterOn": true,
   "enterText": "click to enter",
@@ -110,6 +110,7 @@
   "factsTitle": "LIFE IS GOOD ",
   "galleryTitle": "",
   "_media": {
+    "avatar": "avatar.jpg",
     "background": "background.png",
     "ogImage": "background.png",
     "tracks": [
