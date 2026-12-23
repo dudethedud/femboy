@@ -291,8 +291,8 @@ ${HEAD('templates · femboii.com', 'page looks shared by the femboii.com communi
    ============================================================ */
 // "Designed by" section at the bottom of the front page. email / url stay empty until there's a real inbox / site to link.
 const DESIGN_CREDIT = {
-  name: 'PixyDesignedIt',
-  about: "hey!! pixy here :) i designed this page and did a lot of the stuff behind it too, like the ranking that picks the top servers each month from your votes and the sorting that puts the most viewed pages first. also fixed a looot of bugs (rip the featured server that kept showing up twice lol). i redid the colours way too many times before landing on this off-white and green, but i'm really happy with how it came out. looking for more work, feel free to email me",
+  name: 'PixyDidIt',
+  about:"hey!! pixy here :) i redesigned this whole site, and honestly it turned into my little passion project. the old one was all dark and glowy and i wanted something calmer, like a nice notebook you'd actually want to flip through. so i redid basically everything: the front page, the server list, the page maker, even the tiny menu at the top. i also built the bit that picks the top servers each month from your votes, the strip that puts the most viewed pages first, and the art row up top that shows backgrounds from people's own pages (it changes every time you reload, go try it lol). i fixed a looot of bugs along the way (rip the featured server that kept showing up twice). i redid the colours way too many times before landing on this off-white and green, but i'm really proud of how it came out. looking for more work, feel free to email me",
   email: 'PixyMade@gmail.com',
   url: '',
 };
@@ -446,7 +446,7 @@ function homeMaker(d) {
   const url = /^https:\/\/[^\s<>"]+$/.test(d.url || '') ? d.url : '';
   const contact = [email ? `<a class="tl" href="mailto:${esc(email)}">${esc(email)}</a>` : '', url ? `<a class="tl" href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https:\/\//, '').replace(/\/$/, ''))}</a>` : ''].filter(Boolean).join('<span class="dv">·</span>');
   return `<section class="maker" aria-label="about the designer"><span class="mono" aria-hidden="true">${esc(initial(d.name))}</span>
-  <div><p class="by">The designer behind this page</p><h2>${esc(d.name)}</h2><p class="ab">${esc(d.about || '')}</p>${contact ? `<p class="ct">${contact}</p>` : ''}</div></section>`;
+  <div><p class="by">The designer behind this site</p><h2>${esc(d.name)}</h2><p class="ab">${esc(d.about || '')}</p>${contact ? `<p class="ct">${contact}</p>` : ''}</div></section>`;
 }
 
 function buildHome(pagesIn, dirIn) {

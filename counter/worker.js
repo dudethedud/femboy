@@ -206,6 +206,14 @@ export default {
       }
 
       if (req.method === 'GET' && p === '/stats') {
+        // ranks follow Discord roles by themselves: re-check page owners at most every 10 minutes, in the background
+        if (env.DISCORD_BOT_TOKEN && env.GUILD_ID) {
+          const ra = await DB.prepare("SELECT v FROM settings WHERE k = 'ranksAt'").first().catch(() => null);
+          if (!ra || Date.now() - Number(ra.v) > 600_000) {
+            await DB.prepare("INSERT INTO settings (k, v) VALUES ('ranksAt', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(String(Date.now())).run();
+            ctx.waitUntil(refreshRanks(env).then(ch => { if (ch.length) return discordAlert(env, '🔁 ranks updated from Discord roles: ' + ch.map(c => `${c.slug || c.id} ${c.from} → ${c.to}`).join(', ')); }).catch(() => {}));
+          }
+        }
         const [v, r] = await Promise.all([
           DB.prepare('SELECT slug, n FROM views').all(),
           DB.prepare("SELECT slug, rank FROM accounts WHERE status = 'approved' AND slug IS NOT NULL").all(),
@@ -648,15 +656,8 @@ export default {
           return json({ ok: true, map });
         }
         if (req.method === 'POST' && p === '/admin/refresh-ranks') {
-          const { results } = await DB.prepare("SELECT id FROM accounts WHERE status = 'approved' ORDER BY updated LIMIT 40").all();
-          let changed = 0;
-          for (const a of results) {
-            const m = await guildMember(env, a.id);
-            const rank = m ? await rankOf(env, a.id, m.roles) : 'member';
-            const r = await DB.prepare('UPDATE accounts SET rank = ?, updated = ? WHERE id = ? AND rank != ?').bind(rank, Date.now(), a.id, rank).run();
-            changed += r.meta.changes;
-          }
-          return json({ ok: true, checked: results.length, changed });
+          const ch = await refreshRanks(env);
+          return json({ ok: true, checked: ch.checked, changed: ch.length, changes: ch });
         }
         if (req.method === 'GET' && p === '/admin/subs') {
           const { results } = await DB.prepare("SELECT id, slug, role, status, created, updated, bytes, pr, msg FROM subs WHERE status != 'uploading' OR updated > ? ORDER BY created DESC LIMIT 60").bind(Date.now() - 3 * 3600_000).all();
@@ -811,6 +812,24 @@ async function logFail(env, msg) {
       env.DB.prepare('DELETE FROM login_log WHERE t < (SELECT MIN(t) FROM (SELECT t FROM login_log ORDER BY t DESC LIMIT 50))'),
     ]);
   } catch {}
+}
+// re-read page owners' Discord roles and update their rank; someone who left the server (Discord answers 404) becomes
+// member. A Discord error (rate limit, outage) skips that person instead of demoting them. 30 per run keeps a run under
+// the free plan's 50 outside calls per request; with ORDER BY RANDOM() everyone is covered over a few runs.
+async function refreshRanks(env) {
+  const changes = []; changes.checked = 0;
+  if (!env.DISCORD_BOT_TOKEN || !env.GUILD_ID) return changes;
+  const { results } = await env.DB.prepare("SELECT id, slug, rank FROM accounts WHERE status = 'approved' ORDER BY RANDOM() LIMIT 30").all();
+  for (const a of results) {
+    let m;
+    try { m = await guildMember(env, a.id); } catch { continue; }
+    changes.checked++;
+    const rank = m ? await rankOf(env, a.id, m.roles) : (isAdmin(env, a.id) ? 'owner' : 'member');
+    if (rank === a.rank) continue;
+    await env.DB.prepare('UPDATE accounts SET rank = ?, updated = ? WHERE id = ?').bind(rank, Date.now(), a.id).run();
+    changes.push({ id: a.id, slug: a.slug, from: a.rank, to: rank });
+  }
+  return changes;
 }
 async function guildMember(env, id) {
   if (!env.GUILD_ID || !ID_RE.test(String(id))) return null;
