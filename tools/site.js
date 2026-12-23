@@ -158,12 +158,12 @@ ${HEAD('profile pages · femboii.com', 'profile pages made by the soft hearts co
 <meta property="og:url" content="https://femboii.com/pages">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="femboii.com">
-<meta property="og:image" content="https://femboii.com/og.jpg">
+<meta property="og:image" content="https://femboii.com/og-v2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="femboii.com">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://femboii.com/og.jpg">
+<meta name="twitter:image" content="https://femboii.com/og-v2.jpg">
 <link rel="canonical" href="https://femboii.com/pages">
 <style>${CSS}</style>
 </head>
@@ -251,7 +251,7 @@ function buildTemplates() {
 <head>
 ${HEAD('templates · femboii.com', 'page looks shared by the femboii.com community. pick one and make your own page.')}
 <meta property="og:url" content="https://femboii.com/templates">
-<meta property="og:image" content="https://femboii.com/og.jpg">
+<meta property="og:image" content="https://femboii.com/og-v2.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://femboii.com/templates">
 <style>${CSS}${TPL_CSS}</style>
@@ -474,12 +474,12 @@ function buildHome(pagesIn, dirIn) {
 <meta property="og:url" content="https://femboii.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="femboii.com">
-<meta property="og:image" content="https://femboii.com/og.jpg">
+<meta property="og:image" content="https://femboii.com/og-v2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="femboii.com · femboy discord servers">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://femboii.com/og.jpg">
+<meta name="twitter:image" content="https://femboii.com/og-v2.jpg">
 <link rel="canonical" href="https://femboii.com/">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
@@ -731,7 +731,7 @@ function buildServers(listIn) {
 <head>
 ${HEAD('femboy discord servers · femboii.com', 'find SFW femboy, LGBTQ+ and furry Discord servers. every server is checked by hand. vote for your favourites or add your own.')}
 <meta property="og:url" content="https://femboii.com/servers">
-<meta property="og:image" content="https://femboii.com/og.jpg">
+<meta property="og:image" content="https://femboii.com/og-v2.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://femboii.com/servers">
 <style>${CSS}${TPL_CSS}${DIR_CSS}</style>
@@ -788,7 +788,7 @@ function buildServerPage(sIn, othersIn) {
 <head>
 ${HEAD(`${s.name} · Discord server · femboii.com`, desc)}
 <meta property="og:url" content="${url}">
-${s.icon ? `<meta property="og:image" content="${esc(s.icon.replace(/size=\d+$/, 'size=512'))}">` : '<meta property="og:image" content="https://femboii.com/og.jpg">'}
+${s.icon ? `<meta property="og:image" content="${esc(s.icon.replace(/size=\d+$/, 'size=512'))}">` : '<meta property="og:image" content="https://femboii.com/og-v2.jpg">'}
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="${url}">
 <script type="application/ld+json">${jsData(ld)}${SCRIPT_END}
@@ -925,7 +925,7 @@ function legalPage(o) {
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="https://femboii.com${o.path}">
 <meta property="og:site_name" content="femboii.com">
-<meta property="og:image" content="https://femboii.com/og.jpg">
+<meta property="og:image" content="https://femboii.com/og-v2.jpg">
 <link rel="canonical" href="https://femboii.com${o.path}">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
