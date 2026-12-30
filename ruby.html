@@ -5,30 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <base href="/profiles/ruby/">
 <title>♡ 𝓡𝓾𝓫𝔂</title>
-<meta property="og:title" content="♡ 𝓡𝓾𝓫𝔂 — Ruby.fem">
+<meta property="og:title" content="♡ 𝓡𝓾𝓫𝔂 — (DISCORD) ruby.fem">
 <meta name="description" content="♡ 𝓡𝓾𝓫𝔂&#39;s page on femboii.com">
 <meta property="og:description" content="">
 <meta name="theme-color" content="#b79cff">
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="femboii.com">
-
+<meta property="og:image" content="https://femboii.com/profiles/ruby/avatar.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://femboii.com/ruby">
 <link rel="canonical" href="https://femboii.com/ruby">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="icon" href="avatar.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--a:#b79cff;--a2:#8fd3ff;--rgb:183, 156, 255;--rgb2:143, 211, 255;--bg:#0e0b18;--text:#f1ecff;--muted:#8c84a8;--crgb:18, 14, 32;--glow:0.6;--r:22px;--w:420px;--av:104px}
+:root{--a:#b79cff;--a2:#8fd3ff;--rgb:183, 156, 255;--rgb2:143, 211, 255;--bg:#0e0b18;--text:#f1ecff;--muted:#8c84a8;--crgb:18, 14, 32;--glow:1;--r:40px;--w:470px;--av:180px}
 *{margin:0;padding:0;box-sizing:border-box}
 html{background:var(--bg)} body{color:var(--text);font-family:'Inter', sans-serif;min-height:100vh;overflow-x:hidden;background:var(--bg)}
 body.locked{overflow:hidden}
 body.cur-dot-ring,body.cur-dot-ring *{cursor:none!important}
 
 #bgf{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 50% 110%,rgba(var(--rgb),.16),transparent 60%),var(--bg)}
-#bgv,#bgi{position:fixed;inset:0px;width:calc(100% + 0px);height:calc(100% + 0px);object-fit:cover;z-index:0;filter:brightness(0.6);background-size:cover;background-position:center}
+#bgv,#bgi{position:fixed;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;z-index:0;filter:brightness(1) blur(20px);background-size:cover;background-position:center}
 #vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.85) 100%)}
 .fog{position:fixed;inset:-50%;z-index:2;pointer-events:none;animation:drift 60s linear infinite;background:radial-gradient(ellipse 30% 12% at 20% 60%,rgba(220,220,230,.07),transparent 70%),radial-gradient(ellipse 35% 14% at 70% 40%,rgba(220,220,230,.06),transparent 70%),radial-gradient(ellipse 25% 10% at 45% 80%,rgba(220,220,230,.05),transparent 70%)}
 .fog.two{animation-duration:90s;animation-direction:reverse}
@@ -60,15 +60,15 @@ body.cur-dot-ring,body.cur-dot-ring *{cursor:none!important}
 @keyframes flick{0%,100%{opacity:1}48%{opacity:.85}50%{opacity:.6}52%{opacity:.9}}
 #enter{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;transition:opacity 1.2s,visibility 1.2s;user-select:none;cursor:pointer;background:#000}
 #enter.hidden{opacity:0;visibility:hidden}
-#et{font-family:'Bebas Neue', sans-serif;font-size:clamp(18px,3vw,28px);letter-spacing:.15em;animation:breathe 3s ease-in-out infinite;text-align:center;padding:0 20px}
+#et{font-family:'Dancing Script', cursive;font-size:clamp(18px,3vw,28px);letter-spacing:.15em;animation:breathe 3s ease-in-out infinite;text-align:center;padding:0 20px}
 #es{font-size:11px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
 @keyframes breathe{0%,100%{opacity:.35}50%{opacity:1;text-shadow:0 0 18px rgba(var(--rgb),.7)}}
 .hero{position:relative;z-index:10;min-height:100vh;min-height:100svh;display:flex;justify-content:center;align-items:center;padding:clamp(16px,5vw,64px);perspective:1000px}
 .card{position:relative;width:100%;max-width:var(--w);padding:36px 28px 24px;border-radius:var(--r);text-align:center;
- background:rgba(var(--crgb),0.38);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
- border:1px solid rgba(var(--rgb),.25);
+ background:rgba(var(--crgb),1);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);
+ border:1px solid transparent;
  box-shadow:0 0 calc(50px * var(--glow)) rgba(var(--rgb),calc(.3 * var(--glow))),inset 0 0 30px rgba(0,0,0,.35);
- opacity:0;transform:translateY(24px)}
+ opacity:0;transform:scale(.92)}
 .card.show{opacity:1;transform:none;transition:opacity 1.3s,transform 1.3s}
 .avatar-wrap{position:relative;width:var(--av);height:var(--av);margin:0 auto 16px;border-radius:50%;padding:3px;flex-shrink:0}
 .ring-spin,.ring-static{background:conic-gradient(var(--a),transparent 40%,var(--a2) 70%,transparent)} .ring-spin{animation:spin 8s linear infinite}
@@ -87,14 +87,14 @@ body.cur-dot-ring,body.cur-dot-ring *{cursor:none!important}
 .avatar-inner{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#111;display:flex;align-items:center;justify-content:center}
 .ring-spin .avatar-inner{animation:spin 8s linear infinite reverse}
 .avatar-inner img{width:100%;height:100%;object-fit:cover}
-.avatar-letter{font-family:'Bebas Neue', sans-serif;font-size:calc(var(--av)*.42);color:var(--a)}
+.avatar-letter{font-family:'Dancing Script', cursive;font-size:calc(var(--av)*.42);color:var(--a)}
 .float{animation:float 4s ease-in-out infinite}.ring-spin.float{animation:spin 8s linear infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .status{position:absolute;right:8%;bottom:8%;width:calc(var(--av)*.2);height:calc(var(--av)*.2);border-radius:50%;border:3px solid var(--bg);background:#747F8D}
 .hdr{}
 .hdr .avatar-wrap{}
-.name{position:relative;font-family:'Bebas Neue', sans-serif;font-size:53px;line-height:1.15;color:var(--text);word-break:break-word}
+.name{position:relative;font-family:'Dancing Script', cursive;font-size:50px;line-height:1.15;color:var(--text);word-break:break-word}
 .fx-glow{text-shadow:0 0 8px rgba(255,255,255,.35),0 0 22px rgba(var(--rgb),.8)}
 .fx-gradient,.fx-rainbow,.fx-shimmer{-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .fx-gradient{background-image:linear-gradient(90deg,var(--a),var(--a2));filter:drop-shadow(0 0 10px rgba(var(--rgb),.45))}
@@ -160,9 +160,9 @@ footer.ft{margin-top:16px;font-size:10px;letter-spacing:.3em;color:var(--muted);
 .hint svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
 @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
 .more{position:relative;z-index:10;max-width:760px;margin:0 auto;padding:10px 20px 80px;display:flex;flex-direction:column;gap:18px}
-.sec{border-radius:var(--r);padding:26px 26px;background:rgba(var(--crgb),0.38);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(var(--rgb),.18);opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s}
+.sec{border-radius:var(--r);padding:26px 26px;background:rgba(var(--crgb),1);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid rgba(var(--rgb),.18);opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s}
 .sec.in{opacity:1;transform:none}
-.sec h2{font-family:'Bebas Neue', sans-serif;font-weight:normal;font-size:36px;margin-bottom:14px;color:var(--text);text-shadow:0 0 16px rgba(var(--rgb),.5)}
+.sec h2{font-family:'Dancing Script', cursive;font-weight:normal;font-size:35px;margin-bottom:14px;color:var(--text);text-shadow:0 0 16px rgba(var(--rgb),.5)}
 .sec h2::after{content:"";display:block;width:42px;height:2px;margin-top:8px;border-radius:2px;background:linear-gradient(90deg,var(--a),transparent);box-shadow:0 0 10px rgba(var(--rgb),.6)}
 .sec-about{max-width:640px!important}.sec-about p{font-size:16px}.sec-about h2+p{font-size:21px;font-weight:600;opacity:1;line-height:1.35;margin-bottom:14px}
 .sec p{line-height:1.7;font-size:15px;opacity:.9;margin-bottom:12px}.sec p:last-child{margin-bottom:0}
@@ -256,7 +256,7 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 .dots button:hover{background:rgba(255,255,255,.7)}
 .dots button.on{height:26px;background:var(--a);box-shadow:0 0 12px rgba(var(--rgb),.8)}
 /* ---- liquid glass ---- */
-.lg{background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 38%,rgba(255,255,255,.015) 62%,rgba(255,255,255,.07)),rgba(var(--crgb),0.38)!important;
+.lg{background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 38%,rgba(255,255,255,.015) 62%,rgba(255,255,255,.07)),rgba(var(--crgb),1)!important;
  backdrop-filter:blur(24px) saturate(150%)!important;-webkit-backdrop-filter:blur(24px) saturate(150%)!important;
  border:1px solid rgba(255,255,255,.2)!important;
  box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.08),inset 1px 0 1px rgba(255,255,255,.12),inset -1px 0 1px rgba(255,255,255,.06),inset 0 0 30px rgba(255,255,255,.05),0 20px 60px rgba(0,0,0,.45),0 0 50px rgba(var(--rgb),calc(.22*var(--glow)))!important}
@@ -280,20 +280,20 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
 <body class="locked">
 <div id="bgf"></div>
 
-
+<canvas class="abg" id="abg"></canvas>
 <div class="fog"></div><div class="fog two"></div>
 <canvas id="fx"></canvas>
 <div id="vig"></div>
-
-<div id="enter"><div id="et">click to larp</div><div id="es">fucking clip dipshi-</div></div>
+<div class="ov tv"></div><div class="ov noise"></div>
+<div id="enter"><div id="et">Tap in</div><div id="es">Just fucking click</div></div>
 
 
 <section class="hero">
-  <div class="card bs-subtle" id="card">
+  <div class="card lg bs-gradient" id="card"><i class="cbd"></i>
     
-    <div class="hdr"><div class="avatar-wrap ring-spin float"><div class="avatar-inner"><span class="avatar-letter">♡</span></div><span class="status" id="st"></span></div>
+    <div class="hdr"><div class="avatar-wrap ring-sparkle float"><div class="avatar-inner"><img src="avatar.png" alt=""></div><span class="status" id="st"></span></div>
         <div class="who"><div class="name fx-shimmer">♡ 𝓡𝓾𝓫𝔂</div>
-        <div class="tag"><span>Ruby.fem</span><a class="stag" id="stag" href="https://discord.gg/femboii" target="_blank" rel="noopener" title="Soft Hearts · join the server"><img id="stagB" src="/icon-192.png" alt=""><b id="stagT">soft hearts</b></a><span class="m dot">•</span><span class="m">Any</span><span class="m dot">•</span><span class="m">📍 Canada</span></div>
+        <div class="tag"><span>(DISCORD) ruby.fem</span><a class="stag" id="stag" href="https://discord.gg/femboii" target="_blank" rel="noopener" title="Soft Hearts · join the server"><img id="stagB" src="/icon-192.png" alt=""><b id="stagT">soft hearts</b></a><span class="m dot">•</span><span class="m">Any Pronouns</span><span class="m dot">•</span><span class="m">📍 Gatineau, Canada</span></div>
         <div class="cst" id="cst" hidden></div></div></div>
     
     
@@ -303,19 +303,21 @@ body:not(.locked) .dots{opacity:1;pointer-events:auto}
       <button id="pv" aria-label="previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
       <button id="pb" aria-label="play / pause"><svg id="ip1" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg id="ip2" viewBox="0 0 24 24" style="display:none"><path d="M7 4v16l13-8z"/></svg></button>
       <button id="nx" aria-label="next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-      <div class="trk"><div class="t" id="tn">Birdbrain</div><div class="bar"><div class="fill" id="pg"></div></div></div>
+      <div class="trk"><div class="t" id="tn">Looping in the rooms</div><div class="bar"><div class="fill" id="pg"></div></div></div>
       <input class="vol" id="vl" type="range" min="0" max="1" step="0.01" value="0.4" aria-label="volume">
     </div>
     <div class="views v-card" id="vw" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.4 9.4 1.2 12c1.2 2.6 5.3 7 10.8 7s9.6-4.4 10.8-7C21.6 9.4 17.5 5 12 5Zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z"/></svg><span id="vc">—</span></div>
-    <footer class="ft">Chaos has rhythm </footer>
+    <footer class="ft">im dyslexic</footer>
   </div>
   <div class="hint">scroll<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
 </section>
-<div class="page"><section class="sec sec-about"><h2>about me</h2><p>I exist</p></section></div><nav class="dots" id="dots" aria-label="pages"><button type="button" data-i="0" aria-label="top"></button><button type="button" data-i="1" aria-label="page 2"></button></nav>
+<div class="page"><section class="sec sec-about lg"><h2>about me</h2><p>★ Name: Ruby<br>★ Age: 16<br>★ Pronouns: Any<br>★ Gender: Fluidflux (fluidflux is basically genderfluid, but im still a femboy)<br>★ Sexuality: Aroace Abrosexual (Gay/Pan/Bi/Omni)<br>★ DM Status: open, no freaky shit<br>★ Likes: cooking, anime, gaming, food.<br>★ Dislikes: tryna hit on me, weirdos, people TOO old<br>★ Games: Roblox, Minecraft, R6S, others<br>★ Extra: suck at talking, Neurodivergent (asd, dyslexic, also tone blind aka i cant tell sometimes someones tone/feeling like being flirty)</p></section></div>
+<div class="page"><section class="sec sec-facts lg"><h2>info</h2><h3 class="sub">favourite games</h3><div class="games"><div class="game"><img src="games/game-1.jpg" alt="" loading="lazy"><span class="gn">Minecraft</span></div><div class="game"><img src="games/game-2.jpg" alt="" loading="lazy"><span class="gn">Roblox</span></div><div class="game"><img src="games/game-3.jpg" alt="" loading="lazy"><span class="gn">Rainbow six siege</span></div></div></section></div>
+<div class="page"><section class="sec sec-favs lg"><h2>favourites</h2><h3 class="sub">Character</h3><div class="favs"><div class="fav"><img src="favs/fav-1.webp" alt="" loading="lazy"><span class="gn">Femme soule</span></div></div><h3 class="sub">Cute ass plushie</h3><div class="favs"><div class="fav"><img src="favs/fav-2.jpg" alt="" loading="lazy"><span class="gn">BLÅHAJ</span></div></div><h3 class="sub">Drink</h3><div class="favs"><div class="fav"><img src="favs/fav-3.jpg" alt="" loading="lazy"><span class="gn">White Monster</span></div></div></section></div><nav class="dots lg" id="dots" aria-label="pages"><button type="button" data-i="0" aria-label="top"></button><button type="button" data-i="1" aria-label="page 2"></button><button type="button" data-i="2" aria-label="page 3"></button><button type="button" data-i="3" aria-label="page 4"></button></nav>
 <audio id="au" preload="auto"></audio>
 <div class="mky"><a href="https://femboii.com/">femboii.com</a><a class="mk2" href="https://femboii.com/dashboard/">make yours</a></div>
 <canvas id="tr"></canvas><div id="cd"></div><div id="cr"></div><div id="ts"></div>
-<script>var C={"bio":[],"titles":[],"particles":"stars","pAmount":1,"fog":true,"cursor":"dot-ring","trail":"stars","animBg":"none","clickFx":"ripple","tilt":true,"typewriter":true,"rgb":"183, 156, 255","rgb2":"143, 211, 255","nameEffect":"shimmer","tracks":[{"n":"Birdbrain","s":"music/track-1.mp3"},{"n":"Tetoris","s":"music/track-2.mp3"},{"n":"Yararara","s":"music/track-3.mp3"}],"videoSound":false,"volume":0.4,"fadeIn":0,"crossfade":0,"enterOn":true,"presence":true,"discordId":"1299130934284648531","discordAvatar":true,"slug":"ruby","preview":false,"skipEnter":false,"counterApi":"","siteKey":"","showViews":true,"aura":false,"albums":[],"galSpeed":4};
+<script>var C={"bio":[],"titles":[],"particles":"rain","pAmount":0.4,"fog":true,"cursor":"dot-ring","trail":"none","animBg":"matrix","clickFx":"ripple","tilt":true,"typewriter":true,"rgb":"183, 156, 255","rgb2":"143, 211, 255","nameEffect":"shimmer","tracks":[{"n":"Looping in the rooms","s":"music/track-1.mp3"},{"n":"Birdbrain","s":"music/track-2.mp3"},{"n":"Yararara","s":"music/track-3.mp3"},{"n":"Tetoris","s":"music/track-4.mp3"}],"videoSound":false,"volume":0.4,"fadeIn":0,"crossfade":0,"enterOn":true,"presence":true,"discordId":"1299130934284648531","discordAvatar":true,"slug":"ruby","preview":false,"skipEnter":false,"counterApi":"","siteKey":"","showViews":true,"aura":false,"albums":[],"galSpeed":4};
 (function(){
 var $=function(i){return document.getElementById(i)},card=$('card'),enter=$('enter'),vid=$('bgv'),au=$('au'),started=false,ti=0;
 var music=au||(C.videoSound?vid:null);
