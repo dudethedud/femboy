@@ -4,33 +4,33 @@
   "preset": "Lavender",
   "slug": "ruby",
   "displayName": "♡ 𝓡𝓾𝓫𝔂",
-  "username": "Ruby.fem",
-  "pronouns": "Any",
-  "location": "Canada",
-  "footer": "Chaos has rhythm ",
-  "nameSize": 41,
+  "username": "(DISCORD) ruby.fem",
+  "pronouns": "Any Pronouns",
+  "location": "Gatineau, Canada",
+  "footer": "im dyslexic",
+  "nameSize": 40,
   "bodyFont": "Inter",
   "textAlign": "center",
   "cardPos": "center",
   "layout": "classic",
-  "cardWidth": 420,
-  "cardRadius": 22,
-  "cardOpacity": 0.38,
-  "cardBlur": 14,
+  "cardWidth": 470,
+  "cardRadius": 40,
+  "cardOpacity": 1,
+  "cardBlur": 30,
   "cardBorder": true,
-  "glow": 0.6,
+  "glow": 1,
   "tilt": true,
-  "entrance": "rise",
-  "avatarSize": 104,
+  "entrance": "zoom",
+  "avatarSize": 180,
   "avatarShape": "circle",
-  "avatarRing": "spin",
+  "avatarRing": "sparkle",
   "avatarFloat": true,
-  "bgBrightness": 0.6,
-  "bgBlur": 0,
-  "overlay": "none",
-  "particleAmount": 1,
+  "bgBrightness": 1,
+  "bgBlur": 20,
+  "overlay": "old-tv",
+  "particleAmount": 0.4,
   "cursor": "dot-ring",
-  "trail": "stars",
+  "trail": "none",
   "badgeShape": "rounded",
   "badges": [],
   "bio": [],
@@ -46,16 +46,16 @@
   "linkStyle": "buttons",
   "tracks": [
     {
-      "name": "Birdbrain"
-    },
-    {
       "name": "Looping in the rooms"
     },
     {
-      "name": "Tetoris"
+      "name": "Birdbrain"
     },
     {
       "name": "Yararara"
+    },
+    {
+      "name": "Tetoris"
     }
   ],
   "useVideoSound": false,
@@ -68,29 +68,52 @@
   "crossfade": 0,
   "showViews": true,
   "viewsPos": "card",
-  "glass": "classic",
+  "glass": "liquid",
   "scrollStyle": "pages",
   "enterOn": true,
-  "enterText": "click to larp",
-  "enterSub": "fucking clip dipshi-",
+  "enterText": "Tap in",
+  "enterSub": "Just fucking click",
   "enterStyle": "black",
   "aboutOn": true,
   "aboutTitle": "about me",
-  "aboutText": "I exist",
+  "aboutText": "★ Name: Ruby\n★ Age: 16\n★ Pronouns: Any\n★ Gender: Fluidflux (fluidflux is basically genderfluid, but im still a femboy)\n★ Sexuality: Aroace Abrosexual (Gay/Pan/Bi/Omni)\n★ DM Status: open, no freaky shit\n★ Likes: cooking, anime, gaming, food.\n★ Dislikes: tryna hit on me, weirdos, people TOO old\n★ Games: Roblox, Minecraft, R6S, others\n★ Extra: suck at talking, Neurodivergent (asd, dyslexic, also tone blind aka i cant tell sometimes someones tone/feeling like being flirty)",
   "facts": [],
   "gallery": [],
   "galleryStyle": "grid",
   "gallerySpeed": 4,
   "gamesTitle": "favourite games",
-  "games": [],
+  "games": [
+    {
+      "name": "Minecraft"
+    },
+    {
+      "name": "Roblox"
+    },
+    {
+      "name": "Rainbow six siege"
+    }
+  ],
   "showStaff": false,
   "staffTitle": "staff",
   "embedDesc": "",
-  "animBg": "none",
-  "cardBorderStyle": "subtle",
+  "animBg": "matrix",
+  "cardBorderStyle": "gradient",
   "clickFx": "ripple",
   "favsTitle": "favourites",
-  "favs": [],
+  "favs": [
+    {
+      "name": "Femme soule",
+      "cat": "Character"
+    },
+    {
+      "name": "BLÅHAJ",
+      "cat": "Cute ass plushie"
+    },
+    {
+      "name": "White Monster",
+      "cat": "Drink"
+    }
+  ],
   "customTitle": "",
   "customText": "",
   "accent": "#b79cff",
@@ -99,19 +122,31 @@
   "text": "#f1ecff",
   "muted": "#8c84a8",
   "card": "#120e20",
-  "nameFont": "Bebas Neue",
-  "particles": "stars",
+  "nameFont": "Dancing Script",
+  "particles": "rain",
   "fog": true,
   "nameEffect": "shimmer",
   "videoTrackName": "",
   "factsTitle": "",
   "galleryTitle": "",
   "_media": {
+    "avatar": "avatar.png",
+    "ogImage": "avatar.png",
     "tracks": [
       "music/track-1.mp3",
-      "",
       "music/track-2.mp3",
-      "music/track-3.mp3"
+      "music/track-3.mp3",
+      "music/track-4.mp3"
+    ],
+    "games": [
+      "games/game-1.jpg",
+      "games/game-2.jpg",
+      "games/game-3.jpg"
+    ],
+    "favs": [
+      "favs/fav-1.webp",
+      "favs/fav-2.jpg",
+      "favs/fav-3.jpg"
     ],
     "bgType": "image"
   }
