@@ -854,7 +854,7 @@ async function discordAlert(env, content) {
 }
 // GitHub (token in the GITHUB_TOKEN secret: fine-grained, this repo only)
 // servers whose (exclusive) tag a page shows when its owner wears it, by invite code
-const EXTRA_TAG_INVITES = ['preem'];
+const EXTRA_TAG_INVITES = ['grrr'];
 const REPO = 'dudethedud/femboy';
 async function github(env, path, opts = {}) {
   const r = await fetch((env.GITHUB_API || 'https://api.github.com') + `/repos/${REPO}` + path, { ...opts, headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'femboii-views', 'Content-Type': 'application/json' } });
