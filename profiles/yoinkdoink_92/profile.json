@@ -1,0 +1,195 @@
+{
+  "_v": 2,
+  "_role": "member",
+  "preset": "Retro",
+  "slug": "yoinkdoink_92",
+  "displayName": "yoink",
+  "username": "yoinkdoink_92",
+  "pronouns": "he/him",
+  "location": "NB or Florida, depends on time of year",
+  "footer": ":)",
+  "nameSize": 40,
+  "bodyFont": "Quicksand",
+  "textAlign": "center",
+  "cardPos": "center",
+  "layout": "classic",
+  "cardWidth": 420,
+  "cardRadius": 9,
+  "cardOpacity": 0.38,
+  "cardBlur": 14,
+  "cardBorder": true,
+  "glow": 0.6,
+  "tilt": true,
+  "entrance": "fade",
+  "avatarSize": 100,
+  "avatarShape": "circle",
+  "avatarRing": "glow",
+  "avatarFloat": false,
+  "bgBrightness": 0.6,
+  "bgBlur": 0,
+  "overlay": "none",
+  "particleAmount": 1,
+  "cursor": "dot-ring",
+  "trail": "none",
+  "badgeShape": "rounded",
+  "badges": [],
+  "bio": [],
+  "typewriter": true,
+  "titles": [],
+  "links": [
+    {
+      "type": "discord",
+      "url": "discord.gg/femboii",
+      "label": "join the server"
+    },
+    {
+      "type": "youtube",
+      "url": "https://m.youtube.com/@yoinkdoink_92",
+      "label": ""
+    }
+  ],
+  "linkStyle": "buttons",
+  "tracks": [
+    {
+      "name": "ROAR - Poor Grammar"
+    }
+  ],
+  "useVideoSound": false,
+  "player": "full",
+  "volume": 0.4,
+  "discordId": "1079899615991705642",
+  "presence": true,
+  "discordAvatar": true,
+  "fadeIn": 0,
+  "crossfade": 0,
+  "showViews": true,
+  "viewsPos": "card",
+  "glass": "liquid",
+  "scrollStyle": "pages",
+  "enterOn": true,
+  "enterText": "click to enter",
+  "enterSub": "",
+  "enterStyle": "black",
+  "aboutOn": true,
+  "aboutTitle": "about me",
+  "aboutText": "\n- bisexual\n- addicted to geometry dash\n- dms open js don't be weird",
+  "facts": [],
+  "gallery": [],
+  "galleryStyle": "grid",
+  "gallerySpeed": 4,
+  "gamesTitle": "favourite games",
+  "games": [
+    {
+      "name": "Geometry Dash"
+    },
+    {
+      "name": "Minecraft"
+    },
+    {
+      "name": "Deltarune"
+    },
+    {
+      "name": "Terraria"
+    },
+    {
+      "name": "Celeste"
+    },
+    {
+      "name": "Undertale"
+    },
+    {
+      "name": "Hollow Knight"
+    },
+    {
+      "name": "Schedule I"
+    }
+  ],
+  "showStaff": false,
+  "staffTitle": "staff",
+  "embedDesc": "",
+  "animBg": "none",
+  "cardBorderStyle": "subtle",
+  "clickFx": "none",
+  "favsTitle": "favourites",
+  "favs": [
+    {
+      "name": "willyrodriguezwastaken",
+      "cat": "Music Artist"
+    },
+    {
+      "name": "Creo",
+      "cat": "Music Artist"
+    },
+    {
+      "name": "Azali",
+      "cat": "Music Artist"
+    },
+    {
+      "name": "Toby Fox",
+      "cat": "Music Artist"
+    },
+    {
+      "name": "The Living Tombstone",
+      "cat": "Music Artist"
+    },
+    {
+      "name": "DMDOKURO",
+      "cat": "Music Artist"
+    },
+    {
+      "name": "Waterflame",
+      "cat": "Music Artist"
+    },
+    {
+      "name": "charty",
+      "cat": "Music Artist"
+    },
+    {
+      "name": "Jeffy's Infinite Irida + Endless Aethos",
+      "cat": "FNF mod"
+    },
+    {
+      "name": "South Park",
+      "cat": "Show"
+    },
+    {
+      "name": "CaseOh",
+      "cat": "YouTuber"
+    },
+    {
+      "name": "How-d",
+      "cat": "YouTuber"
+    }
+  ],
+  "customTitle": "",
+  "customText": "",
+  "accent": "#949494",
+  "accent2": "#fffa9e",
+  "bg": "#0c0a06",
+  "text": "#fff6dc",
+  "muted": "#fffcbf",
+  "card": "#120f08",
+  "nameFont": "Playfair Display",
+  "particles": "none",
+  "fog": false,
+  "nameEffect": "glow",
+  "videoTrackName": "",
+  "factsTitle": "",
+  "galleryTitle": "",
+  "_media": {
+    "tracks": [
+      "music/track-1.mp3"
+    ],
+    "games": [
+      "games/game-1.jpg",
+      "games/game-2.jpg",
+      "games/game-3.jpg",
+      "games/game-4.jpg",
+      "games/game-5.jpg",
+      "games/game-6.jpg",
+      "games/game-7.jpg",
+      "games/game-8.jpg"
+    ],
+    "bgType": "image"
+  }
+}
