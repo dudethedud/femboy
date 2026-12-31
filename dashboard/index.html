@@ -332,7 +332,7 @@ var S=[
   {id:'gamesTitle',type:'text',label:'Games title',max:40,ph:'favourite games',show:function(c){return c.aboutOn}},
   {id:'games',type:'list',max:8,add:'+ add game',cols:'1fr 36px',hint:'Just type the game\'s name: its icon is found for you (Steam / App Store). Don\'t like it? Upload your own picture.',show:function(c){return c.aboutOn},sub:[{id:'name',type:'text',max:40,ph:'game name'},{id:'file',type:'file',kind:'image',label:'game icon (square)'}]},
   {id:'favsTitle',type:'text',label:'Favourites title',max:40,ph:'favourites',show:function(c){return c.aboutOn}},
-  {id:'favs',type:'list',max:12,add:'+ add favourite',cols:'1fr 0.8fr 36px',hint:'Anything you love: anime, songs, characters, artists… Same category = shown together.',show:function(c){return c.aboutOn},sub:[{id:'name',type:'text',max:40,ph:'name (e.g. Frieren)'},{id:'cat',type:'text',max:30,ph:'category (anime)'},{id:'file',type:'file',kind:'image',label:'picture (square looks best)'}]},
+  {id:'favs',type:'list',max:12,add:'+ add favourite',cols:'1fr 0.8fr 36px',hint:'Anything you love: anime, songs, shows, artists… Same category = shown together. A picture is found for you from the name (pick a category like music artist, show, song or game for the best match); upload your own to replace it.',show:function(c){return c.aboutOn},sub:[{id:'name',type:'text',max:40,ph:'name (e.g. Frieren)'},{id:'cat',type:'text',max:30,ph:'category (anime)'},{id:'file',type:'file',kind:'image',label:'picture (square looks best)'}]},
   {id:'customTitle',type:'text',label:'Extra section title (anything you want)',max:40,ph:'my lore / quotes / rules',show:function(c){return c.aboutOn}},
   {id:'customText',type:'textarea',label:'Extra section text (blank line between paragraphs)',max:3000,ph:'',show:function(c){return c.aboutOn}},
   {id:'showStaff',type:'check',label:'List the other staff pages (owner page; filled in when the site is built)',show:function(c){return c.aboutOn}},
@@ -652,19 +652,50 @@ function findGame(name){var q=gnorm(name);q=GAME_ALIAS[q]||q;if(q.length<2)retur
 function iconFile(c,useAlt){return new Promise(function(res,rej){var im=new Image();im.crossOrigin='anonymous';
   im.onload=function(){var S=256,cv=document.createElement('canvas');cv.width=cv.height=S;var w=im.naturalWidth,h=im.naturalHeight,sz=Math.min(w,h),top=c.crop==='top'&&!useAlt;
     cv.getContext('2d').drawImage(im,(w-sz)/2,top?0:(h-sz)/2,sz,sz,0,0,S,S);
-    try{cv.toBlob(function(b){b?res(new File([b],'game-icon.jpg',{type:'image/jpeg'})):rej()},'image/jpeg',.88)}catch(e){rej(e)}};
+    try{cv.toBlob(function(b){b?res(new File([b],'found.jpg',{type:'image/jpeg'})):rej()},'image/jpeg',.88)}catch(e){rej(e)}};
   im.onerror=function(){if(c.alt&&!useAlt)iconFile(c,true).then(res,rej);else rej()};im.src=useAlt?c.alt:c.img})}
-function gameIcons(){clearTimeout(GI.t);GI.t=setTimeout(function(){var l=$('l_games');if(!l)return;[].forEach.call(l.children,function(row){
-  var uid=row.dataset.uid,key='games:'+uid,inp=row.querySelector('[data-k=name]'),span=row.querySelector('.fbox span');if(!inp)return;
-  var q=gnorm(inp.value),m=media[key];if(m&&!m.auto)return; // their own picture always wins
-  if(!q){if(m&&m.auto){clearFile(key,null);if(span)span.textContent='game icon (square)'}delete GI.done[uid];return}
-  if(GI.done[uid]===q)return;if(K(GI.busy).length){if(span&&!m)span.textContent='looking for the icon…';return}GI.busy[uid]=1;if(span&&!m)span.textContent='looking for the icon…';
-  findGame(inp.value).then(function(c){if(!c)throw 0;return iconFile(c).then(function(f){return {c:c,f:f}})}).then(function(r){
-      if(!row.isConnected||gnorm(inp.value)!==q||(media[key]&&!media[key].auto))return;
+/* ---------- favourite pictures: found from the name + category (App Store for music / shows / films, Wikipedia for the rest) ---------- */
+var FCAT=[['game',/\b(game|games|gaming|videogame)\b/],['song',/\b(song|songs|track|tracks|single)\b/],['album',/\b(album|albums|ep|record)\b/],
+  ['artist',/\b(music|musician|artist|artists|singer|singers|band|bands|rapper|rappers|producer|composer|dj|vocalist|vtuber singer)\b/],
+  ['show',/\b(show|shows|tv|series|cartoon|cartoons|sitcom)\b/],['movie',/\b(movie|movies|film|films)\b/]];
+function favKind(cat){var c=gnorm(cat);for(var i=0;i<FCAT.length;i++)if(FCAT[i][1].test(c))return FCAT[i][0];return 'wiki'}
+var ITUNES_ART=/^https:\/\/[a-z0-9.-]+\.mzstatic\.com\//;
+function itArt(u){return String(u||'').replace(/\/\d+x\d+(bb|-\d+)?\.(jpg|png)$/,'/600x600bb.jpg')}
+function itSearch(q,entity,extra){return fetch('https://itunes.apple.com/search?country=us&limit=25&entity='+entity+(extra||'')+'&term='+encodeURIComponent(q)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){return d.results||[]}).catch(function(){return null})}
+function wikiSearch(q){return fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&generator=search&gsrlimit=8&prop=pageimages%7Cdescription&piprop=thumbnail&pilicense=any&pithumbsize=600&gsrsearch='+encodeURIComponent(q))
+  .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var p=d.query&&d.query.pages||{};return K(p).map(function(k){return p[k]}).sort(function(a,b){return a.index-b.index})}).catch(function(){return null})}
+// a picture for one favourite: the name has to match (ignoring case, symbols and a trailing "(band)" etc.), never just "something close"
+function findFav(name,cat){var q=gnorm(name),kind=favKind(cat);if(q.length<2)return Promise.resolve(null);
+  var eq=function(t){var n=gnorm(t);return n===q||gnorm(String(t).replace(/\s*\([^)]*\)\s*$/,''))===q||n===('the '+q)||('the '+n)===q};
+  var fromIt=function(list,nameOf){var x=(list||[]).filter(function(r){return eq(nameOf(r))&&ITUNES_ART.test(r.artworkUrl100||'')})[0];return x?{name:nameOf(x),src:'App Store',img:itArt(x.artworkUrl100),crop:'center'}:null};
+  var it=kind==='game'?findGame(name):
+    kind==='artist'?memo('ia',function(){return itSearch(q,'album','&attribute=artistTerm')},q).then(function(l){return fromIt(l,function(r){return r.artistName})}):
+    kind==='song'?memo('is',function(){return itSearch(q,'song')},q).then(function(l){return fromIt(l,function(r){return r.trackName})}):
+    kind==='album'?memo('ib',function(){return itSearch(q,'album')},q).then(function(l){return fromIt(l,function(r){return String(r.collectionName).replace(/ - (single|ep)$/i,'')})}):
+    kind==='show'?memo('it',function(){return itSearch(q,'tvSeason')},q).then(function(l){return fromIt(l,function(r){return String(r.collectionName||'').split(/,\s*(season|series|vol)/i)[0]})}):
+    kind==='movie'?memo('im',function(){return itSearch(q,'movie')},q).then(function(l){return fromIt(l,function(r){return r.trackName})}):Promise.resolve(null);
+  return it.then(function(c){if(c)return c;
+    var hint=kind==='wiki'?gnorm(cat).split(' ').filter(function(w){return w.length>=3}).join(' '):'';
+    return memo('w',wikiSearch,(q+' '+hint).trim()).then(function(l){
+      var ok=l.filter(function(p){return eq(p.title)&&p.thumbnail&&/^https:\/\/upload\.wikimedia\.org\//.test(p.thumbnail.source)&&!/disambiguation|same term/i.test(p.description||'')});
+      var hw=hint?hint.split(' '):[],best=ok.filter(function(p){var d=' '+gnorm(p.description)+' ';return hw.some(function(w){return d.indexOf(' '+w)>=0})})[0]||ok[0];
+      return best?{name:best.title,src:'Wikipedia',img:best.thumbnail.source,crop:'top'}:null})})}
+var AUTO={games:{find:function(row){return findGame(val(row,'name'))},key:function(row){return gnorm(val(row,'name'))},empty:'game icon (square)'},
+  favs:{find:function(row){return findFav(val(row,'name'),val(row,'cat'))},key:function(row){var n=gnorm(val(row,'name'));return n&&n+'|'+favKind(val(row,'cat'))},empty:'picture (square looks best)'}};
+function val(row,k){var i=row.querySelector('[data-k='+k+']');return i?i.value:''}
+// fills in a picture for every row that has a name and no picture of its own; one lookup at a time, 0.8 s after typing stops
+function gameIcons(){clearTimeout(GI.t);GI.t=setTimeout(function(){K(AUTO).some(function(list){var l=$('l_'+list),A=AUTO[list];if(!l)return false;
+  return [].some.call(l.children,function(row){
+  var uid=row.dataset.uid,key=list+':'+uid,span=row.querySelector('.fbox span');if(!row.querySelector('[data-k=name]'))return false;
+  var q=A.key(row),m=media[key];if(m&&!m.auto)return false; // their own picture always wins
+  if(!q){if(m&&m.auto){clearFile(key,null);if(span)span.textContent=A.empty}delete GI.done[key];return false}
+  if(GI.done[key]===q)return false;if(K(GI.busy).length){if(span&&!m)span.textContent='looking for a picture…';return true}GI.busy[key]=1;if(span&&!m)span.textContent='looking for a picture…';
+  A.find(row).then(function(c){if(!c)throw 0;return iconFile(c).then(function(f){return {c:c,f:f}})}).then(function(r){
+      if(!row.isConnected||A.key(row)!==q||(media[key]&&!media[key].auto))return;
       if(media[key])URL.revokeObjectURL(media[key].url);media[key]={file:r.f,url:URL.createObjectURL(r.f),ext:'jpg',type:'image/jpeg',auto:true};
-      if(span){span.textContent=r.c.name+' (found for you)';span.title='Icon found automatically ('+r.c.src+'). Upload your own picture to replace it.'}update()})
-    .catch(function(){if(!row.isConnected||gnorm(inp.value)!==q)return;if(media[key]&&media[key].auto)clearFile(key,null);if(span)span.textContent='no icon found, upload one'})
-    .then(function(){GI.done[uid]=q;delete GI.busy[uid];gameIcons()});return true})},800)}
+      if(span){span.textContent=r.c.name+' (found for you)';span.title='Picture found automatically ('+r.c.src+'). Upload your own to replace it.'}update()})
+    .catch(function(){if(!row.isConnected||A.key(row)!==q)return;if(media[key]&&media[key].auto)clearFile(key,null);if(span)span.textContent='no picture found, upload one'})
+    .then(function(){GI.done[key]=q;delete GI.busy[key];gameIcons()});return true})})},800)}
 var lookOf=function(){return {}},applyLook=function(){},backupCurrent=function(){return Promise.resolve()},restoreDesign=function(){},loadCurrent=function(){return Promise.resolve(null)},saveCurrent=function(){return Promise.reject()};
 /* ---------- my designs (saved in this browser with IndexedDB, files included) ---------- */
 (function(){
