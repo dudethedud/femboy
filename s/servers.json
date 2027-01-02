@@ -11,8 +11,8 @@
    "chill",
    "friends"
   ],
-  "members": 1966,
-  "online": 519,
+  "members": 1988,
+  "online": 560,
   "votes": 3,
   "featured": false,
   "top": 0,
@@ -48,8 +48,8 @@
    "lgbtq",
    "furry"
   ],
-  "members": 85057,
-  "online": 16925,
+  "members": 85245,
+  "online": 16231,
   "votes": 0,
   "featured": false,
   "top": 0,
@@ -66,8 +66,8 @@
    "femboy",
    "lgbtq"
   ],
-  "members": 53373,
-  "online": 8955,
+  "members": 53410,
+  "online": 10986,
   "votes": 0,
   "featured": false,
   "top": 0,
@@ -84,8 +84,8 @@
    "femboy",
    "lgbtq"
   ],
-  "members": 33942,
-  "online": 2507,
+  "members": 33993,
+  "online": 3335,
   "votes": 0,
   "featured": false,
   "top": 0,
@@ -103,8 +103,8 @@
    "lgbtq",
    "furry"
   ],
-  "members": 23716,
-  "online": 7340,
+  "members": 23734,
+  "online": 7790,
   "votes": 0,
   "featured": false,
   "top": 0,
@@ -122,8 +122,8 @@
    "lgbtq",
    "furry"
   ],
-  "members": 21732,
-  "online": 3911,
+  "members": 21769,
+  "online": 4339,
   "votes": 0,
   "featured": false,
   "top": 0,
@@ -140,8 +140,8 @@
    "femboy",
    "lgbtq"
   ],
-  "members": 10554,
-  "online": 1947,
+  "members": 10536,
+  "online": 2372,
   "votes": 0,
   "featured": false,
   "top": 0,
@@ -177,8 +177,8 @@
    "lgbtq",
    "furry"
   ],
-  "members": 5399,
-  "online": 1452,
+  "members": 5431,
+  "online": 1540,
   "votes": 0,
   "featured": false,
   "top": 0,
@@ -212,8 +212,8 @@
   "tags": [
    "lgbtq"
   ],
-  "members": 4591,
-  "online": 927,
+  "members": 4620,
+  "online": 909,
   "votes": 0,
   "featured": false,
   "top": 0,
@@ -230,8 +230,8 @@
    "femboy",
    "lgbtq"
   ],
-  "members": 3545,
-  "online": 501,
+  "members": 3599,
+  "online": 573,
   "votes": 0,
   "featured": false,
   "top": 0,
@@ -270,8 +270,8 @@
    "lgbtq",
    "furry"
   ],
-  "members": 1516,
-  "online": 284,
+  "members": 1536,
+  "online": 283,
   "votes": 0,
   "featured": false,
   "top": 0,
@@ -298,6 +298,24 @@
   "banner": ""
  },
  {
+  "slug": "jewels",
+  "name": "jewels",
+  "invite": "jewels",
+  "description": "jewels: a friendly SFW femboy & LGBTQ+ community.",
+  "tags": [
+   "femboy",
+   "lgbtq"
+  ],
+  "members": 265,
+  "online": 70,
+  "votes": 0,
+  "featured": false,
+  "top": 0,
+  "home": false,
+  "icon": "https://cdn.discordapp.com/icons/1524515160796958810/aa165d061804154e1b4d8ac561a3d5ea.png?size=128",
+  "banner": ""
+ },
+ {
   "slug": "radioooo-sfw-13-19-only-social-fun",
   "name": "Radioooo…  📻 | SFW | 13-19 Only | Social | Fun |",
   "invite": "dhnaAAXmGQ",
@@ -316,24 +334,6 @@
   "banner": ""
  },
  {
-  "slug": "jewels",
-  "name": "jewels",
-  "invite": "jewels",
-  "description": "jewels: a friendly SFW femboy & LGBTQ+ community.",
-  "tags": [
-   "femboy",
-   "lgbtq"
-  ],
-  "members": 262,
-  "online": 45,
-  "votes": 0,
-  "featured": false,
-  "top": 0,
-  "home": false,
-  "icon": "https://cdn.discordapp.com/icons/1524515160796958810/aa165d061804154e1b4d8ac561a3d5ea.png?size=128",
-  "banner": ""
- },
- {
   "slug": "the-furry-tavern",
   "name": "The Furry Tavern",
   "invite": "HSV4jyky6e",
@@ -343,8 +343,8 @@
    "lgbtq",
    "furry"
   ],
-  "members": 220,
-  "online": 57,
+  "members": 219,
+  "online": 61,
   "votes": 0,
   "featured": false,
   "top": 0,
@@ -363,7 +363,7 @@
    "furry"
   ],
   "members": 124,
-  "online": 11,
+  "online": 10,
   "votes": 0,
   "featured": false,
   "top": 0,
@@ -399,7 +399,7 @@
    "lgbtq"
   ],
   "members": 57,
-  "online": 13,
+  "online": 14,
   "votes": 0,
   "featured": false,
   "top": 0,
